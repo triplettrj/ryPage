@@ -1,0 +1,9 @@
+{
+  "appId": "dev.ryrydev.nithan",
+  "appName": "Nithan",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#2a2770"
+  }
+}
