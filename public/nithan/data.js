@@ -594,8 +594,8 @@ window.NITHAN_NUMERALS = [
 
 window.NITHAN_TONES = [
   { code: "M", name: "Mid", mark: "none", desc: "Level, in the middle of your normal voice.", ex: ["นา", "naa", "rice field"] },
-  { code: "L", name: "Low", mark: "่ (mai ek)", desc: "Level and a little lower than normal.", ex: ["หน่า", "nàa", "(as in น้อยหน่า, custard apple)"] },
+  { code: "L", name: "Low", mark: "่ (mai ek)", desc: "Level and a little lower than normal.", ex: ["หน่า", "nàa", "in น้อยหน่า"] },
   { code: "F", name: "Falling", mark: "้ (mai tho)", desc: "Starts high and drops, like a firm “No!”", ex: ["หน้า", "nâa", "face"] },
-  { code: "H", name: "High", mark: "๊ (mai tri)", desc: "High and rising slightly at the end.", ex: ["น้า", "náa", "aunt/uncle (parent's younger sibling)"] },
+  { code: "H", name: "High", mark: "๊ (mai tri)", desc: "High and rising slightly at the end.", ex: ["น้า", "náa", "aunt, uncle"] },
   { code: "R", name: "Rising", mark: "๋ (mai jattawa)", desc: "Dips low then rises, like asking “Really?”", ex: ["หนา", "nǎa", "thick"] },
 ];
