@@ -220,6 +220,14 @@ const FEATURED = [
 
 const APPS = [
   {
+    href: `${BASE}/nithan/`,
+    emoji: '🐘',
+    name: 'Nithan — Learn Thai',
+    desc: 'Learn Thai through illustrated stories. Tap any word for its tone, sound and meaning; quizzes, spaced review, alphabet and tone training.',
+    accent: 'linear-gradient(135deg, #B8323A, #E0793A)',
+    label: 'Web App',
+  },
+  {
     href: `${BASE}/kitchen/`,
     emoji: '🍳',
     name: 'My Kitchen',

@@ -1,0 +1,9 @@
+{
+  "name": "Nithan — Learn Thai Through Stories",
+  "short_name": "Nithan",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fbf5ea",
+  "theme_color": "#b8323a",
+  "icons": []
+}
