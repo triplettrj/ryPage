@@ -234,55 +234,65 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .foot span:last-child { margin-left: auto; }
 
 /* ------------------------------------------------------------ phones */
+/* the phone layout, at every screen size */
+.chrome { gap: var(--sc-3); padding-inline: 14px; }
+.brand span { display: none; }
+.ws { margin-left: 0; }
+.ws .long { display: none; } .ws .short { display: inline; }
+.demo-tag { font-size: 11.5px; max-width: 8em; text-align: right; line-height: 1.25; }
+
+.room { position: relative; display: block; padding: 0 12px; }
+.log, .phone > .who, .sbar { display: none; }
+.phone.cust { height: 100%; }
+.cust .bezel { height: 100%; min-height: 0; padding: 0; border-radius: 22px; background: none; box-shadow: none; }
+.cust .screen { border-radius: 22px; }
+.c-head { padding-top: 10px; }
+.c-input { padding-bottom: 10px; }
+
+/* your phone grows out of the nightstand strip */
+.phone.own { position: absolute; inset: 0 12px; z-index: 6; opacity: var(--open); transform: translateY(calc((1 - var(--open)) * 18%)) scale(calc(.86 + .14 * var(--open))); transform-origin: 50% 100%; visibility: hidden; }
+.phone.own.up { visibility: visible; }
+.own .bezel { height: 100%; min-height: 0; padding: 0; border-radius: 22px; background: none; box-shadow: 0 -10px 40px -10px rgba(0,0,0,.6); }
+.own .screen { border-radius: 22px; }
+.lock { padding-top: 40px; }
+.lock-time { font-size: 64px; }
+.push { top: 140px; }
+.t-head { padding-top: 10px; }
+
+.status { display: block; padding: 10px 16px 0; font-size: 13.5px; line-height: 1.4; color: var(--sc-ink); min-height: 2.9em; }
+.status time { font-family: var(--sc-font-mono); font-size: 12px; color: var(--sc-ink-soft); margin-right: 6px; }
+.status.alert span { color: #FFD27A; font-weight: 600; }
+.stand { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; width: calc(100% - 24px); margin: 8px 12px 0; padding: 9px 12px; border-radius: 16px; text-align: left; color: #EAF2FF;
+  background: color-mix(in oklab, #2A4F8F calc(var(--wake) * 100%), #0C1830); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.stand .mark { width: 26px; height: 26px; }
+.stand b { display: block; font-size: 13px; line-height: 1.25; }
+.stand > span > span { font-size: 12px; color: #B8C8E4; }
+.stand time { font-family: var(--sc-font-display); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.stand.ring b { color: #FFD27A; }
+
+.rail { gap: 14px; padding: 4px 16px max(10px, env(safe-area-inset-bottom)); }
+.clock { min-width: 0; }
+.clock b { font-size: 1.1rem; }
+.clock span { display: none; }
+.track { height: 30px; }
+
+
+/* the stage centres one phone; on a computer it gets a frame */
+.stage { display: grid; place-items: center; }
+.desk { width: 100%; height: 100%; min-height: 0; }
+@media (min-width: 861px) {
+  .desk { width: 400px; height: min(860px, calc(100% - 40px)); border-radius: 50px; overflow: hidden; background: var(--sc-canvas);
+    box-shadow: 0 0 0 10px var(--frame), 0 0 0 11px rgba(255,255,255,.1), 0 40px 90px -30px rgba(0,0,0,.8); }
+  .chrome { padding-top: 18px; }
+}
 @media (max-width: 860px) {
-  .chrome { gap: var(--sc-3); padding-inline: 14px; }
-  .brand span { display: none; }
-  .ws { margin-left: 0; }
-  .ws .long { display: none; } .ws .short { display: inline; }
-  .demo-tag { font-size: 11.5px; max-width: 8em; text-align: right; line-height: 1.25; }
-
-  .room { position: relative; display: block; padding: 0 12px; }
-  .log, .phone > .who, .sbar { display: none; }
-  .phone.cust { height: 100%; }
-  .cust .bezel { height: 100%; min-height: 0; padding: 0; border-radius: 22px; background: none; box-shadow: none; }
-  .cust .screen { border-radius: 22px; }
-  .c-head { padding-top: 10px; }
-  .c-input { padding-bottom: 10px; }
-
-  /* your phone grows out of the nightstand strip */
-  .phone.own { position: absolute; inset: 0 12px; z-index: 6; opacity: var(--open); transform: translateY(calc((1 - var(--open)) * 18%)) scale(calc(.86 + .14 * var(--open))); transform-origin: 50% 100%; visibility: hidden; }
-  .phone.own.up { visibility: visible; }
-  .own .bezel { height: 100%; min-height: 0; padding: 0; border-radius: 22px; background: none; box-shadow: 0 -10px 40px -10px rgba(0,0,0,.6); }
-  .own .screen { border-radius: 22px; }
-  .lock { padding-top: 40px; }
-  .lock-time { font-size: 64px; }
-  .push { top: 140px; }
-  .t-head { padding-top: 10px; }
-
-  .status { display: block; padding: 10px 16px 0; font-size: 13.5px; line-height: 1.4; color: var(--sc-ink); min-height: 2.9em; }
-  .status time { font-family: var(--sc-font-mono); font-size: 12px; color: var(--sc-ink-soft); margin-right: 6px; }
-  .status.alert span { color: #FFD27A; font-weight: 600; }
-  .stand { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; width: calc(100% - 24px); margin: 8px 12px 0; padding: 9px 12px; border-radius: 16px; text-align: left; color: #EAF2FF;
-    background: color-mix(in oklab, #2A4F8F calc(var(--wake) * 100%), #0C1830); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
-  .stand .mark { width: 26px; height: 26px; }
-  .stand b { display: block; font-size: 13px; line-height: 1.25; }
-  .stand > span > span { font-size: 12px; color: #B8C8E4; }
-  .stand time { font-family: var(--sc-font-display); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-  .stand.ring b { color: #FFD27A; }
-
-  .rail { gap: 14px; padding: 4px 16px max(10px, env(safe-area-inset-bottom)); }
-  .clock { min-width: 0; }
-  .clock b { font-size: 1.1rem; }
-  .clock span { display: none; }
-  .track { height: 30px; }
-
   .m-in { grid-template-columns: minmax(0, 1fr); gap: var(--sc-6); }
   .m-copy h2 { font-size: var(--sc-t-xl); max-width: 18ch; }
   .m-copy .go { margin-top: var(--sc-5); }
   .ask .msgs { height: 260px; }
   .foot span:last-child { margin-left: 0; }
 }
-@media (max-width: 860px) and (max-height: 700px) {
+@media (max-height: 700px) {
   .stand { margin-top: 6px; padding: 7px 12px; }
   .status { min-height: 0; padding-top: 6px; font-size: 13px; }
   .c-head { padding: 7px 12px; }
@@ -303,7 +313,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 <main>
   <!-- The night: one long pin. The surface holds; scroll is the clock. -->
   <section id="night" data-sc-act="pin" data-sc-span="9" data-sc-drift="#081428" aria-label="One night at a sample business">
-    <div data-sc-stage class="desk">
+    <div data-sc-stage class="stage"><div class="desk">
       <header class="chrome">
         <a class="brand" href="../" aria-label="Nightdesk home"><svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#5B96FF"/><rect x="6" y="9" width="18" height="4" rx="2" fill="#22C3E0"/><rect x="2" y="15" width="13" height="4" rx="2" fill="#8C80FF"/><rect x="9" y="21" width="15" height="4" rx="2" fill="#2FD3A0"/></svg><span>Nightdesk</span></a>
         <div class="ws" id="ws" role="group" aria-label="Sample business"></div>
@@ -357,7 +367,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
           <div class="track" id="track"><span class="fill"></span></div>
         </nav>
       </div>
-    </div>
+    </div></div>
   </section>
 
   <!-- The morning: a hard cut to day, and an input. -->
