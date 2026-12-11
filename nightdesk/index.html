@@ -1,1030 +1,532 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nightdesk</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Nightdesk sorts every customer chat into sales, bookings, questions and support, answers the easy ones in seconds, and hands the rest to your team.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Nightdesk · Every customer chat, in the right lane</title>
+<meta name="description" content="Nightdesk puts every customer chat from LINE, WhatsApp, Instagram, Messenger, TikTok and your website in one inbox, sorted into four lanes. Juno answers the easy ones in seconds and hands the rest to your team.">
+<meta name="theme-color" content="#0A163B">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><rect x='2' y='3' width='16' height='4' rx='2' fill='%231E6BFF'/><rect x='6' y='9' width='18' height='4' rx='2' fill='%2300A3C4'/><rect x='2' y='15' width='13' height='4' rx='2' fill='%236A5CFF'/><rect x='9' y='21' width='15' height='4' rx='2' fill='%2312B886'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,700&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
 <style>
-/* Layout: "transit map" for customer chat. Each lane has its own line color, used everywhere a chat's lane shows (map, tags, sidebar, route list). Hero = live lane map; demo = a real-looking three-pane inbox driven by chapter tabs. Palette: Harbor. */
-:root {
-  --bg: #F4F8FD;
-  --surface: #FFFFFF;
-  --surface-2: #EAF1FB;
-  --ink: #0B1F3A;
-  --ink-2: #4A5D7A;
-  --ink-3: #7D90AD;
-  --line: #D8E3F2;
-  --primary: #1E6BFF;
-  --primary-hover: #1557D6;
-  --on-primary: #FFFFFF;
-  --light: #CFE3FF;
-  --light-ink: #0B3B8C;
-  --sky: #7CC4FF;
+html{scroll-behavior:smooth}body{margin:0;background:#FFFFFF}
+[hidden]{display:none !important}
+:focus-visible{outline:2px solid #1E6BFF;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:#1550CC}a:hover{color:#0B3B8C}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box;position:relative}
+.rails{background:linear-gradient(#E6ECF5,#E6ECF5) left top/1px 100% no-repeat,linear-gradient(#E6ECF5,#E6ECF5) right top/1px 100% no-repeat,repeating-linear-gradient(to bottom,#E6ECF5 0 4px,transparent 4px 10px) center top/1px 100% no-repeat}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em;font-weight:400}
+.num{font-variant-numeric:tabular-nums}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box;transition:background .15s ease,transform .15s ease,box-shadow .15s ease}
+.btn:active{transform:translateY(1px)}
+.btn .ar{transition:transform .15s ease}.btn:hover .ar{transform:translateX(3px)}
+.btn.p{background:#1E6BFF;color:#FFFFFF}.btn.p:hover{background:#1557D6;color:#FFFFFF}
+.btn.s{background:#FFFFFF;color:#0B1F3A;box-shadow:inset 0 0 0 1px #C9D6EA}.btn.s:hover{background:#F2F6FD;color:#0B1F3A}
+.btn.w{background:#FFFFFF;color:#0B1F3A}.btn.w:hover{background:#EAF1FB;color:#0B1F3A}
+.btn.g{background:rgba(255,255,255,.16);color:#FFFFFF}.btn.g:hover{background:rgba(255,255,255,.26);color:#FFFFFF}
+.btn.t{padding:0 6px;color:#FFFFFF}.btn.t:hover{color:#FFFFFF}
+.navi{background:none;border:0;cursor:pointer;font:500 15px Inter,system-ui,sans-serif;color:#FFFFFF;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+.navi:hover,.navi[aria-expanded="true"]{background:rgba(255,255,255,.14);color:#FFFFFF}
+.drop{position:absolute;top:60px;background:#FFFFFF;border-radius:12px;box-shadow:0 50px 100px -20px rgba(30,60,130,.28),0 30px 60px -30px rgba(0,0,0,.32);transition:left .26s cubic-bezier(.2,.8,.2,1),width .26s cubic-bezier(.2,.8,.2,1),height .26s cubic-bezier(.2,.8,.2,1),opacity .18s ease,transform .18s ease;transform-origin:50% 0;z-index:20}
+.nub{position:absolute;top:-6px;width:12px;height:12px;background:#FFFFFF;transform:rotate(45deg);border-radius:2px;transition:left .26s cubic-bezier(.2,.8,.2,1)}
+.mi{display:grid;grid-template-columns:36px 1fr;gap:2px 12px;align-items:center;padding:10px;border-radius:10px;text-decoration:none;color:#0B1F3A}
+.mi:hover{background:#F2F6FD;color:#0B1F3A}
+.mi i{grid-row:span 2;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#FFFFFF}
+.mi b{font-size:14.5px;font-weight:600}.mi span{font-size:13px;color:#4A5D7A}
+.pane{position:absolute;inset:0;padding:14px;box-sizing:border-box;animation:fadeIn .22s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.lift{animation:lift 1.5s .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lift{0%{transform:translate(0,40px) rotateY(0) rotateX(0);opacity:0}35%{opacity:1}60%{transform:translate(-26px,-36px) rotateY(-200deg) rotateX(8deg)}100%{transform:translate(-26px,-36px) rotateY(-360deg) rotateX(0)}}
+.float{animation:float 6s 2.2s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.span2{grid-column:span 2}
+.card{background:#FFFFFF;border:1px solid #E1E8F2;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s ease,transform .2s ease}
+.card:hover{box-shadow:0 30px 60px -20px rgba(30,60,130,.22);transform:translateY(-2px)}
+.stage{flex:1;position:relative;background:#EEF3FB;margin:0 14px 14px;border-radius:10px;overflow:hidden;min-height:300px;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.b{max-width:80%;padding:8px 12px;border-radius:16px;font-size:13.5px;line-height:1.4}
+.b.in{align-self:flex-start;background:#FFFFFF;border:1px solid #DCE5F2;border-bottom-left-radius:5px}
+.b.out{align-self:flex-end;background:#1E6BFF;color:#FFFFFF;border-bottom-right-radius:5px}
+.lab{font-size:11px;color:#5E7090;margin:2px 4px -2px}
+.lab.r{align-self:flex-end}
+.chip{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:#33475F}
+.ch{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;color:#FFFFFF;font-weight:700;font-size:12px;flex:none}
+.stat b{display:block;font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:300;font-size:56px;line-height:1;letter-spacing:-0.035em;color:#FFFFFF;font-variant-numeric:tabular-nums}
+.row:hover{background:#F6F9FE}
+.lanetag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px}
 
-  --sales: #1E6BFF;
-  --booking: #00A3C4;
-  --inquiry: #6A5CFF;
-  --support: #12B886;
-
-  --bot: #1E6BFF;
-  --bot-ink: #FFFFFF;
-  --staff: #0B1F3A;
-  --staff-ink: #F4F8FD;
-  --warn-bg: #FFF1D6;
-  --warn-ink: #8A5A00;
-  --cta-bg: #0B1F3A;
-  --cta-ink: #F4F8FD;
-  --shadow: 0 1px 2px rgba(11,31,58,.06), 0 18px 48px -12px rgba(11,31,58,.18);
-
-  --f-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #081428; --surface: #0F1F3A; --surface-2: #16294A;
-    --ink: #EAF2FF; --ink-2: #A6B8D6; --ink-3: #6F84A6; --line: #22375C;
-    --primary: #4D8DFF; --primary-hover: #6FA3FF; --on-primary: #06142E;
-    --light: #1A3466; --light-ink: #CFE3FF; --sky: #7CC4FF;
-    --sales: #4D8DFF; --booking: #22C3E0; --inquiry: #8C80FF; --support: #2FD3A0;
-    --bot: #2F6FE8; --bot-ink: #FFFFFF; --staff: #EAF2FF; --staff-ink: #081428;
-    --warn-bg: #3A2E12; --warn-ink: #F7C86A; --cta-bg: #16294A; --cta-ink: #EAF2FF;
-    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 18px 48px -12px rgba(0,0,0,.6);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #081428; --surface: #0F1F3A; --surface-2: #16294A;
-  --ink: #EAF2FF; --ink-2: #A6B8D6; --ink-3: #6F84A6; --line: #22375C;
-  --primary: #4D8DFF; --primary-hover: #6FA3FF; --on-primary: #06142E;
-  --light: #1A3466; --light-ink: #CFE3FF; --sky: #7CC4FF;
-  --sales: #4D8DFF; --booking: #22C3E0; --inquiry: #8C80FF; --support: #2FD3A0;
-  --bot: #2F6FE8; --bot-ink: #FFFFFF; --staff: #EAF2FF; --staff-ink: #081428;
-  --warn-bg: #3A2E12; --warn-ink: #F7C86A; --cta-bg: #16294A; --cta-ink: #EAF2FF;
-  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 18px 48px -12px rgba(0,0,0,.6);
-  color-scheme: dark;
-}
-
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-button { font: inherit; color: inherit; cursor: pointer; }
-a { color: inherit; }
-:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
-h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
-.wrap { max-width: 1200px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
-.kicker { display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 14px; }
-.live { width: 8px; height: 8px; border-radius: 50%; background: var(--support); box-shadow: 0 0 0 0 var(--support); animation: live 2s infinite; }
-@keyframes live { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-
-.btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 10px; padding: 12px 18px; font-weight: 600; font-size: 15px; text-decoration: none; transition: background .15s, transform .1s; }
-.btn:active { transform: translateY(1px); }
-.btn.primary { background: var(--primary); color: var(--on-primary); }
-.btn.primary:hover { background: var(--primary-hover); }
-.btn.soft { background: var(--light); color: var(--light-ink); }
-.btn.sm { padding: 9px 14px; font-size: 14px; }
-
-/* nav */
-.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
-.nav-in { display: flex; align-items: center; gap: 28px; padding-block: 12px; }
-.brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font-family: var(--f-display); font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
-.brand svg { width: 26px; height: 26px; }
-.links { display: flex; gap: 22px; margin-left: auto; font-size: 14.5px; color: var(--ink-2); }
-.links a { text-decoration: none; }
-.links a:hover { color: var(--ink); }
-
-/* hero */
-.hero { padding-block: clamp(40px, 7vw, 84px) clamp(40px, 6vw, 72px); }
-.hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-.hero h1 { font-weight: 800; font-size: clamp(42px, 5.8vw, 74px); line-height: .98; letter-spacing: -.035em; margin-bottom: 22px; }
-.hero h1 em { font-style: normal; color: var(--primary); display: block; }
-.sub { font-size: 18.5px; color: var(--ink-2); max-width: 32em; margin: 0 0 28px; }
-.cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
-.proof { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 36px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); }
-.proof div { display: grid; }
-.proof dt { font-family: var(--f-display); font-weight: 700; font-size: 28px; letter-spacing: -.02em; line-height: 1.1; }
-.proof dd { margin: 0; font-size: 13.5px; color: var(--ink-2); }
-
-.map-card { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 18px 18px 14px; min-width: 0; }
-.map-card svg { display: block; width: 100%; height: auto; max-width: 100%; }
-.map-card text { font-family: var(--f-body); }
-.map-card .mono { font-family: var(--f-mono); }
-.map-card figcaption { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); padding: 10px 4px 0; border-top: 1px dashed var(--line); margin-top: 6px; font-variant-numeric: tabular-nums; }
-.map-card figcaption b { color: var(--ink); }
-.hub-ring { transform-origin: 270px 200px; animation: ring 2.4s ease-out infinite; }
-@keyframes ring { from { transform: scale(.85); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
-.term.bump rect { animation: bump .4s ease; }
-.map-cols { position: relative; height: 26px; font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); line-height: 1.25; }
-.map-cols span { position: absolute; top: 0; }
-.map-cols span:nth-child(1) { left: 4.5%; }
-.map-cols span:nth-child(2) { left: 48.2%; transform: translateX(-50%); white-space: nowrap; }
-.map-cols span:nth-child(3) { left: 70%; right: 0; }
-.map-card svg#map { margin-top: -4.5%; }
-@media (max-width: 520px) {
-  .map-cols { height: 28px; font-size: 9.5px; letter-spacing: .05em; }
-  .map-cols span:nth-child(1) { width: 24%; }
-  .map-cols span:nth-child(2) { width: 30%; white-space: normal; text-align: center; }
-}
-@keyframes bump { 40% { stroke-width: 5px; } }
-
-/* sections */
-section { position: relative; }
-.sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; margin-bottom: 26px; }
-.sec-head h2 { font-weight: 700; font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -.03em; line-height: 1.05; }
-.sec-sub { max-width: 30em; color: var(--ink-2); margin: 0; }
-
-/* demo */
-.phone-link { display: inline-block; margin-top: 10px; font-size: 14.5px; font-weight: 600; color: var(--primary); text-decoration: none; }
-.phone-link:hover { text-decoration: underline; }
-.demo { padding-block: 40px 80px; }
-.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.pick > span { font-size: 13.5px; color: var(--ink-2); }
-.seg { display: inline-flex; flex-wrap: wrap; background: var(--surface-2); border-radius: 12px; padding: 4px; gap: 2px; }
-.seg button { border: 0; background: transparent; border-radius: 9px; padding: 8px 14px; font-size: 14px; font-weight: 500; color: var(--ink-2); transition: background .15s, color .15s; }
-.seg button:hover { color: var(--ink); }
-.seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(11,31,58,.12); }
-
-.chapters { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
-.chap { border: 0; background: none; text-align: left; padding: 0 0 4px; display: grid; gap: 6px; min-width: 0; }
-.chap-l { font-size: 13px; font-weight: 500; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
-.chap-l b { font-family: var(--f-mono); font-weight: 500; font-size: 11px; margin-right: 6px; }
-.chap:hover .chap-l, .chap.past .chap-l { color: var(--ink-2); }
-.chap.now .chap-l { color: var(--ink); }
-.chap-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
-.chap-bar i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 4px; }
-.chap.past .chap-bar i { width: 100%; }
-
-.demo-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 22px; align-items: start; }
-.window { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
-.titlebar { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface-2); font-size: 12.5px; color: var(--ink-2); }
-.dots3 { display: flex; gap: 6px; }
-.dots3 i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
-.addr { flex: 1; min-width: 0; text-align: center; font-family: var(--f-mono); font-size: 12px; background: var(--surface); border-radius: 6px; padding: 3px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.clock { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.app { display: grid; grid-template-columns: 180px 262px minmax(0, 1fr); height: 540px; }
-
-.side { border-right: 1px solid var(--line); padding: 14px 10px; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
-.side-lab { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin: 4px 8px 6px; }
-.side-lab.gap { margin-top: 18px; }
-.lane-btn { display: flex; align-items: center; gap: 9px; width: 100%; border: 0; background: none; border-radius: 8px; padding: 7px 8px; font-size: 13.5px; text-align: left; color: var(--ink-2); }
-.lane-btn:hover { background: var(--surface-2); color: var(--ink); }
-.lane-btn.on { background: var(--light); color: var(--light-ink); font-weight: 600; }
-.lane-btn svg { width: 16px; height: 16px; flex: none; color: var(--lane, var(--ink-2)); }
-.lane-btn .n { margin-left: auto; font-family: var(--f-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; }
-.lane-btn .n.bump { animation: nbump .35s ease; }
-@keyframes nbump { 50% { transform: scale(1.4); } }
-.apps { list-style: none; margin: 0; padding: 0 8px; display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); }
-.apps li { display: flex; align-items: center; gap: 8px; }
-.apps li::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--support); }
-
-.list { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
-.list-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 10px; border-bottom: 1px solid var(--line); font-size: 14px; }
-.list-head span { font-size: 12px; color: var(--ink-3); font-family: var(--f-mono); }
-#list { overflow: hidden; flex: 1; }
-.conv { display: flex; gap: 10px; width: 100%; padding: 11px 14px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; position: relative; }
-.conv.active { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--lane, var(--primary)); }
-.conv .ch { width: 30px; height: 30px; font-size: 12px; }
-.cv { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.cv-top { display: flex; align-items: center; gap: 6px; }
-.cv-top b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cv-top .tag { margin-left: auto; }
-.cv-prev { font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cv-prev em { font-style: normal; color: var(--ink-3); }
-.conv.unread .cv-top b::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); margin-left: 6px; vertical-align: 1px; }
-.empty-list { padding: 28px 18px; color: var(--ink-3); font-size: 13px; text-align: center; }
-
-.ch { border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; font-family: var(--f-mono); }
-.tag { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 600; letter-spacing: .01em; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
-  background: color-mix(in srgb, var(--lane) 15%, var(--surface)); color: color-mix(in srgb, var(--lane) 78%, var(--ink)); }
-.l-sales { --lane: var(--sales); } .l-booking { --lane: var(--booking); } .l-inquiry { --lane: var(--inquiry); } .l-support { --lane: var(--support); }
-.l-new { --lane: var(--ink-3); } .l-review { --lane: var(--sky); }
-
-.thread { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.th-head { display: flex; align-items: center; gap: 11px; padding: 11px 16px; border-bottom: 1px solid var(--line); min-height: 58px; }
-.th-head .ch { width: 34px; height: 34px; font-size: 13px; }
-.th-head .ic { width: 34px; height: 34px; border-radius: 10px; background: var(--light); color: var(--light-ink); display: grid; place-items: center; flex: none; }
-.th-head .ic svg { width: 18px; height: 18px; }
-.th-who { min-width: 0; flex: 1; }
-.th-who b { display: flex; align-items: center; gap: 8px; font-size: 14.5px; }
-.th-who small { display: block; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pill { font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.pill.bot { background: var(--light); color: var(--light-ink); }
-.pill.warn { background: var(--warn-bg); color: var(--warn-ink); }
-.pill.staff { background: var(--staff); color: var(--staff-ink); }
-.pill.done { background: color-mix(in srgb, var(--support) 16%, var(--surface)); color: color-mix(in srgb, var(--support) 75%, var(--ink)); }
-
-.feed { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 9px; padding: 16px; background:
-  radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--line) 80%, transparent) 1px, transparent 0) 0 0 / 18px 18px; }
-.in { animation: pop .35s cubic-bezier(.2,.8,.2,1.05) both; }
-@keyframes pop { from { opacity: 0; transform: translateY(8px); } }
-.msg { max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.45; }
-.msg.guest { align-self: flex-start; background: var(--surface-2); color: var(--ink); border-bottom-left-radius: 5px; }
-.msg.bot { align-self: flex-end; background: var(--bot); color: var(--bot-ink); border-bottom-right-radius: 5px; }
-.msg.staff { align-self: flex-end; background: var(--staff); color: var(--staff-ink); border-bottom-right-radius: 5px; }
-.msg .who { display: block; font-size: 11px; font-weight: 600; opacity: .75; margin-bottom: 2px; }
-.meta { align-self: center; font-family: var(--f-mono); font-size: 11px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); padding: 3px 10px; border-radius: 999px; text-align: center; }
-.meta.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; }
-.meta.lane { background: color-mix(in srgb, var(--lane) 13%, var(--surface)); color: color-mix(in srgb, var(--lane) 78%, var(--ink)); border-color: transparent; }
-.typing { display: flex; gap: 4px; padding: 12px 14px; border-radius: 16px; }
-.typing.left { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 5px; }
-.typing.bot { align-self: flex-end; background: var(--bot); border-bottom-right-radius: 5px; }
-.typing.staff { align-self: flex-end; background: var(--staff); border-bottom-right-radius: 5px; }
-.typing i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; animation: bob 1s infinite; }
-.typing.left i { color: var(--ink-2); } .typing.bot i { color: var(--bot-ink); } .typing.staff i { color: var(--staff-ink); }
-.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
-@keyframes bob { 30% { transform: translateY(-3px); opacity: 1; } }
-
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; font-size: 13.5px; }
-.paycard { align-self: flex-end; display: flex; align-items: center; gap: 12px; padding: 12px 14px; max-width: 86%; }
-.paycard .t { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.35; }
-.paycard .t b { display: block; color: var(--ink); font-size: 13.5px; }
-.paycard .ico { width: 34px; height: 34px; border-radius: 10px; background: var(--light); color: var(--light-ink); display: grid; place-items: center; flex: none; }
-.paycard.done .ico { background: color-mix(in srgb, var(--support) 18%, var(--surface)); color: var(--support); }
-.mini { border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; background: var(--primary); color: var(--on-primary); white-space: nowrap; }
-.mini:hover { background: var(--primary-hover); }
-.mini.ghost { background: var(--light); color: var(--light-ink); }
-.mini.ok { background: color-mix(in srgb, var(--support) 18%, var(--surface)); color: color-mix(in srgb, var(--support) 75%, var(--ink)); cursor: default; }
-
-.review { align-self: flex-start; padding: 12px 14px; max-width: 86%; }
-.review .rh { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; }
-.stars { color: #E9A100; letter-spacing: 1px; font-size: 12px; }
-.review .ago { margin-left: auto; font-weight: 400; color: var(--ink-3); font-size: 12px; }
-.review p { margin: 0; }
-
-.summary { align-self: stretch; padding: 6px 4px; }
-.sum-row { display: grid; grid-template-columns: 22px 78px minmax(0, 1fr) 24px; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
-.sum-row:last-child { border-bottom: 0; }
-.sum-row svg { width: 16px; height: 16px; color: var(--lane); }
-.sum-row b { font-weight: 600; }
-.sum-row .names { color: var(--ink-2); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sum-row .c { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-
-.bars { align-self: stretch; padding: 14px 16px; display: grid; gap: 12px; }
-.bar { display: grid; grid-template-columns: 104px minmax(0, 1fr) 40px; align-items: center; gap: 10px; font-size: 13px; }
-.bar .lab { display: flex; align-items: center; gap: 8px; }
-.bar .lab .ch { width: 20px; height: 20px; font-size: 9px; }
-.bar .track { height: 12px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
-.bar .fill { height: 100%; width: 0; border-radius: 6px; background: var(--primary); transition: width 1s cubic-bezier(.2,.8,.2,1); }
-.bar:first-child .fill { background: var(--primary); }
-.bar:not(:first-child) .fill { background: color-mix(in srgb, var(--primary) 45%, var(--surface)); }
-.bar .pct { text-align: right; font-family: var(--f-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
-.bars-total { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 10px; font-variant-numeric: tabular-nums; }
-.bars-total b { color: var(--ink); }
-
-.composer { display: flex; align-items: center; gap: 10px; margin: 0 14px 14px; padding: 8px 8px 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 13px; color: var(--ink-2); min-height: 46px; }
-.composer .ct { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
-.composer .ct::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dotc, var(--primary)); flex: none; }
-.composer[hidden] { display: none !important; }
-
-.caption { position: sticky; top: 90px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
-.cap-step { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; color: var(--ink-3); margin: 0 0 10px; }
-.caption h3 { font-weight: 700; font-size: 26px; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 10px; }
-.caption p#capText { color: var(--ink-2); margin: 0 0 20px; font-size: 15px; }
-.ctrl { display: flex; gap: 8px; }
-.ctrl button { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; height: 40px; min-width: 44px; padding: 0 12px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.ctrl button:hover { background: var(--surface-2); }
-.ctrl #play { flex: 1; }
-.ctrl svg { width: 16px; height: 16px; }
-.end { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
-.end p { margin: 0; font-size: 14px; color: var(--ink-2); }
-.end .btn { justify-content: center; }
-.try { margin-top: 16px; font-size: 12.5px; color: var(--ink-3); }
-
-/* lanes section */
-.lanes-sec { padding-block: 40px 80px; }
-.routes { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
-.routes li { display: grid; grid-template-columns: 52px minmax(140px, .8fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px; align-items: center; padding: 22px 24px; border-bottom: 1px solid var(--line); }
-.routes li:last-child { border-bottom: 0; }
-.route-badge { width: 44px; height: 44px; border-radius: 14px; background: var(--lane); color: #fff; display: grid; place-items: center; }
-.route-badge svg { width: 22px; height: 22px; }
-.r-name b { display: block; font-family: var(--f-display); font-size: 22px; letter-spacing: -.02em; }
-.r-name span { font-size: 13.5px; color: var(--ink-2); }
-.r-ex { display: flex; flex-wrap: wrap; gap: 6px; }
-.r-ex span { font-size: 13px; background: var(--surface-2); border-radius: 10px 10px 10px 3px; padding: 6px 10px; }
-.r-do { font-size: 14.5px; color: var(--ink-2); }
-.r-do b { color: var(--ink); font-weight: 600; }
-
-/* cta + footer */
-.cta { padding-block: 0 40px; }
-.cta-card { background: var(--cta-bg); color: var(--cta-ink); border-radius: 24px; padding: clamp(28px, 5vw, 56px); display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px 48px; align-items: end; position: relative; overflow: hidden; }
-.cta-card::after { content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%;
-  background: repeating-radial-gradient(circle, transparent 0 18px, color-mix(in srgb, var(--sky) 25%, transparent) 18px 21px); pointer-events: none; }
-.cta-card h2 { font-weight: 800; font-size: clamp(34px, 4.4vw, 56px); letter-spacing: -.035em; line-height: 1; margin-bottom: 14px; }
-.cta-card h2 em { font-style: normal; color: var(--sky); }
-.cta-card p { margin: 0; color: color-mix(in srgb, var(--cta-ink) 75%, transparent); max-width: 32em; }
-.cta-side { display: grid; gap: 14px; position: relative; z-index: 1; }
-.mail { font-size: 14px; }
-.mail code { font-family: var(--f-mono); background: color-mix(in srgb, var(--cta-ink) 12%, transparent); padding: 3px 8px; border-radius: 6px; user-select: all; color: var(--cta-ink); }
-.mail button { margin-left: 6px; border: 1px solid color-mix(in srgb, var(--cta-ink) 30%, transparent); background: none; border-radius: 6px; padding: 2px 9px; font-size: 12.5px; color: var(--cta-ink); }
-.cta-side .btns { display: flex; flex-wrap: wrap; gap: 10px; }
-.cta-side .btn.ghosty { background: color-mix(in srgb, var(--cta-ink) 12%, transparent); color: var(--cta-ink); }
-.foot { padding-block: 10px 36px; }
-.foot-in { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; font-size: 13.5px; color: var(--ink-2); }
-.foot-in .brand { font-size: 17px; color: var(--ink); }
-.foot-in nav { display: flex; flex-wrap: wrap; gap: 18px; margin-left: auto; }
-.foot-in a { text-decoration: none; }
-.foot-in a:hover { color: var(--ink); }
-
-/* responsive */
-@media (max-width: 1120px) {
-  .demo-grid { grid-template-columns: 1fr; }
-  .caption { position: static; order: -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; align-items: end; }
-  .caption .cap-step, .caption h3, .caption p#capText { grid-column: 1; }
-  .caption p#capText { margin-bottom: 0; }
-  .ctrl { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
-  .end, .try { grid-column: 1 / -1; }
-  .chapters { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; }
-}
-@media (max-width: 900px) {
-  .hero-in { grid-template-columns: 1fr; }
-  .app { grid-template-columns: 220px minmax(0, 1fr); }
-  .side { display: none; }
-  .routes li { grid-template-columns: 52px minmax(0, 1fr); }
-  .r-ex, .r-do { grid-column: 2; }
-  .cta-card { grid-template-columns: 1fr; }
-  .links { display: none; }
-  .nav-in .btn { margin-left: auto; }
-}
-@media (max-width: 640px) {
-  .app { grid-template-columns: 1fr; height: 520px; }
-  .list { display: none; }
-  .caption { display: block; }
-  .ctrl { margin-top: 14px; }
-  .chapters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .chap-l b { display: none; }
-  .msg { max-width: 88%; }
-  .sub { font-size: 17px; }
-  .proof dt { font-size: 24px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
+/* Scroll reveal: fade and rise as each block enters the window (uses translate, so hover transforms still work) */
+@keyframes rv{from{opacity:0;translate:0 32px}to{opacity:1;translate:0 0}}
+@supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){.rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 60%}.rv.l1{animation-range:entry 12% entry 72%}.rv.l2{animation-range:entry 24% entry 84%}}}
+/* Sale chat that plays itself out on a 12 s loop */
+.cs{animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:ease}
+@keyframes c1{0%,2%{opacity:0;translate:0 8px}5%,89%{opacity:1;translate:0 0}93%,100%{opacity:0;translate:0 0}}
+@keyframes c2{0%,21%{opacity:0;translate:0 8px}24%,89%{opacity:1;translate:0 0}93%,100%{opacity:0;translate:0 0}}
+@keyframes c3{0%,33%{opacity:0;translate:0 8px}36%,89%{opacity:1;translate:0 0}93%,100%{opacity:0;translate:0 0}}
+@keyframes c4{0%,51%{opacity:0;translate:0 10px;scale:.96}55%,89%{opacity:1;translate:0 0;scale:1}93%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes c5{0%,62%{background:#EEF3FB;color:#5E7090}65%,100%{background:#DDF6EC;color:#0B6B4C}}
+@keyframes t1{0%,7%{opacity:0}9%,19%{opacity:1}21%,100%{opacity:0}}
+@keyframes t2{0%,41%{opacity:0}43%,49%{opacity:1}51%,100%{opacity:0}}
+.c1{animation-name:c1}.c2{animation-name:c2}.c3{animation-name:c3}.c4{animation-name:c4}.c5{animation-name:c5}.t1{animation-name:t1}.t2{animation-name:t2}
+.typing{position:absolute;right:0;top:0;opacity:0;display:inline-flex;gap:4px;align-items:center;padding:10px 12px;border-radius:16px;border-bottom-right-radius:5px;background:#1E6BFF}
+.typing i{width:6px;height:6px;border-radius:50%;background:#FFFFFF;animation:tdot .9s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.55}30%{transform:translateY(-4px);opacity:1}}
+/* Dots flowing down each channel line into the one inbox */
+.flow{position:absolute;left:50%;top:0;margin-left:-720px;width:1440px;height:520px;pointer-events:none}
+.fd{position:absolute;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;offset-anchor:50% 50%;offset-rotate:0deg;animation:fd linear infinite}
+@keyframes fd{0%{offset-distance:0%;opacity:0}8%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.hubring{position:absolute;left:980px;top:300px;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1px solid #5B96FF;animation:hub 2.4s ease-out infinite}
+.hubring.h2{animation-delay:1.2s}
+@keyframes hub{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@media (max-width:860px){.bento{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}.hero-ui{display:none !important}.hero-grid{grid-template-columns:minmax(0,1fr) !important}.stats{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.navlinks{display:none !important}.hero-h{font-size:40px !important}.hide-sm{display:none !important}.hero-pad{padding:40px 0 170px !important}h2.d{font-size:30px !important}.stat b{font-size:40px}.two{grid-template-columns:minmax(0,1fr) !important}.band{height:700px !important;clip-path:polygon(0 0,100% 0,100% 88%,0 100%) !important}}
+@media (prefers-reduced-motion:reduce){.lift,.float,.pane,.cs,.typing i{animation:none}.flow{display:none}.drop,.nub{transition:none}}
 </style>
+</head>
+<body>
+<div style="min-height: 100vh; background: #FFFFFF; color: #0B1F3A; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.55; overflow-x: clip">
 
-<header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="#top" aria-label="Nightdesk home"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" style="fill:var(--sales)"/><rect x="6" y="9" width="18" height="4" rx="2" style="fill:var(--booking)"/><rect x="2" y="15" width="13" height="4" rx="2" style="fill:var(--inquiry)"/><rect x="9" y="21" width="15" height="4" rx="2" style="fill:var(--support)"/></svg>Nightdesk</a>
-    <nav class="links" aria-label="Main"><a href="#demo">Demo</a><a href="#lanes">Lanes</a><a href="#contact">Pricing</a></nav>
-    <a class="btn primary sm" href="#contact">Book a demo</a>
-  </div>
-</header>
-
-<section class="hero" id="top">
-  <div class="wrap hero-in">
-    <div>
-      <p class="kicker"><span class="live"></span>Customer chat for any business</p>
-      <h1>Every customer chat, <em>in the right lane.</em></h1>
-      <p class="sub">Sales, bookings, questions and support from LINE, WhatsApp, Instagram, Messenger and TikTok, in one inbox. Juno answers the easy ones in seconds and hands the rest to the right person on your team.</p>
-      <div class="cta-row">
-        <a class="btn primary" href="#demo">Watch the demo</a>
-        <a class="btn soft" href="#contact">Talk to us</a>
-      </div>
-      <dl class="proof">
-        <div><dt>8 sec</dt><dd>typical first reply</dd></div>
-        <div><dt>24/7</dt><dd>including holidays</dd></div>
-        <div><dt>5 apps</dt><dd>in one inbox</dd></div>
-      </dl>
-    </div>
-    <figure class="map-card">
-      <div class="map-cols" aria-hidden="true"><span>Chat apps</span><span>One AI assistant</span><span>Your team’s inboxes</span></div>
-      <svg id="map" viewBox="0 0 560 400" role="img" aria-label="Messages from five chat apps go to Juno, one AI assistant. Juno sorts each chat into one of your team's inboxes: sales, booking, inquiry or support. Juno answers what it can and passes the rest to the people who own that inbox."></svg>
-      <figcaption><span class="live"></span><span><b id="mapTotal">42</b> chats today · Juno answered <b id="mapBot">30</b> · your team took <b id="mapTeam">12</b></span></figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="demo" id="demo">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="kicker">Live demo</p>
-        <h2>Watch one day of chats</h2>
-        <a class="phone-link" href="mobile/">Or scroll through one night →</a>
-      </div>
-      <div class="pick"><span>Show it for</span><div class="seg" id="seg" role="group" aria-label="Business type"></div></div>
+  <!-- Hero: an angled band with Nightdesk's own moving gradient, night navy into the lane colours -->
+  <header style="position: relative">
+    <div class="band" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 760px; clip-path: polygon(0 0, 100% 0, 100% 70%, 0 100%); background: linear-gradient(110deg, #0A163B 0%, #1E3FA8 45%, #6A5CFF 75%, #00A3C4 100%)">
+      <canvas id="heroGl" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
     </div>
 
-    <div class="chapters" id="chapters" aria-label="Chapters"></div>
-
-    <div class="demo-grid">
-      <div class="window" id="window">
-        <div class="titlebar" aria-hidden="true">
-          <span class="dots3"><i></i><i></i><i></i></span>
-          <span class="addr" id="addr">app.nightdesk.example</span>
-          <span class="clock" id="clock">Tue 22:41</span>
-        </div>
-        <div class="app">
-          <aside class="side" aria-label="Lanes">
-            <p class="side-lab">Lanes</p>
-            <div id="laneNav"></div>
-            <p class="side-lab gap">Connected apps</p>
-            <ul class="apps" id="apps"></ul>
-          </aside>
-          <div class="list">
-            <div class="list-head"><b id="listTitle">All chats</b><span id="listCount">1</span></div>
-            <div id="list"></div>
+    <div class="wrap" style="position: relative; z-index: 2">
+      <div id="navArea" style="position: relative">
+        <nav aria-label="Main" style="display: flex; align-items: center; gap: 20px; padding: 16px 0">
+          <a href="./" aria-label="Nightdesk home" style="display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: #FFFFFF; margin-right: 8px">
+            <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#FFFFFF"></rect><rect x="6" y="9" width="18" height="4" rx="2" fill="#7FE3F5"></rect><rect x="2" y="15" width="13" height="4" rx="2" fill="#B9B2FF"></rect><rect x="9" y="21" width="15" height="4" rx="2" fill="#7EE8C6"></rect></svg>
+            <span class="d" style="font-weight: 600; font-size: 20px">Nightdesk</span>
+          </a>
+          <div class="navlinks" style="display: flex; gap: 2px">
+            <button type="button" class="navi" aria-expanded="false" aria-controls="ndMenu" data-menu="product">Product
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+            <button type="button" class="navi" aria-expanded="false" aria-controls="ndMenu" data-menu="channels">Channels
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+            <a class="navi" href="#contact" data-close>Pricing</a>
+            <a class="navi" href="demo/" data-close>Demo</a>
           </div>
-          <div class="thread">
-            <div class="th-head" id="thHead"></div>
-            <div class="feed" id="feed" aria-live="polite"></div>
-            <div class="composer" id="composer"></div>
+          <div style="margin-left: auto; display: flex; gap: 6px; align-items: center">
+            <a class="btn t hide-sm" href="mobile/">Phone demo <span class="ar" aria-hidden="true">›</span></a>
+            <a class="btn g" href="#contact">Book a demo <span class="ar" aria-hidden="true">›</span></a>
+          </div>
+        </nav>
+
+        <!-- One dropdown that morphs between menus: it slides and resizes instead of closing and reopening -->
+        <div id="ndMenu" class="drop" style="left: 0; width: 560px; height: 232px; opacity: 0; visibility: hidden; transform: translateY(-6px)">
+          <span class="nub" style="left: 40px" aria-hidden="true"></span>
+          <div style="position: absolute; inset: 0; overflow: hidden; border-radius: 12px">
+            <div class="pane" data-pane="product" hidden style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; align-content: start">
+                <a class="mi" href="#product"><i style="background: #1E6BFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12h-5l-3 3-3-3H4z"></path></svg></i><b>Inbox and lanes</b><span>Every app, sorted four ways</span></a>
+                <a class="mi" href="#sale"><i style="background: #6A5CFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"></path></svg></i><b>Juno assistant</b><span>Answers from your past chats</span></a>
+                <a class="mi" href="#handover"><i style="background: #B86A00"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8l4 4-4 4M3 12h18"></path></svg></i><b>Hand-over</b><span>Collects details, wakes your team</span></a>
+                <a class="mi" href="#summary"><i style="background: #0E8A6A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path></svg></i><b>Morning summary</b><span>What came in, what is left</span></a>
+                <a class="mi" href="#calls"><i style="background: #C24A0A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></i><b>Phone calls</b><span>Juno answers by voice (demo)</span></a>
+                <a class="mi" href="demo/"><i style="background: #0B1F3A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></i><b>Playbook</b><span>Teach Juno with real chats</span></a>
+              </div>
+            <div class="pane" data-pane="channels" hidden style="display: flex; flex-direction: column; gap: 4px">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px">
+                  <a class="mi" href="#channels" style="grid-template-columns: 24px 1fr"><span class="ch" style="background: #06A847">L</span><b>LINE</b></a>
+                  <a class="mi" href="#channels" style="grid-template-columns: 24px 1fr"><span class="ch" style="background: #169C4A">W</span><b>WhatsApp</b></a>
+                  <a class="mi" href="#channels" style="grid-template-columns: 24px 1fr"><span class="ch" style="background: #C1306C">I</span><b>Instagram</b></a>
+                  <a class="mi" href="#channels" style="grid-template-columns: 24px 1fr"><span class="ch" style="background: #0A6FE0">M</span><b>Messenger</b></a>
+                  <a class="mi" href="#channels" style="grid-template-columns: 24px 1fr"><span class="ch" style="background: #111111">T</span><b>TikTok</b></a>
+                  <a class="mi" href="#channels" style="grid-template-columns: 24px 1fr"><span class="ch" style="background: #1E6BFF">W</span><b>Website chat</b></a>
+                </div>
+                <a href="#contact" style="margin: 6px 10px 0; padding-top: 10px; border-top: 1px solid #E6ECF5; font-size: 13.5px; font-weight: 600; text-decoration: none">We connect them for you ›</a>
+              </div>
           </div>
         </div>
       </div>
 
-      <aside class="caption" aria-live="polite">
-        <p class="cap-step" id="capStep">Chapter 1 of 8</p>
-        <h3 id="capTitle">A customer asks at 22:41.</h3>
-        <p id="capText"></p>
-        <div class="ctrl">
-          <button id="prev" type="button" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-          <button id="play" type="button"></button>
-          <button id="next" type="button" aria-label="Next chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="hero-grid" style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start">
+        <div class="hero-pad" style="padding: 96px 0 200px">
+          <p style="margin: 0 0 18px; font-size: 14px; font-weight: 600; color: #C9D8F2">Customer chat for any business</p>
+          <h1 class="d hero-h" style="margin: 0; font-size: 56px; line-height: 1.05; font-weight: 300; letter-spacing: -0.035em; color: #FFFFFF">Every customer chat, in the right lane. <span style="color: #AFC3EC">Juno answers the easy ones and hands the rest to your team.</span></h1>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; align-items: center">
+            <a class="btn w" href="#contact">Book a demo <span class="ar" aria-hidden="true">›</span></a>
+            <a class="btn t" href="mobile/">Watch one night of chats <span class="ar" aria-hidden="true">›</span></a>
+          </div>
         </div>
-        <p class="try" id="tryHint">Tip: the buttons inside the chat work. Try them.</p>
-        <div class="end" id="endBox" hidden>
-          <p>That's Nightdesk. Customer messages in, sales out.</p>
-          <a class="btn primary" href="#contact">Talk to us</a>
-          <button class="btn soft" type="button" id="again">Watch again</button>
+
+        <!-- Product UI floating across the band's angled edge -->
+        <div class="hero-ui" aria-hidden="true" style="position: relative; height: 640px; perspective: 1400px">
+          <div class="float" style="position: absolute; top: 96px; left: 20px; right: 0">
+            <div style="background: #FFFFFF; border-radius: 12px; box-shadow: 0 50px 100px -20px rgba(30,60,130,.35), 0 30px 60px -30px rgba(0,0,0,.4); overflow: hidden">
+              <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #E6ECF5">
+                <b style="font-size: 14px">Inbox</b>
+                <span class="lanetag" style="background: #E6EFFF; color: #1550CC">All</span>
+                <span class="lanetag" style="background: #F2F6FD; color: #4A5D7A">Needs a person · 1</span>
+                <span class="num" style="margin-left: auto; font-size: 12px; color: #5E7090">22:47</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 210px 1fr">
+                <div style="border-right: 1px solid #E6ECF5">
+                  <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; background: #F2F6FD; border-left: 3px solid #1E6BFF"><span class="ch" style="background: #06A847; grid-row: span 2">L</span><b style="font-size: 13px">Nicha <span class="lanetag" style="background: #E6EFFF; color: #1550CC">Sales</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Paid ฿2,400</span></div>
+                  <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; border-left: 3px solid #00A3C4"><span class="ch" style="background: #C1306C; grid-row: span 2">I</span><b style="font-size: 13px">Emma <span class="lanetag" style="background: #DDF5FA; color: #00657A">Inquiry</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Do you ship to Chiang Mai?</span></div>
+                  <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; border-left: 3px solid #12B886"><span class="ch" style="background: #169C4A; grid-row: span 2">W</span><b style="font-size: 13px">Somchai <span class="lanetag" style="background: #DDF6EC; color: #0B6B4C">Support</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Where is my order #4810?</span></div>
+                  <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; border-left: 3px solid #B86A00"><span class="ch" style="background: #169C4A; grid-row: span 2">W</span><b style="font-size: 13px">Kenji <span class="lanetag" style="background: #FFF1D6; color: #7A4F00">Person</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">10 tables for our café</span></div>
+                </div>
+                <div style="padding: 14px; display: flex; flex-direction: column; gap: 6px; background: #F7FAFE; min-height: 300px">
+                  <div class="b in">Is the oak side table still in stock? Could it arrive before Saturday?</div>
+                  <span class="lab r">Juno</span>
+                  <div class="b out">Yes, 3 left in natural oak. Order tonight and it arrives Friday.</div>
+                  <div class="b in">Yes please!</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- The order card lifts out of the chat and turns once, then settles -->
+          <div class="lift" style="position: absolute; right: -14px; top: 352px; width: 230px; transform-style: preserve-3d">
+            <div class="float" style="background: #FFFFFF; border-radius: 12px; padding: 14px 16px; box-shadow: 0 50px 100px -20px rgba(30,60,130,.4), 0 30px 60px -30px rgba(0,0,0,.45); backface-visibility: visible">
+              <div style="font-size: 11px; font-weight: 600; color: #5E7090">Order #48231</div>
+              <div style="font-weight: 600; font-size: 15px; margin-top: 2px">Oak side table</div>
+              <div class="num" style="font-size: 12.5px; color: #4A5D7A">1 × ฿2,400 · arrives Friday</div>
+              <div style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; padding: 8px; background: #DDF6EC; color: #0B6B4C; font-weight: 600; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Paid in chat</div>
+            </div>
+          </div>
         </div>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<section class="lanes-sec" id="lanes">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="kicker">How lanes work</p>
-        <h2>Four lanes. Nothing falls through.</h2>
       </div>
-      <p class="sec-sub">Juno reads each new message, puts it in a lane, then answers it or passes it to whoever owns that lane. You can rename lanes or add your own.</p>
     </div>
-    <ol class="routes" id="routes"></ol>
-  </div>
-</section>
+  </header>
 
-<section class="cta" id="contact">
-  <div class="wrap">
-    <div class="cta-card">
-      <div>
-        <h2>Bring every chat <em>into one place.</em></h2>
-        <p>Shops, restaurants, clinics, hotels, studios and services. We set up Nightdesk with your team, load your products, prices and policies, and connect your chat apps in about a week.</p>
+  <!-- Channel strip, in place of a logo wall -->
+  <section id="channels" aria-label="Channels" style="border-bottom: 1px solid #E6ECF5; scroll-margin-top: 24px">
+    <div class="wrap rails" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px 28px; padding-top: 26px; padding-bottom: 26px">
+      <span class="chip"><span class="ch" style="background: #06A847">L</span>LINE</span>
+      <span class="chip"><span class="ch" style="background: #169C4A">W</span>WhatsApp</span>
+      <span class="chip"><span class="ch" style="background: #C1306C">I</span>Instagram</span>
+      <span class="chip"><span class="ch" style="background: #0A6FE0">M</span>Messenger</span>
+      <span class="chip"><span class="ch" style="background: #111111">T</span>TikTok</span>
+      <span class="chip"><span class="ch" style="background: #1E6BFF">W</span>Website chat</span>
+      <span class="chip"><span class="ch" style="background: #C24A0A">P</span>Phone calls</span>
+    </div>
+  </section>
+
+  <!-- Bento: each card is a real slice of the product -->
+  <section id="product" style="padding: 0; background: #F6F9FC">
+    <div class="wrap rails" style="padding-top: 104px; padding-bottom: 104px">
+      <h2 class="d rv" style="margin: 0 0 48px; max-width: 820px; font-size: 42px; line-height: 1.1; font-weight: 400">One inbox for every way customers reach you. <span style="color: #5E7090">Sorted into four lanes, answered around the clock, with your team in charge.</span></h2>
+
+      <div class="bento">
+        <article id="sale" style="scroll-margin-top: 24px" class="card span2 rv">
+          <div style="padding: 24px 26px 20px">
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Juno answers in seconds, and takes the sale</h3>
+            <p style="margin: 6px 0 0; color: #4A5D7A; max-width: 560px">It answers from your own past chats, sends the order or booking, and the customer pays without leaving the conversation.</p>
+          </div>
+          <div class="stage">
+            <svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 700 340" preserveAspectRatio="none" style="position: absolute; inset: 0"><path d="M -20 300 C 180 300, 260 180, 720 190" fill="none" stroke="#1E6BFF" stroke-opacity=".10" stroke-width="40"></path></svg>
+            <div style="position: relative; width: 340px; background: #F7FAFE; border: 1px solid #DCE5F2; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 50px 100px -20px rgba(30,60,130,.25), 0 30px 60px -30px rgba(0,0,0,.3)">
+              <div style="display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #E1E8F2; margin-bottom: 4px"><span class="ch" style="background: #06A847">L</span><b style="font-size: 14px">Nicha</b><span style="margin-left: auto; font-size: 11.5px; color: #5E7090">22:41</span></div>
+              <div class="b in cs c1">Is the oak side table still in stock? Could it arrive before Saturday?</div>
+              <span class="lab r cs c2">Juno</span>
+              <div style="align-self: flex-end; position: relative; max-width: 80%; display: flex; justify-content: flex-end">
+                <span class="typing cs t1" aria-hidden="true"><i></i><i></i><i></i></span>
+                <div class="b out cs c2" style="max-width: 100%">Yes, 3 left in natural oak. Order tonight and it arrives Friday. Shall I set one aside?</div>
+              </div>
+              <div class="b in cs c3">Yes please!</div>
+              <div style="align-self: flex-end; position: relative; width: 78%; display: flex; justify-content: flex-end"><span class="typing cs t2" aria-hidden="true"><i></i><i></i><i></i></span></div>
+              <div class="cs c4" style="align-self: flex-end; width: 78%; background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 14px; padding: 10px 12px">
+                <div style="font-size: 11px; font-weight: 600; color: #5E7090">Order</div>
+                <div style="font-weight: 600; font-size: 14px">Oak side table</div>
+                <div class="cs c5" style="margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 9px; padding: 7px; background: #DDF6EC; color: #0B6B4C; font-weight: 600; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Paid ฿2,400</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article id="lanes" style="scroll-margin-top: 24px" class="card rv">
+          <div style="padding: 24px 26px 20px">
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Four lanes. Nothing falls through.</h3>
+            <p style="margin: 6px 0 0; color: #4A5D7A">Every chat is sorted as it arrives, so the right person sees it first.</p>
+          </div>
+          <div class="stage">
+            <div class="num" style="width: 100%; max-width: 300px; background: #0B1F3A; color: #EAF2FF; border-radius: 12px; padding: 16px; display: grid; gap: 12px; box-shadow: 0 30px 60px -20px rgba(30,60,130,.45)">
+              <div style="font-size: 12px; font-weight: 600; color: #A9BBD8">Last night · sample shop</div>
+              <div style="display: grid; grid-template-columns: 68px 1fr 22px; align-items: center; gap: 10px; font-size: 13px"><span>Sales</span><span style="height: 8px; border-radius: 5px; background: #1D3357"><span style="display: block; height: 8px; width: 100%; border-radius: 5px; background: #1E6BFF"></span></span><span style="text-align: right; color: #A9BBD8">9</span></div>
+              <div style="display: grid; grid-template-columns: 68px 1fr 22px; align-items: center; gap: 10px; font-size: 13px"><span>Inquiry</span><span style="height: 8px; border-radius: 5px; background: #1D3357"><span style="display: block; height: 8px; width: 89%; border-radius: 5px; background: #6A5CFF"></span></span><span style="text-align: right; color: #A9BBD8">8</span></div>
+              <div style="display: grid; grid-template-columns: 68px 1fr 22px; align-items: center; gap: 10px; font-size: 13px"><span>Support</span><span style="height: 8px; border-radius: 5px; background: #1D3357"><span style="display: block; height: 8px; width: 56%; border-radius: 5px; background: #12B886"></span></span><span style="text-align: right; color: #A9BBD8">5</span></div>
+              <div style="display: grid; grid-template-columns: 68px 1fr 22px; align-items: center; gap: 10px; font-size: 13px"><span>Booking</span><span style="height: 8px; border-radius: 5px; background: #1D3357"><span style="display: block; height: 8px; width: 12%; border-radius: 5px; background: #00A3C4"></span></span><span style="text-align: right; color: #A9BBD8">1</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article id="handover" style="scroll-margin-top: 24px" class="card rv">
+          <div style="padding: 24px 26px 20px">
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Hands over at the right moment</h3>
+            <p style="margin: 6px 0 0; color: #4A5D7A">When a chat needs a person, Juno collects the details first and wakes you once.</p>
+          </div>
+          <div class="stage">
+            <div style="width: 100%; max-width: 300px; background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(30,60,130,.25)">
+              <div style="padding: 12px 14px; background: #FFF1D6; color: #7A4F00">
+                <b style="display: block; font-size: 13.5px">Needs a person · Kenji</b>
+                <div style="display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin-top: 6px; font-size: 12.5px"><span>Quantity</span><b style="color: #0B1F3A">10 oak tables</b><span>Needed by</span><b style="color: #0B1F3A">the 20th</b><span>Deliver to</span><b style="color: #0B1F3A">Chiang Mai</b></div>
+              </div>
+              <div style="padding: 12px 14px">
+                <div style="font-size: 11.5px; font-weight: 600; color: #1550CC">Suggested reply</div>
+                <p style="margin: 3px 0 10px; font-size: 13px; line-height: 1.4">For 10 tables it’s ฿2,150 each with free delivery, there by the 18th.</p>
+                <span class="btn p" aria-hidden="true" style="width: 100%; justify-content: center; min-height: 40px; font-size: 14px">Send as Mai</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article id="calls" style="scroll-margin-top: 24px" class="card rv l1">
+          <div style="padding: 24px 26px 20px">
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Picks up the phone too</h3>
+            <p style="margin: 6px 0 0; color: #4A5D7A">Juno answers calls, says it’s an AI, and books a call-back when you’re needed.</p>
+          </div>
+          <div class="stage">
+            <div style="width: 100%; max-width: 300px; background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 30px 60px -20px rgba(30,60,130,.25)">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px"><span class="ch" style="background: #C24A0A">P</span><b style="font-size: 14px">Arthit</b><span style="margin-left: auto; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #DDF6EC; color: #0B6B4C">Live call</span></div>
+              <div class="b out" style="max-width: 90%">Hi, you’ve reached Linen &amp; Oak. I’m Juno, the AI assistant.</div>
+              <span class="lab">Caller</span>
+              <div class="b in" style="max-width: 90%">Can it arrive before Saturday? I’m in Bangkok.</div>
+            </div>
+          </div>
+        </article>
+
+        <article id="summary" style="scroll-margin-top: 24px" class="card rv l2">
+          <div style="padding: 24px 26px 20px">
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Good morning. Nothing is waiting.</h3>
+            <p style="margin: 6px 0 0; color: #4A5D7A">One summary of the night: what came in, what Juno did, what’s left.</p>
+          </div>
+          <div class="stage">
+            <div style="width: 100%; max-width: 300px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <div style="background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 12px; padding: 10px 12px"><b class="d" style="display: block; font-size: 28px; line-height: 1.05">23</b><span style="font-size: 12px; color: #4A5D7A">chats came in</span></div>
+              <div style="background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 12px; padding: 10px 12px"><b class="d" style="display: block; font-size: 28px; line-height: 1.05">22</b><span style="font-size: 12px; color: #4A5D7A">answered by Juno</span></div>
+              <div style="grid-column: 1 / -1; background: #DDF6EC; border-radius: 12px; padding: 10px 12px"><span style="font-size: 12px; color: #0B6B4C">Done overnight</span><b style="display: block; font-size: 17px">3 orders · ฿7,200</b></div>
+            </div>
+          </div>
+        </article>
       </div>
-      <div class="cta-side">
-        <p class="mail">Write to <code id="addrMail">triplettrj@gmail.com</code><button type="button" id="copyBtn">Copy</button></p>
-        <div class="btns">
-          <a class="btn primary" href="#demo" id="replay">Watch the demo again</a>
-          <a class="btn ghosty" href="#lanes">How lanes work</a>
+      <p style="margin: 18px 0 0; font-size: 13px; color: #5E7090">Product screens show a sample business.</p>
+    </div>
+  </section>
+
+  <!-- Dark band: every channel converging into one inbox -->
+  <section style="position: relative; overflow: hidden; background: #081428; color: #EAF2FF">
+    <svg aria-hidden="true" width="1440" height="520" viewBox="0 0 1440 520" style="position: absolute; left: 50%; top: 0; margin-left: -720px; display: block">
+      <g fill="none" stroke-width="1.2">
+        <path d="M 0 40 C 400 40, 600 300, 980 300" stroke="#1E6BFF" stroke-opacity=".5"></path>
+        <path d="M 0 90 C 420 90, 620 300, 980 300" stroke="#00A3C4" stroke-opacity=".45"></path>
+        <path d="M 0 140 C 440 140, 640 300, 980 300" stroke="#6A5CFF" stroke-opacity=".5"></path>
+        <path d="M 0 190 C 460 190, 660 300, 980 300" stroke="#12B886" stroke-opacity=".45"></path>
+        <path d="M 0 240 C 480 240, 680 300, 980 300" stroke="#1E6BFF" stroke-opacity=".4"></path>
+        <path d="M 0 290 C 500 290, 700 300, 980 300" stroke="#5B96FF" stroke-opacity=".6"></path>
+        <path d="M 0 340 C 480 340, 680 300, 980 300" stroke="#00A3C4" stroke-opacity=".4"></path>
+        <path d="M 0 390 C 460 390, 660 300, 980 300" stroke="#6A5CFF" stroke-opacity=".45"></path>
+        <path d="M 0 440 C 440 440, 640 300, 980 300" stroke="#12B886" stroke-opacity=".4"></path>
+        <path d="M 0 490 C 420 490, 620 300, 980 300" stroke="#1E6BFF" stroke-opacity=".35"></path>
+      </g>
+      <circle cx="980" cy="300" r="7" fill="#EAF2FF"></circle>
+      <circle cx="980" cy="300" r="22" fill="none" stroke="#5B96FF" stroke-opacity=".5"></circle>
+    </svg>
+    <div class="flow" aria-hidden="true">
+      <span class="fd" style="offset-path: path('M 0 40 C 400 40, 600 300, 980 300'); background: #5B96FF; box-shadow: 0 0 10px 2px #5B96FF; animation-duration: 4.6s; animation-delay: -0.0s;"></span>
+      <span class="fd" style="offset-path: path('M 0 40 C 400 40, 600 300, 980 300'); background: #5B96FF; box-shadow: 0 0 10px 2px #5B96FF; animation-duration: 4.6s; animation-delay: -2.3s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 90 C 420 90, 620 300, 980 300'); background: #2FD3EE; box-shadow: 0 0 10px 2px #2FD3EE; animation-duration: 5.4s; animation-delay: -0.73s;"></span>
+      <span class="fd" style="offset-path: path('M 0 90 C 420 90, 620 300, 980 300'); background: #2FD3EE; box-shadow: 0 0 10px 2px #2FD3EE; animation-duration: 5.4s; animation-delay: -3.43s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 140 C 440 140, 640 300, 980 300'); background: #9D93FF; box-shadow: 0 0 10px 2px #9D93FF; animation-duration: 4.2s; animation-delay: -1.46s;"></span>
+      <span class="fd" style="offset-path: path('M 0 140 C 440 140, 640 300, 980 300'); background: #9D93FF; box-shadow: 0 0 10px 2px #9D93FF; animation-duration: 4.2s; animation-delay: -3.56s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 190 C 460 190, 660 300, 980 300'); background: #3DDBA8; box-shadow: 0 0 10px 2px #3DDBA8; animation-duration: 5.0s; animation-delay: -2.19s;"></span>
+      <span class="fd" style="offset-path: path('M 0 190 C 460 190, 660 300, 980 300'); background: #3DDBA8; box-shadow: 0 0 10px 2px #3DDBA8; animation-duration: 5.0s; animation-delay: -4.69s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 240 C 480 240, 680 300, 980 300'); background: #5B96FF; box-shadow: 0 0 10px 2px #5B96FF; animation-duration: 4.8s; animation-delay: -2.92s;"></span>
+      <span class="fd" style="offset-path: path('M 0 240 C 480 240, 680 300, 980 300'); background: #5B96FF; box-shadow: 0 0 10px 2px #5B96FF; animation-duration: 4.8s; animation-delay: -0.52s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 290 C 500 290, 700 300, 980 300'); background: #BFD4FF; box-shadow: 0 0 10px 2px #BFD4FF; animation-duration: 4.0s; animation-delay: -3.65s;"></span>
+      <span class="fd" style="offset-path: path('M 0 290 C 500 290, 700 300, 980 300'); background: #BFD4FF; box-shadow: 0 0 10px 2px #BFD4FF; animation-duration: 4.0s; animation-delay: -1.65s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 340 C 480 340, 680 300, 980 300'); background: #2FD3EE; box-shadow: 0 0 10px 2px #2FD3EE; animation-duration: 5.2s; animation-delay: -4.38s;"></span>
+      <span class="fd" style="offset-path: path('M 0 340 C 480 340, 680 300, 980 300'); background: #2FD3EE; box-shadow: 0 0 10px 2px #2FD3EE; animation-duration: 5.2s; animation-delay: -1.78s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 390 C 460 390, 660 300, 980 300'); background: #9D93FF; box-shadow: 0 0 10px 2px #9D93FF; animation-duration: 4.4s; animation-delay: -0.71s;"></span>
+      <span class="fd" style="offset-path: path('M 0 390 C 460 390, 660 300, 980 300'); background: #9D93FF; box-shadow: 0 0 10px 2px #9D93FF; animation-duration: 4.4s; animation-delay: -2.91s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 440 C 440 440, 640 300, 980 300'); background: #3DDBA8; box-shadow: 0 0 10px 2px #3DDBA8; animation-duration: 5.6s; animation-delay: -0.24s;"></span>
+      <span class="fd" style="offset-path: path('M 0 440 C 440 440, 640 300, 980 300'); background: #3DDBA8; box-shadow: 0 0 10px 2px #3DDBA8; animation-duration: 5.6s; animation-delay: -3.04s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 490 C 420 490, 620 300, 980 300'); background: #5B96FF; box-shadow: 0 0 10px 2px #5B96FF; animation-duration: 4.9s; animation-delay: -1.67s;"></span>
+      <span class="fd" style="offset-path: path('M 0 490 C 420 490, 620 300, 980 300'); background: #5B96FF; box-shadow: 0 0 10px 2px #5B96FF; animation-duration: 4.9s; animation-delay: -4.12s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="hubring"></span>
+      <span class="hubring h2"></span>
+    </div>
+    <div class="wrap" style="position: relative; padding-top: 112px; padding-bottom: 96px">
+      <h2 class="d rv" style="margin: 0; max-width: 620px; font-size: 46px; line-height: 1.06; font-weight: 300; color: #FFFFFF">Built for the hours you’re not there. <span style="color: #A9BBD8">Every app, every lane, one inbox that never sleeps.</span></h2>
+      <div class="stats" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 150px; padding-top: 28px; border-top: 1px solid #22375C">
+        <div class="stat rv"><b>8 sec</b><span style="color: #A9BBD8; font-size: 14px">typical first reply</span></div>
+        <div class="stat rv l1"><b>24/7</b><span style="color: #A9BBD8; font-size: 14px">including holidays</span></div>
+        <div class="stat rv l2"><b>5 apps</b><span style="color: #A9BBD8; font-size: 14px">in one inbox</span></div>
+        <div class="stat rv l2"><b>4 lanes</b><span style="color: #A9BBD8; font-size: 14px">sales, booking, inquiry, support</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Story list: sample businesses, each a demo -->
+  <section>
+    <div class="wrap rails" style="padding-top: 104px; padding-bottom: 104px">
+      <div class="two" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: start">
+        <h2 class="d rv" style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 400">See it with your kind of business. <span style="color: #5E7090">Same Juno, its own answers.</span></h2>
+        <div style="border-top: 1px solid #E1E8F2">
+          <a class="row rv" href="demo/?biz=shop#demo" style="display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 16px; padding: 18px 8px; border-bottom: 1px solid #E1E8F2; color: #0B1F3A; text-decoration: none">
+            <span class="d" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #8A5A2B; color: #FFFFFF; font-weight: 700; font-size: 18px">L</span>
+            <span><b>Linen &amp; Oak</b> <span style="color: #4A5D7A">takes orders and payments overnight, and passes bulk quotes to sales.</span></span>
+            <span style="font-weight: 600; color: #1550CC; white-space: nowrap">Try it →</span>
+          </a>
+          <a class="row rv l1" href="demo/?biz=cafe#demo" style="display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 16px; padding: 18px 8px; border-bottom: 1px solid #E1E8F2; color: #0B1F3A; text-decoration: none">
+            <span class="d" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #B4532A; color: #FFFFFF; font-weight: 700; font-size: 18px">M</span>
+            <span><b>Moon Bean Café</b> <span style="color: #4A5D7A">books tables with a deposit, and sends cake orders to the kitchen.</span></span>
+            <span style="font-weight: 600; color: #1550CC; white-space: nowrap">Try it →</span>
+          </a>
+          <a class="row rv l2" href="demo/?biz=clinic#demo" style="display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 16px; padding: 18px 8px; border-bottom: 1px solid #E1E8F2; color: #0B1F3A; text-decoration: none">
+            <span class="d" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #0E7A7A; color: #FFFFFF; font-weight: 700; font-size: 18px">S</span>
+            <span><b>Smile Dental</b> <span style="color: #4A5D7A">books cleanings, and keeps pain questions with the dentist.</span></span>
+            <span style="font-weight: 600; color: #1550CC; white-space: nowrap">Try it →</span>
+          </a>
+          <a class="row rv l2" href="demo/?biz=hotel#demo" style="display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 16px; padding: 18px 8px; border-bottom: 1px solid #E1E8F2; color: #0B1F3A; text-decoration: none">
+            <span class="d" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #3F6B4E; color: #FFFFFF; font-weight: 700; font-size: 18px">M</span>
+            <span><b>Mist Hill Lodge</b> <span style="color: #4A5D7A">answers room questions at 3am, and passes group bookings to the front desk.</span></span>
+            <span style="font-weight: 600; color: #1550CC; white-space: nowrap">Try it →</span>
+          </a>
+          <p style="margin: 12px 8px 0; font-size: 13px; color: #5E7090">Sample businesses, with sample chats.</p>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<footer class="foot">
-  <div class="wrap foot-in">
-    <a class="brand" href="#top"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" style="fill:var(--sales)"/><rect x="6" y="9" width="18" height="4" rx="2" style="fill:var(--booking)"/><rect x="2" y="15" width="13" height="4" rx="2" style="fill:var(--inquiry)"/><rect x="9" y="21" width="15" height="4" rx="2" style="fill:var(--support)"/></svg>Nightdesk</a>
-    <span>© 2026 Nightdesk</span>
-    <nav aria-label="Footer"><a href="#demo">Demo</a><a href="#lanes">Lanes</a><a href="#contact">Contact</a><a href="#contact">Privacy</a><a href="#contact">Terms</a></nav>
-  </div>
-</footer>
-
+  <!-- Close -->
+  <section id="contact" style="border-top: 1px solid #E6ECF5; background: #F6F9FE">
+    <div class="wrap rails" style="padding-top: 96px; padding-bottom: 96px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px">
+      <h2 class="d rv" style="margin: 0; max-width: 640px; font-size: 50px; line-height: 1.04; font-weight: 300">Bring every chat into one place. <span style="color: #5E7090">Start with the apps your customers already use.</span></h2>
+      <div style="display: grid; gap: 14px; justify-items: start">
+        <p style="margin: 0; max-width: 380px; color: #4A5D7A">Shops, restaurants, clinics, hotels and services. We set it up with your team, load your products, prices and policies, and connect your chat apps in about a week.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px">
+          <a class="btn p" href="mailto:triplettrj@gmail.com?subject=Nightdesk%20demo">Book a demo <span class="ar" aria-hidden="true">›</span></a>
+          <a class="btn s" href="demo/">Try the live demo</a>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: #4A5D7A">Or write to <span id="mail" style="color: #0B1F3A; font-weight: 600">triplettrj@gmail.com</span> <button type="button" id="copyMail" style="font: 600 13px Inter, system-ui, sans-serif; color: #1550CC; background: none; border: 0; padding: 6px 4px; cursor: pointer">Copy</button></p>
+      </div>
+    </div>
+  </section>
+  <footer class="wrap" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding-top: 28px; padding-bottom: 36px; font-size: 13px; color: #4A5D7A">
+    <span class="d" style="font-weight: 700; font-size: 16px; color: #0B1F3A">Nightdesk</span>
+    <span>Customer chat for any business</span>
+    <a href="demo/" style="color: #4A5D7A">Live demo</a>
+    <a href="mobile/" style="color: #4A5D7A">Phone demo</a>
+    <a href="#contact" style="color: #4A5D7A">Contact</a>
+    <span style="margin-left: auto">© 2026 Nightdesk</span>
+  </footer>
+</div>
 <script>
-(() => {
-  const $ = s => document.querySelector(s);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-
-  const CH = {
-    line: ['L', '#06C755', 'LINE'], wa: ['W', '#25D366', 'WhatsApp'], ig: ['I', 'linear-gradient(45deg,#F9A03F,#E1306C,#833AB4)', 'Instagram'],
-    fb: ['M', '#0A84FF', 'Messenger'], tt: ['T', '#111111', 'TikTok'], go: ['G', '#4285F4', 'Google']
-  };
-  const badge = k => `<span class="ch" style="background:${CH[k][1]}" title="${CH[k][2]}">${CH[k][0]}</span>`;
-  const ICON = {
-    sales: '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8" r="1.4"/>',
-    booking: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-    inquiry: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
-    support: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
-    all: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
-    check: '<path d="M5 12l5 5 9-10"/>'
-  };
-  const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-
-  /* ---------- example businesses ---------- */
-  const LANES = { sales: 'Sales', booking: 'Booking', inquiry: 'Inquiry', support: 'Support' };
-  const BIZ = {
-    shop: {
-      label: 'Online shop', name: 'Linen & Oak', offline: 'shop is closed',
-      ask: 'Hi! Is the oak side table still in stock? Could it arrive before Saturday?',
-      answer: 'Hi Nicha! Yes, 3 left in natural oak. Order tonight and it arrives on Friday. Want me to set one aside for you?',
-      th: ['สวัสดีค่ะ โต๊ะข้างเตียงไม้โอ๊คยังมีของไหมคะ', 'สวัสดีค่ะ ยังมีอยู่ 3 ตัวค่ะ ถ้าสั่งคืนนี้จะได้รับวันศุกร์ค่ะ'],
-      ja: ['オークのサイドテーブルはまだ在庫がありますか？', 'はい、残り3点です。今夜ご注文いただければ金曜日にお届けします。'],
-      inbox: [
-        ['line', 'Nicha', 'Is the oak side table in stock?', 'sales', 'Held'],
-        ['wa', 'Somchai', 'Where is my order #4810?', 'support', 'Answered'],
-        ['ig', 'Emma', 'Do you ship to Chiang Mai?', 'inquiry', 'Answered'],
-        ['fb', 'Kenji', 'Price for 10 tables?', 'sales', 'Quote sent'],
-        ['tt', 'Ploy', 'Saw your video, how much?', 'sales', 'Answered']
-      ],
-      hand: { ask: 'Could you do 10 of these for our café? What would the price be?', route: 'Sales lead · sent to your sales team',
-        reply: 'For 10 tables we can do ฿2,150 each with free delivery. I’ll send a written quote tonight.', who: 'Mai · sales',
-        after: 'Anything else I can help with while Mai prepares your quote?' },
-      pay: { yes: 'Great, I’ll take one!', hold: 'One oak side table is set aside for you until tomorrow. Pay here to confirm:',
-        item: 'Oak side table', detail: '1 × ฿2,400 · arrives Friday', amount: '฿2,400', saved: 'Order #48231 saved to your shop system' },
-      review: { who: 'Rita P.', text: 'The table arrived a day early, and they answered my questions at midnight. Lovely shop.',
-        reply: 'Thank you, Rita! We’re glad it arrived early. Send us a photo once it’s set up, we’d love to see it.' },
-      report: { title: 'Sales by source', unit: 'orders', total: '214 orders · ฿412,800',
-        data: [['ig', 41], ['tt', 24], ['line', 18], ['fb', 11], ['go', 6]] }
-    },
-    cafe: {
-      label: 'Restaurant', name: 'Moon Bean Café', offline: 'kitchen is closed',
-      ask: 'Hi! Do you have a table for 6 tomorrow at 7pm? One of us is vegan.',
-      answer: 'Hi Nicha! A table for 6 at 19:00 is free, and the menu has five vegan dishes. Shall I book it for you?',
-      th: ['พรุ่งนี้หนึ่งทุ่มมีโต๊ะสำหรับ 6 คนไหมคะ', 'มีค่ะ โต๊ะ 6 ที่ตอนหนึ่งทุ่มยังว่างอยู่ค่ะ ให้จองไว้เลยไหมคะ'],
-      ja: ['明日の19時に6名で予約できますか？', 'はい、明日19時に6名様のお席をご用意できます。ご予約しましょうか？'],
-      inbox: [
-        ['line', 'Nicha', 'Table for 6 tomorrow?', 'booking', 'Held'],
-        ['wa', 'Somchai', 'Birthday cake for 20 people?', 'sales', 'With chef'],
-        ['ig', 'Emma', 'Are you open on Mondays?', 'inquiry', 'Answered'],
-        ['fb', 'Kenji', 'I left my umbrella last night', 'support', 'Found it'],
-        ['tt', 'Ploy', 'Is the matcha latte vegan?', 'inquiry', 'Answered']
-      ],
-      hand: { ask: 'Could you make a birthday cake for 20 people on Saturday?', route: 'Special order · sent to the kitchen',
-        reply: 'Yes! Our chef can do a two-tier chocolate cake. I’ll send you three designs tonight.', who: 'Mai · kitchen',
-        after: 'Anything else for Saturday? We can set up one long table for the whole group.' },
-      pay: { yes: 'Yes please, book it!', hold: 'Your table for 6 is held. A small deposit confirms it:',
-        item: 'Table for 6', detail: 'Sat 19:00 · deposit ฿500', amount: '฿500', saved: 'Booking #2231 added to your reservations' },
-      review: { who: 'Tom H.', text: 'Best khao soi in town, and they booked our table for 12 in two minutes on LINE.',
-        reply: 'Thanks, Tom! Big tables are our favourite. The khao soi will be waiting for you next time.' },
-      report: { title: 'Bookings by source', unit: 'bookings', total: '386 bookings · ฿192,400',
-        data: [['go', 34], ['ig', 27], ['line', 22], ['fb', 10], ['tt', 7]] }
-    },
-    clinic: {
-      label: 'Clinic', name: 'Smile Dental', offline: 'clinic is closed',
-      ask: 'Hi, is there a cleaning appointment this week? One tooth also hurts a little.',
-      answer: 'Hi Nicha! Thursday 10:30 and Friday 16:00 are open. I’ll note the sore tooth for the dentist. Which time suits you?',
-      th: ['สัปดาห์นี้มีคิวขูดหินปูนว่างไหมคะ', 'มีค่ะ วันพฤหัส 10:30 หรือวันศุกร์ 16:00 สะดวกช่วงไหนคะ'],
-      ja: ['今週、歯のクリーニングの予約は空いていますか？', 'はい、木曜10時30分と金曜16時が空いています。どちらがよろしいですか？'],
-      inbox: [
-        ['line', 'Nicha', 'Cleaning this week?', 'booking', 'Thu 10:30'],
-        ['wa', 'Somchai', 'Does insurance cover a crown?', 'support', 'With staff'],
-        ['ig', 'Emma', 'How much is whitening?', 'sales', 'Answered'],
-        ['fb', 'Kenji', 'Running 10 minutes late', 'support', 'Noted'],
-        ['tt', 'Ploy', 'Do you see children?', 'inquiry', 'Answered']
-      ],
-      hand: { ask: 'Does my insurance cover a crown?', route: 'Billing question · sent to the front office',
-        reply: 'Most plans cover part of it. Send a photo of your card and I’ll check yours today.', who: 'Mai · front office',
-        after: 'Anything else before your visit? Parking is free behind the building.' },
-      pay: { yes: 'Thursday 10:30 please', hold: 'You’re in for Thursday at 10:30. A small deposit confirms the slot:',
-        item: 'Cleaning + check-up', detail: 'Thu 10:30 · deposit ฿300', amount: '฿300', saved: 'Appointment added to your calendar' },
-      review: { who: 'Anong S.', text: 'A painless cleaning, and they found me a slot the same week.',
-        reply: 'Thank you, Anong! We’re happy the visit went smoothly. See you in six months for your next check-up.' },
-      report: { title: 'Patients by source', unit: 'visits', total: '148 visits · ฿221,600',
-        data: [['go', 39], ['line', 28], ['fb', 16], ['ig', 12], ['tt', 5]] }
-    },
-    hotel: {
-      label: 'Hotel', name: 'Mist Hill Lodge', offline: 'front desk is closed',
-      ask: 'Hi! Any room for two on Friday the 14th? We land late, around midnight.',
-      answer: 'Hi Nicha! A Garden Double is free on the 14th, and our night porter can check you in after midnight. Shall I hold it?',
-      th: ['สวัสดีค่ะ วันศุกร์นี้มีห้องว่างไหมคะ', 'สวัสดีค่ะ วันศุกร์นี้มีห้อง Garden Double ว่างค่ะ ให้จองไว้ให้ไหมคะ'],
-      ja: ['金曜日、2名で泊まれる部屋はありますか？', 'はい、金曜日はガーデンダブルが空いています。お部屋をお取り置きしましょうか？'],
-      inbox: [
-        ['line', 'Nicha', 'Room for two on the 14th?', 'booking', 'Held'],
-        ['wa', 'Somchai', 'Family room for 24–25 Dec?', 'sales', 'Payment link'],
-        ['ig', 'Emma', 'Is breakfast included?', 'inquiry', 'Answered'],
-        ['fb', 'Kenji', 'Paid, see you Friday!', 'booking', 'Booked'],
-        ['tt', 'Ploy', 'The shower is cold in 204', 'support', 'Sent to staff']
-      ],
-      hand: { ask: 'Can we bring our small dog?', route: 'Policy question · sent to the front desk',
-        reply: 'Yes! Small dogs are welcome in the Garden rooms. We’ll set out a bed and a water bowl.', who: 'Mai · front desk',
-        after: 'Anything else for your stay, Nicha? Breakfast is 7–10 on the terrace.' },
-      pay: { yes: 'Yes please, hold it!', hold: 'Your Garden Double is held until 18:00 tomorrow. Pay here to confirm:',
-        item: 'Garden Double', detail: '14 Nov · 1 night', amount: '฿2,400', saved: 'Booking #48231 saved to your property system' },
-      review: { who: 'Daniel R.', text: 'Woke up above the clouds. The staff remembered our anniversary and left a cake in the room.',
-        reply: 'Thank you, Daniel! Happy anniversary from all of us. Come back in December, when the morning mist is at its best.' },
-      report: { title: 'Bookings by source', unit: 'stays', total: '112 stays · ฿268,800',
-        data: [['ig', 38], ['line', 31], ['fb', 15], ['tt', 10], ['go', 6]] }
-    }
-  };
-  let bizKey = 'shop';
-  try { const k = localStorage.getItem('nd-biz'); if (BIZ[k]) bizKey = k; } catch (_) {}
-  const B = () => BIZ[bizKey];
-
-
-  const LANE_KEYS = Object.keys(LANES);
-  const HAND_LANE = { shop: 'sales', cafe: 'sales', clinic: 'support', hotel: 'inquiry' };
-  const tag = lane => {
-    if (!lane) return '<span class="tag l-new">New</span>';
-    if (lane === 'review') return '<span class="tag l-review">Review</span>';
-    return `<span class="tag l-${lane}">${LANES[lane]}</span>`;
-  };
-
-  /* ---------- hero lane map ---------- */
-  (function buildMap() {
-    const NS = 'http://www.w3.org/2000/svg';
-    const el = (tag, attrs, style) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (style) Object.assign(e.style, style); return e; };
-    const map = $('#map');
-    const chans = ['line', 'wa', 'ig', 'fb', 'tt'], chY = [60, 130, 200, 270, 340];
-    const laneY = [80, 160, 240, 320];
-    const gLines = el('g'), gDots = el('g'), gNodes = el('g');
-    map.append(gLines, gDots, gNodes);
-    const inPaths = chY.map(y => { const p = el('path', { d: `M 76 ${y} C 170 ${y}, 160 200, 244 200`, fill: 'none', 'stroke-width': 5, 'stroke-linecap': 'round' }, { stroke: 'var(--line)' }); gLines.append(p); return p; });
-    const outPaths = laneY.map((y, i) => { const p = el('path', { d: `M 296 200 C 350 200, 336 ${y}, 392 ${y}`, fill: 'none', 'stroke-width': 7, 'stroke-linecap': 'round' }, { stroke: `var(--${LANE_KEYS[i]})` }); gLines.append(p); return p; });
-    chans.forEach((k, i) => {
-      gNodes.append(el('circle', { cx: 56, cy: chY[i], r: 20 }, { fill: 'var(--surface)', stroke: 'var(--line)', strokeWidth: 3 }));
-      const c = el('circle', { cx: 56, cy: chY[i], r: 15 }, { fill: k === 'ig' ? '#E1306C' : CH[k][1] }); gNodes.append(c);
-      const t = el('text', { x: 56, y: chY[i] + 4.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700 }, { fill: '#fff' }); t.textContent = CH[k][0]; gNodes.append(t);
-      const lab = el('text', { x: 84, y: chY[i] - 14, 'font-size': 11 }, { fill: 'var(--ink-3)' }); lab.textContent = CH[k][2]; gNodes.append(lab);
-    });
-    gNodes.append(el('circle', { cx: 270, cy: 200, r: 36, class: 'hub-ring' }, { fill: 'none', stroke: 'var(--sky)', strokeWidth: 2 }));
-    gNodes.append(el('circle', { cx: 270, cy: 200, r: 32 }, { fill: 'var(--ink)' }));
-    const hubT = el('text', { x: 270, y: 205, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700 }, { fill: 'var(--bg)' }); hubT.textContent = 'Juno'; gNodes.append(hubT);
-    const counts = [14, 11, 12, 5];
-    const PEOPLE = { sales: [['M', '#D9738C'], ['K', '#5FA8A0']], booking: [['A', '#E09A4F'], ['P', '#7B8BA8']], inquiry: [['N', '#A07CC5']], support: [['S', '#4E9BD1'], ['T', '#B5866A']] };
-    const countEls = [], terms = [];
-    laneY.forEach((y, i) => {
-      const k = LANE_KEYS[i];
-      const g = el('g', { class: 'term' });
-      g.append(el('rect', { x: 392, y: y - 19, width: 164, height: 38, rx: 19 }, { fill: 'var(--surface)', stroke: `var(--${k})`, strokeWidth: 2.5 }));
-      const t = el('text', { x: 410, y: y + 5, 'font-size': 14, 'font-weight': 600 }, { fill: 'var(--ink)' }); t.textContent = LANES[k]; g.append(t);
-      const n = el('text', { x: 494, y: y + 5, 'text-anchor': 'end', 'font-size': 13, class: 'mono' }, { fill: 'var(--ink-2)' }); n.textContent = counts[i]; g.append(n);
-      // The people who own this inbox, as avatars.
-      PEOPLE[k].slice().reverse().forEach(([initial, color], j) => {
-        const cx = 532 - j * 16;
-        g.append(el('circle', { cx, cy: y, r: 11 }, { fill: color, stroke: 'var(--surface)', strokeWidth: 2 }));
-        const a = el('text', { x: cx, y: y + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700 }, { fill: '#fff' }); a.textContent = initial; g.append(a);
-      });
-      countEls.push(n); terms.push(g); gNodes.append(g);
-    });
-    const totalEl = $('#mapTotal'), botEl = $('#mapBot'), teamEl = $('#mapTeam');
-    let total = counts.reduce((a, b) => a + b, 0), team = 12, bot = total - team;
-    totalEl.textContent = total; botEl.textContent = bot; teamEl.textContent = team;
-    if (reduce) return;
-    const dots = []; let last = 0, acc = 0;
-    const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-    function spawn() {
-      const ci = (Math.random() * 5) | 0, li = (Math.random() * 4) | 0;
-      const c = el('circle', { r: 6, cx: 56, cy: chY[ci] }, { fill: 'var(--ink)', stroke: 'var(--surface)', strokeWidth: 2 });
-      gDots.append(c);
-      dots.push({ c, ci, li, t: 0, dur: 2600 + Math.random() * 900, inL: inPaths[ci].getTotalLength(), outL: outPaths[li].getTotalLength(), sw: false });
-    }
-    function frame(ts) {
-      const dt = Math.min(64, ts - (last || ts)); last = ts;
-      if (!document.hidden) {
-        acc += dt;
-        if (acc > 650 && dots.length < 14) { acc = 0; spawn(); }
-        for (let i = dots.length - 1; i >= 0; i--) {
-          const d = dots[i];
-          d.t += dt / d.dur;
-          if (d.t >= 1) {
-            d.c.remove(); dots.splice(i, 1);
-            countEls[d.li].textContent = ++counts[d.li]; totalEl.textContent = ++total;
-            if (Math.random() < .3) teamEl.textContent = ++team; else botEl.textContent = ++bot;
-            const g = terms[d.li]; g.classList.remove('bump'); void g.getBBox(); g.classList.add('bump');
-            continue;
-          }
-          let p;
-          if (d.t < .5) p = inPaths[d.ci].getPointAtLength(d.inL * ease(d.t * 2));
-          else { if (!d.sw) { d.sw = true; d.c.style.fill = `var(--${LANE_KEYS[d.li]})`; } p = outPaths[d.li].getPointAtLength(d.outL * ease((d.t - .5) * 2)); }
-          d.c.setAttribute('cx', p.x.toFixed(1)); d.c.setAttribute('cy', p.y.toFixed(1));
-        }
-      }
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  })();
-
-  /* ---------- lanes route list ---------- */
-  const ROUTES = {
-    sales: ['Prices, quotes, bulk orders', ['“How much for 10?”', '“Do you have it in blue?”'], 'Answers from your price list and sends payment links. <b>Big deals go to your sales team.</b>'],
-    booking: ['Tables, rooms, appointments', ['“Table for 6 on Friday?”', '“Can I move to 3pm?”'], 'Checks what is free, holds the slot and takes a deposit. <b>Lands in your calendar or booking system.</b>'],
-    inquiry: ['Hours, menus, delivery, policies', ['“Are you open Monday?”', '“Do you ship to Chiang Mai?”'], 'Answers straight from your own info, in the customer’s language. <b>Most never need a person.</b>'],
-    support: ['Orders, problems, refunds', ['“Where is my order?”', '“It arrived broken.”'], 'Looks up the order and replies with what it finds. <b>Anything tricky goes to a person right away.</b>']
-  };
-  for (const k of LANE_KEYS) {
-    const [sub, ex, does] = ROUTES[k];
-    $('#routes').appendChild(h('li', 'l-' + k, `<span class="route-badge">${icon(k)}</span><div class="r-name"><b>${LANES[k]}</b><span>${sub}</span></div><div class="r-ex">${ex.map(e => `<span>${e}</span>`).join('')}</div><div class="r-do">${does}</div>`));
+/* Hero gradient: Nightdesk's own WebGL shader in the lane colours (simplex noise by Ian McEwan / Ashima Arts, MIT). */
+(function () {
+  var canvas = document.getElementById('heroGl');
+  var gl = canvas && canvas.getContext('webgl', { antialias: false });
+  if (!gl) return; // the band keeps its CSS gradient
+  var FS = [
+    'precision mediump float;uniform vec2 r;uniform float t;',
+    'vec3 m289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 m289(vec4 x){return x-floor(x*(1./289.))*289.;}',
+    'vec4 pm(vec4 x){return m289(((x*34.)+1.)*x);}vec4 ti(vec4 r){return 1.79284291400159-.85373472095314*r;}',
+    'float sn(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);',
+    'vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;',
+    'i=m289(i);vec4 p=pm(pm(pm(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));',
+    'float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);',
+    'vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);',
+    'vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;',
+    'vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 nm=ti(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));',
+    'p0*=nm.x;p1*=nm.y;p2*=nm.z;p3*=nm.w;vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;',
+    'return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}',
+    'void main(){vec2 uv=gl_FragCoord.xy/r;vec2 q=vec2(uv.x*r.x/r.y,uv.y);',
+    'float n1=sn(vec3(q*vec2(.8,1.5)+vec2(t*.05,0.),t*.06));',
+    'float n2=sn(vec3(q*vec2(1.1,2.)+vec2(-t*.04,t*.015),t*.05+10.));',
+    'float n3=sn(vec3(q*vec2(.45,.9)+vec2(t*.02,0.),t*.03+20.));',
+    'vec3 navy=vec3(.039,.086,.231);vec3 cob=vec3(.118,.42,1.);vec3 vio=vec3(.416,.36,1.);vec3 cy=vec3(0.,.64,.77);vec3 gr=vec3(.07,.72,.53);vec3 sky=vec3(.62,.78,1.);',
+    'float w=uv.x*.85+uv.y*.35+n1*.3;vec3 c=navy;',
+    'c=mix(c,cob,smoothstep(.2,.85,w+n2*.15));',
+    'c=mix(c,vio,smoothstep(.1,.8,n3*.5+.5)*smoothstep(.25,.7,uv.x)*.85);',
+    'c=mix(c,cy,smoothstep(.4,.72,n1*.5+.5)*smoothstep(.42,.85,uv.x));',
+    'c=mix(c,gr,smoothstep(.5,.8,n2*.5+.5)*smoothstep(.55,.95,uv.x)*.9);',
+    'c=mix(c,sky,smoothstep(.62,.9,n3*.5+.5)*smoothstep(.5,1.,uv.x)*.5);',
+    'c=mix(c,navy,(1.-smoothstep(0.,.62,uv.x))*.6);',
+    'gl_FragColor=vec4(c,1.);}'
+  ].join('\n');
+  function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
+  var v = sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'), f = sh(gl.FRAGMENT_SHADER, FS);
+  if (!v || !f) return;
+  var pr = gl.createProgram(); gl.attachShader(pr, v); gl.attachShader(pr, f); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var t0 = performance.now(), raf = 0, visible = true;
+  function draw(now) {
+    raf = 0;
+    var d = Math.min(window.devicePixelRatio || 1, 1.5);
+    var w = Math.max(1, Math.round(canvas.clientWidth * d)), h = Math.max(1, Math.round(canvas.clientHeight * d));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+    gl.uniform2f(uR, w, h); gl.uniform1f(uT, 12 + (now - t0) / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!reduce && visible && !document.hidden) raf = requestAnimationFrame(draw);
   }
+  function kick() { if (!raf) raf = requestAnimationFrame(draw); }
+  kick();
+  // Pause while the hero is off screen or the tab is hidden.
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) kick(); }).observe(canvas);
+  document.addEventListener('visibilitychange', kick);
+  window.addEventListener('resize', kick);
+})();
 
-  /* ---------- app chrome ---------- */
-  for (const k of ['line', 'wa', 'ig', 'fb', 'tt']) $('#apps').appendChild(h('li', '', `${badge(k).replace('class="ch"', 'class="ch" style="width:18px;height:18px;font-size:9px;background:' + (k === 'ig' ? '#E1306C' : CH[k][1]) + '"')}${CH[k][2]}`));
-
-  let rows = [], laneFilter = 'all';
-  const laneNav = $('#laneNav');
-  for (const k of ['all', ...LANE_KEYS]) {
-    const b = h('button', 'lane-btn' + (k === 'all' ? ' on' : '') + (k !== 'all' ? ' l-' + k : ''), `${icon(k)}<span>${k === 'all' ? 'All chats' : LANES[k]}</span><span class="n" data-n="${k}">0</span>`);
-    b.type = 'button'; b.dataset.lane = k;
-    b.addEventListener('click', () => { laneFilter = k; renderRows(); });
-    laneNav.appendChild(b);
+/* One dropdown that slides and resizes between menus. */
+(function () {
+  var area = document.getElementById('navArea'), drop = document.getElementById('ndMenu');
+  if (!area || !drop) return;
+  var nub = drop.querySelector('.nub'), SIZES = { product: [560, 232], channels: [380, 210] }, cur = null, closeT = 0;
+  var btns = area.querySelectorAll('[data-menu]');
+  function open(menu, btn) {
+    clearTimeout(closeT);
+    var nr = area.getBoundingClientRect(), r = btn.getBoundingClientRect(), w = SIZES[menu][0];
+    var mid = r.left - nr.left + r.width / 2, left = Math.max(0, Math.min(mid - w / 2, nr.width - w));
+    var first = !cur;
+    if (first) drop.style.transition = 'opacity .18s ease, transform .18s ease'; // first open: appear in place, no slide
+    drop.style.left = left + 'px'; drop.style.width = w + 'px'; drop.style.height = SIZES[menu][1] + 'px';
+    nub.style.left = (mid - left - 6) + 'px';
+    drop.style.opacity = 1; drop.style.visibility = 'visible'; drop.style.transform = 'none';
+    if (first) { void drop.offsetWidth; drop.style.transition = ''; }
+    drop.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== menu; });
+    btns.forEach(function (b) { b.setAttribute('aria-expanded', String(b === btn)); });
+    cur = menu;
   }
-  function renderRows(animateLast) {
-    const list = $('#list');
-    list.innerHTML = '';
-    const shown = rows.filter(r => laneFilter === 'all' || r.lane === laneFilter);
-    shown.forEach((r, i) => {
-      const el = h('div', `conv${r.active ? ' active' : ''}${r.unread ? ' unread' : ''}${r.lane && r.lane !== 'review' ? ' l-' + r.lane : ''}`,
-        `${badge(r.ch)}<span class="cv"><span class="cv-top"><b>${r.name}</b>${tag(r.lane)}</span><span class="cv-prev"><em>${r.status} · </em>${r.text}</span></span>`);
-      if (animateLast && r === rows[rows.length - 1]) el.classList.add('in');
-      list.appendChild(el);
-    });
-    if (!shown.length) list.appendChild(h('div', 'empty-list', rows.length ? 'No chats in this lane right now.' : 'Waiting for messages…'));
-    document.querySelectorAll('.lane-btn').forEach(b => b.classList.toggle('on', b.dataset.lane === laneFilter));
-    const counts = { all: rows.length };
-    for (const k of LANE_KEYS) counts[k] = rows.filter(r => r.lane === k).length;
-    document.querySelectorAll('[data-n]').forEach(n => {
-      const v = counts[n.dataset.n] ?? 0;
-      if (n.textContent !== String(v)) { n.textContent = v; n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); }
-    });
-    $('#listTitle').textContent = laneFilter === 'all' ? 'All chats' : LANES[laneFilter];
-    $('#listCount').textContent = shown.length;
+  function close() {
+    if (!cur) return;
+    drop.style.opacity = 0; drop.style.visibility = 'hidden'; drop.style.transform = 'translateY(-6px)';
+    btns.forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+    cur = null;
   }
-  const setRows = r => { rows = r; laneFilter = 'all'; renderRows(); };
-  const first = (lane, status, unread) => { const r = B().inbox[0]; return [{ ch: r[0], name: r[1], text: r[2], lane, status, active: true, unread }]; };
-  const all = (activeIdx, firstLane) => B().inbox.map((r, i) => ({ ch: r[0], name: r[1], text: r[2], lane: i === 0 && firstLane ? firstLane : r[3], status: r[4], active: i === activeIdx }));
-
-  const thHead = $('#thHead');
-  const pill = (text, kind) => `<span class="pill ${kind}" id="stPill">${text}</span>`;
-  function convHead(lane, status, kind) {
-    const r = B().inbox[0];
-    thHead.innerHTML = `${badge(r[0])}<div class="th-who"><b>${r[1]} ${tag(lane)}</b><small>via ${CH[r[0]][2]} · ${B().name}</small></div>${pill(status, kind)}`;
-  }
-  function iconHead(ic, title, sub, status, kind) {
-    thHead.innerHTML = `<span class="ic">${icon(ic)}</span><div class="th-who"><b>${title}</b><small>${sub}</small></div>${status ? pill(status, kind) : ''}`;
-  }
-  const setPill = (text, kind) => { const p = $('#stPill'); if (p) { p.className = 'pill ' + kind; p.textContent = text; } };
-  const comp = $('#composer');
-  function composer(text, dot, btnLabel, onClick, ghost) {
-    if (text == null) { comp.hidden = true; return null; }
-    comp.hidden = false;
-    comp.innerHTML = `<span class="ct" style="--dotc:${dot || 'var(--primary)'}">${text}</span>`;
-    if (!btnLabel) return null;
-    const b = h('button', 'mini' + (ghost ? ' ghost' : ''), btnLabel); b.type = 'button';
-    if (onClick) b.addEventListener('click', onClick);
-    comp.appendChild(b); return b;
-  }
-
-  /* ---------- feed helpers ---------- */
-  const feed = $('#feed');
-  const add = el => { el.classList.add('in'); feed.appendChild(el); while (feed.scrollHeight > feed.clientHeight + 2 && feed.children.length > 1) feed.firstElementChild.remove(); return el; };
-  const msg = (who, text, label) => h('div', 'msg ' + who, (label ? `<span class="who">${label}</span>` : '') + text);
-  const meta = (text, cls) => h('div', 'meta' + (cls ? ' ' + cls : ''), text);
-  async function typing(w, ms, kind) {
-    const t = add(h('div', 'typing ' + kind, '<i></i><i></i><i></i>'));
-    try { await w(ms); } finally { t.remove(); }
-  }
-  function autoPress(btn, w, ms, onPress) {
-    let done = false;
-    const fire = () => { if (done) return; done = true; onPress(); };
-    btn.addEventListener('click', fire);
-    return w(ms).then(fire);
-  }
-
-  /* ---------- chapters ---------- */
-  const CHAPTERS = [
-    { tab: 'After hours', title: 'A customer asks at 22:41.', clock: 'Tue 22:41',
-      text: 'Your team went home hours ago. If nobody answers soon, the customer buys somewhere else.',
-      setup() { setRows(first(null, 'New', true)); convHead(null, 'Team offline', 'warn'); composer('Your team is offline. Juno is on duty.', 'var(--warn-ink)'); },
-      async play(w) {
-        await w(250); add(meta('Tonight · 22:41'));
-        await w(300); await typing(w, 900, 'left');
-        add(msg('guest', B().ask));
-        await w(700); add(meta(`Delivered · ${B().offline}`, 'warn'));
-      } },
-    { tab: 'Instant reply', title: 'Juno replies in eight seconds.', clock: 'Tue 22:41',
-      text: 'Answers come from your own products, prices, hours and policies. Juno sounds the same at 3 a.m. as it does at noon.',
-      setup() { const l = B().inbox[0][3]; setRows(first(l, 'Answered')); convHead(l, 'Juno replying', 'bot'); composer('Juno is handling this chat', null, 'Take over', () => go(5), true); },
-      async play(w) {
-        const l = B().inbox[0][3];
-        add(msg('guest', B().ask));
-        await w(400); await typing(w, 1500, 'bot');
-        add(msg('bot', B().answer));
-        await w(500); add(meta('First reply · 8 seconds'));
-        await w(500); const m = add(meta(`Sorted into the ${LANES[l]} lane`, 'lane l-' + l));
-      } },
-    { tab: 'Any language', title: 'Any customer, any language.', clock: 'Tue 22:44',
-      text: 'A customer writes in Thai and gets an answer in Thai. Japanese, Korean, German and English work the same way.',
-      setup() { const l = B().inbox[0][3]; setRows(first(l, 'Answered')); convHead(l, 'Juno replying', 'bot'); composer('Juno is handling this chat', null, 'Take over', () => go(5), true); },
-      async play(w) {
-        const { th, ja } = B();
-        add(msg('guest', th[0]));
-        await w(300); await typing(w, 1200, 'bot');
-        add(msg('bot', th[1]));
-        await w(300); add(meta('Thai in · Thai out'));
-        await w(1300); add(msg('guest', ja[0]));
-        await w(300); await typing(w, 1200, 'bot');
-        add(msg('bot', ja[1]));
-        await w(300); add(meta('Japanese in · Japanese out'));
-      } },
-    { tab: 'Lanes', title: 'Every chat lands in the right lane.', clock: 'Wed 08:02',
-      text: 'Five apps, one inbox. Overnight chats are already sorted into sales, bookings, questions and support. Click a lane in the sidebar to filter.',
-      setup() { setRows([]); iconHead('all', 'Sorted overnight', `${B().name} · while you slept`, 'Sorting', 'bot'); composer(null); },
-      async play(w) {
-        add(meta('Overnight · 5 new chats'));
-        for (const r of B().inbox) {
-          await w(380);
-          rows = rows.map(x => ({ ...x }));
-          rows.push({ ch: r[0], name: r[1], text: r[2], lane: r[3], status: r[4] });
-          renderRows(true);
-        }
-        await w(300);
-        const card = h('div', 'card summary');
-        for (const k of LANE_KEYS) {
-          const names = B().inbox.filter(r => r[3] === k).map(r => r[1]);
-          card.appendChild(h('div', 'sum-row l-' + k, `${icon(k)}<b>${LANES[k]}</b><span class="names">${names.join(', ') || '–'}</span><span class="c">${names.length}</span>`));
-        }
-        add(card);
-        setPill('All sorted', 'done');
-      } },
-    { tab: 'Handoff', title: 'The right person takes over.', clock: 'Wed 09:15',
-      text: 'Big orders and tricky questions go straight to whoever owns that lane. Juno pauses, then picks the chat back up when you hand it back.',
-      setup() { const l = HAND_LANE[bizKey]; setRows(all(0, l)); convHead(l, 'Juno replying', 'bot'); composer('Juno is handling this chat', null, 'Take over', null, true); },
-      async play(w) {
-        const x = B().hand, l = HAND_LANE[bizKey];
-        add(msg('guest', x.ask));
-        await w(700); add(meta(x.route, 'lane l-' + l));
-        await w(700);
-        setPill("You're replying", 'staff');
-        const btn = composer("You're replying · Juno paused", 'var(--staff)', 'Hand back to Juno');
-        await w(300); await typing(w, 1200, 'staff');
-        add(msg('staff', x.reply, x.who));
-        await autoPress(btn, w, 2600, () => {
-          composer('Juno is back on this chat', 'var(--support)', 'Handed back', null).classList.add('ok');
-          setPill('Juno replying', 'bot');
-        });
-        await w(600); await typing(w, 1000, 'bot');
-        add(msg('bot', x.after));
-      } },
-    { tab: 'Payment', title: 'Paid inside the chat.', clock: 'Wed 09:28',
-      text: 'Juno sends a payment link right in the conversation, and the order or booking lands in your own system.',
-      setup() { const l = B().inbox[0][3]; setRows(all(0)); convHead(l, 'Juno replying', 'bot'); composer('Juno is handling this chat', null, 'Take over', () => go(5), true); },
-      async play(w) {
-        const p = B().pay;
-        add(msg('guest', p.yes));
-        await w(300); await typing(w, 1100, 'bot');
-        add(msg('bot', p.hold));
-        await w(500);
-        const card = add(h('div', 'card paycard', `<span class="ico">${icon('card')}</span><span class="t"><b>${p.item}</b>${p.detail}</span>`));
-        const btn = h('button', 'mini', 'Pay ' + p.amount); btn.type = 'button'; card.appendChild(btn);
-        await autoPress(btn, w, 1900, () => {
-          card.classList.add('done'); card.querySelector('.ico').innerHTML = icon('check');
-          btn.textContent = 'Paid'; btn.className = 'mini ok';
-          rows[0] = { ...rows[0], status: 'Paid' }; renderRows(); setPill('Paid', 'done');
-        });
-        await w(600); add(meta(p.saved));
-      } },
-    { tab: 'Reviews', title: 'Every review gets a reply.', clock: 'Wed 11:03',
-      text: 'Juno drafts a reply to each Google review in your voice. Someone on your team approves it before it posts.',
-      setup() {
-        const r = B().review;
-        setRows([{ ch: 'go', name: r.who, text: '★★★★★ new review', lane: 'review', status: 'Draft', active: true }, ...all(-1)]);
-        thHead.innerHTML = `${badge('go')}<div class="th-who"><b>${r.who} ${tag('review')}</b><small>Google review · ${B().name}</small></div>${pill('Drafting', 'bot')}`;
-        composer('Juno is writing a draft…', 'var(--sky)');
-      },
-      async play(w) {
-        const r = B().review;
-        add(h('div', 'card review', `<div class="rh">${r.who} <span class="stars">★★★★★</span><span class="ago">2m ago</span></div><p>${r.text}</p>`));
-        await w(400); await typing(w, 1500, 'bot');
-        add(msg('bot', r.reply, 'Draft reply'));
-        setPill('Needs approval', 'warn');
-        const btn = composer('Draft ready for your approval', 'var(--warn-ink)', 'Approve and post');
-        await autoPress(btn, w, 2400, () => {
-          composer('Posted to Google', 'var(--support)', 'Posted', null).classList.add('ok');
-          setPill('Replied', 'done'); rows[0] = { ...rows[0], status: 'Replied' }; renderRows();
-        });
-        await w(300); add(meta('Reply posted · 11:04'));
-      } },
-    { tab: 'Reports', title: 'See what brings in sales.', clock: 'Thu 18:00',
-      text: 'Which posts, ads and apps turn into paying customers, month by month.',
-      setup() { const rep = B().report; setRows(all(-1)); iconHead('chart', rep.title, `November · ${B().name}`); composer(null); },
-      async play(w) {
-        const rep = B().report;
-        const top = Math.max(...rep.data.map(d => d[1]));
-        const wrap = h('div', 'card bars');
-        const fills = rep.data.map(([k, pct]) => {
-          const r = h('div', 'bar', `<span class="lab">${badge(k)}${CH[k][2]}</span><span class="track"><span class="fill"></span></span><span class="pct">${pct}%</span>`);
-          wrap.appendChild(r); return [r.querySelector('.fill'), pct];
-        });
-        wrap.appendChild(h('div', 'bars-total', `<span>Paid ${rep.unit} this month</span><b>${rep.total}</b>`));
-        add(wrap);
-        await w(150);
-        fills.forEach(([f, p], i) => setTimeout(() => f.style.width = (p / top * 100) + '%', i * 120));
-        await w(900);
-      } }
-  ];
-  const N = CHAPTERS.length;
-
-  /* ---------- chapter player ---------- */
-  const chapEl = $('#chapters');
-  CHAPTERS.forEach((c, i) => {
-    const b = h('button', 'chap', `<span class="chap-l"><b>${String(i + 1).padStart(2, '0')}</b>${c.tab}</span><span class="chap-bar"><i></i></span>`);
-    b.type = 'button'; b.setAttribute('aria-label', `Chapter ${i + 1}: ${c.tab}`);
-    b.addEventListener('click', () => go(i + 1));
-    chapEl.appendChild(b);
+  btns.forEach(function (b) {
+    var m = b.dataset.menu;
+    b.addEventListener('mouseenter', function () { open(m, b); });
+    b.addEventListener('focus', function () { open(m, b); });
+    b.addEventListener('click', function () { cur === m ? close() : open(m, b); });
   });
-  const DWELL = 4500;
-  let cur = 0, runId = 0, playing = !reduce, inView = false, sceneDone = false, dwellTimer = null;
-
-  function setPlayBtn() {
-    $('#play').innerHTML = playing
-      ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Pause'
-      : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>Play';
-  }
-  function bar(i) { return chapEl.children[i - 1].querySelector('i'); }
-  function stopDwell() {
-    clearTimeout(dwellTimer); dwellTimer = null;
-    const b = bar(cur); const wpx = getComputedStyle(b).width; b.style.transition = 'none'; b.style.width = wpx;
-  }
-  function startDwell() {
-    if (!playing || !inView || !sceneDone || dwellTimer || cur >= N) { if (cur >= N && sceneDone) $('#endBox').hidden = false; return; }
-    const b = bar(cur);
-    b.style.transition = 'none'; b.style.width = '0%'; void b.offsetWidth;
-    b.style.transition = `width ${DWELL}ms linear`; b.style.width = '100%';
-    dwellTimer = setTimeout(() => { dwellTimer = null; go(cur + 1); }, DWELL);
-  }
-
-  function go(n, force) {
-    n = Math.max(1, Math.min(N, n));
-    if (n === cur && !force) return;
-    clearTimeout(dwellTimer); dwellTimer = null;
-    cur = n; sceneDone = false;
-    const run = ++runId;
-    const w = ms => new Promise((res, rej) => setTimeout(() => run === runId ? res() : rej('stale'), reduce ? Math.min(ms, 40) : ms));
-    const c = CHAPTERS[n - 1];
-
-    [...chapEl.children].forEach((b, i) => {
-      b.classList.toggle('now', i === n - 1); b.classList.toggle('past', i < n - 1);
-      b.setAttribute('aria-current', i === n - 1 ? 'step' : 'false');
-      const bi = b.querySelector('i'); bi.style.transition = 'none'; bi.style.width = i < n - 1 ? '100%' : '0%';
-    });
-    $('#capStep').textContent = `Chapter ${n} of ${N} · ${B().label}`;
-    $('#capTitle').textContent = c.title;
-    $('#capText').textContent = c.text;
-    $('#clock').textContent = c.clock;
-    $('#endBox').hidden = true;
-    $('#prev').disabled = n === 1;
-
-    feed.innerHTML = '';
-    c.setup();
-    c.play(w).then(() => {
-      if (run !== runId) return;
-      sceneDone = true;
-      if (n === N) bar(n).style.width = '100%';
-      startDwell();
-    }).catch(e => { if (e !== 'stale') console.error(e); });
-  }
-
-  $('#next').addEventListener('click', () => { if (cur < N) go(cur + 1); else { $('#endBox').hidden = false; } });
-  $('#prev').addEventListener('click', () => go(cur - 1));
-  $('#play').addEventListener('click', () => {
-    playing = !playing; setPlayBtn();
-    if (playing) { if (cur >= N && sceneDone) go(1); else startDwell(); }
-    else stopDwell();
+  area.addEventListener('mouseleave', function () { closeT = setTimeout(close, 120); });
+  area.addEventListener('mouseenter', function () { clearTimeout(closeT); });
+  area.querySelectorAll('[data-close]').forEach(function (a) { a.addEventListener('mouseenter', close); });
+  drop.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && cur) { var b = area.querySelector('[aria-expanded="true"]'); close(); if (b) b.focus(); }
   });
-  $('#again').addEventListener('click', () => { playing = true; setPlayBtn(); go(1, true); });
-  $('#replay').addEventListener('click', () => { playing = true; setPlayBtn(); go(1, true); });
+  document.addEventListener('click', function (e) { if (cur && !area.contains(e.target)) close(); });
+  area.addEventListener('focusout', function (e) { if (!area.contains(e.relatedTarget)) close(); });
+})();
 
-  const io = new IntersectionObserver(es => {
-    for (const e of es) { inView = e.isIntersecting; if (inView) startDwell(); else if (dwellTimer) stopDwell(); }
-  }, { threshold: .35 });
-  io.observe($('#window'));
-
-  /* business picker */
-  const seg = $('#seg');
-  function setBiz(k) {
-    if (!BIZ[k]) return;
-    const changed = k !== bizKey;
-    bizKey = k;
-    try { localStorage.setItem('nd-biz', k); } catch (_) {}
-    [...seg.children].forEach(b => { const on = b.dataset.biz === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-    $('#addr').textContent = `app.nightdesk.example / ${B().name}`;
-    if (changed && cur) go(cur, true);
-  }
-  for (const [k, v] of Object.entries(BIZ)) {
-    const b = h('button', '', v.label); b.type = 'button'; b.dataset.biz = k;
-    b.addEventListener('click', () => setBiz(k));
-    seg.appendChild(b);
-  }
-
-  /* copy address */
-  $('#copyBtn').addEventListener('click', () => {
-    const b = $('#copyBtn');
-    const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#addrMail')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; };
-    try { navigator.clipboard.writeText($('#addrMail').textContent).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1400); }, fallback); } catch (_) { fallback(); }
+/* Copy the contact address. */
+(function () {
+  var b = document.getElementById('copyMail'), m = document.getElementById('mail');
+  if (!b || !m) return;
+  b.addEventListener('click', function () {
+    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
+    var pick = function () { var r = document.createRange(); r.selectNodeContents(m); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; };
+    try { navigator.clipboard.writeText(m.textContent).then(done, pick); } catch (_) { pick(); }
   });
-
-  setPlayBtn();
-  const startKey = bizKey; bizKey = null; setBiz(startKey);
-  go(1);
 })();
 </script>
+</body>
+</html>
