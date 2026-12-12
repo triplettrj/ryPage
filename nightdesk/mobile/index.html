@@ -102,6 +102,30 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .c-input span { flex: 1; border: 1px solid var(--p-line); border-radius: 999px; padding: 7px 14px; color: var(--p-ink-3); font-size: 14px; }
 .c-input svg { width: 24px; height: 24px; color: var(--p-primary); }
 
+/* a phone call on the customer's phone: Juno picks up, live captions show what's said */
+.call { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; padding: 34px 18px 22px; color: #EAF2FF; text-align: center;
+  background: radial-gradient(120% 60% at 50% 0%, #1B3A6B 0%, #0B1A33 55%, #060E1D 100%);
+  opacity: 0; visibility: hidden; transform: scale(1.02); transition: opacity 240ms var(--sc-ease-out), transform 240ms var(--sc-ease-out), visibility 0s 240ms; }
+.call.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.call .avatar { width: 72px; height: 72px; font-size: 30px; position: relative; }
+.call.ring .avatar::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgba(91,150,255,.7); animation: ring 1.4s var(--sc-ease-out) infinite; }
+@keyframes ring { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.call-name { font-family: var(--sc-font-display); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; margin-top: 12px; }
+.call-sub { font-size: 13px; color: #A9BBD8; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.call-ai { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 10px 4px 6px; border-radius: 999px; background: rgba(255,255,255,.09); font-size: 12px; color: #C9D8F2; }
+.call-ai .mark { width: 16px; height: 16px; }
+.caps { flex: 1; min-height: 0; width: 100%; margin-top: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; text-align: left;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%); mask-image: linear-gradient(to bottom, transparent, #000 35%); }
+.caps p { margin: 0; font-size: 15px; line-height: 1.4; transition: opacity var(--sc-d-base) var(--sc-ease-out); }
+.caps p small { display: block; font-size: 11px; font-weight: 600; color: #7F95B8; margin-bottom: 1px; }
+.caps p.old { opacity: .5; }
+.caps-k { font-size: 11px; color: #7F95B8; margin-top: 8px; }
+.call-keys { display: flex; gap: 22px; margin-top: 14px; transition: opacity var(--sc-d-base) var(--sc-ease-out); }
+.call-keys span { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); }
+.call-keys .end { background: #E5484D; }
+.call-keys svg { width: 23px; height: 23px; }
+.call.ended .call-keys { opacity: .35; }
+
 /* your phone: lock screen, the dim, and the app that irises open */
 .own .screen { background: #050B16; color: #EAF2FF; }
 .lock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 56px 14px 18px;
@@ -300,9 +324,15 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .need { margin-top: 8px; padding: 8px 11px; }
   .need p { display: none; }
   .need dl { margin-top: 3px; font-size: 12px; }
+  .call { padding: 18px 16px 14px; }
+  .call .avatar { width: 56px; height: 56px; font-size: 24px; }
+  .call-name { font-size: 19px; margin-top: 8px; }
+  .caps p { font-size: 14px; }
+  .call-keys span { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pop, .send.hint, .typing i { animation: none; }
+  .pop, .send.hint, .typing i, .call.ring .avatar::after { animation: none; }
+  .call { transition: none; }
   .phone.own { transform: none !important; }
 }
 </style>
@@ -332,6 +362,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
               <span id="cBadge"></span>
             </div>
             <div class="msgs" id="cMsgs"></div>
+            <div class="call" id="call" aria-label="Phone call"></div>
             <div class="c-input" aria-hidden="true"><span>Message</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></div>
           </div></div>
         </figure>
@@ -361,7 +392,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 
       <div>
         <p class="status" id="status"></p>
-        <button type="button" class="stand" id="stand"><svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#5B96FF"/><rect x="6" y="9" width="18" height="4" rx="2" fill="#22C3E0"/><rect x="2" y="15" width="13" height="4" rx="2" fill="#8C80FF"/><rect x="9" y="21" width="15" height="4" rx="2" fill="#2FD3A0"/></svg><span><b id="sTitle">Your phone is asleep</b><span>Juno answered <em class="hc">0</em> chats quietly</span></span><time id="sTime">22:41</time></button>
+        <button type="button" class="stand" id="stand"><svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#5B96FF"/><rect x="6" y="9" width="18" height="4" rx="2" fill="#22C3E0"/><rect x="2" y="15" width="13" height="4" rx="2" fill="#8C80FF"/><rect x="9" y="21" width="15" height="4" rx="2" fill="#2FD3A0"/></svg><span><b id="sTitle">Your phone is asleep</b><span id="sSub">Juno answered <em class="hc">0</em> chats quietly</span></span><time id="sTime">22:41</time></button>
         <nav class="rail" aria-label="The night, from 22:41 to 07:30">
           <div class="clock" aria-hidden="true"><b id="rTime">22:41</b><span id="rDay">Tuesday night</span></div>
           <div class="track" id="track"><span class="fill"></span></div>
@@ -378,7 +409,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         <p id="askIntro"></p>
         <div class="go">
           <a class="cta" href="mailto:triplettrj@gmail.com?subject=Nightdesk">Talk to us</a>
-          <a href="../demo/">See the full desktop demo</a>
+          <a href="../demo/">Try the dashboard</a>
           <a href="../">Nightdesk home</a>
         </div>
       </div>
@@ -440,8 +471,13 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         details: [['Quantity', '10 oak tables'], ['Needed by', 'the 20th'], ['Deliver to', 'Chiang Mai']],
         reply: 'Hi Kenji, Mai here. For 10 tables it’s ฿2,150 each with free delivery to Chiang Mai, there by the 18th. I’ll send a written quote tonight.',
         thanks: 'Perfect, thank you!' },
+      call: { name: 'Arun', lane: 'support', result: 'Juno booked a free pick-up for tomorrow.', lines: [
+        ['cust', 'Hi, can I still return a chair I bought last week?'],
+        ['juno', 'Yes, you can return anything within 14 days, and we pick it up for free. Shall I book the pick-up?'],
+        ['cust', 'Yes, tomorrow morning please.'],
+        ['juno', 'Done. A driver will come tomorrow between 9 and 12. Goodbye!']] },
       quiet: [['ig', 'Emma', 'Do you ship to Chiang Mai?', 'inquiry'], ['wa', 'Somchai', 'Where is my order #4810?', 'support'], ['fb', 'Ploy', 'Do you have it in walnut?', 'sales']],
-      sum: { chats: 23, team: 1, win: '3 orders · ฿7,200', lanes: { sales: 9, inquiry: 8, support: 5, booking: 1 } },
+      sum: { chats: 23, calls: 2, team: 1, win: '3 orders · ฿7,200', lanes: { sales: 9, inquiry: 8, support: 5, booking: 1 } },
       faq: [
         [['ship', 'deliver', 'delivery', 'phuket', 'bangkok', 'chiang'], 'We deliver anywhere in Thailand. It’s free over ฿1,500 and usually takes 2 to 3 days.'],
         [['walnut', 'colour', 'color', 'finish'], 'The side table comes in natural oak and walnut. Walnut is back in stock on the 15th.'],
@@ -468,8 +504,13 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         details: [['Cake', 'for 20 people'], ['Flavour', 'chocolate'], ['Writing', 'Happy 30th Ploy'], ['Pick-up', 'Saturday']],
         reply: 'Hi Kenji, Mai from the kitchen. A two-tier chocolate cake for 20 is ฿1,800, ready Saturday at 5pm. Shall I go ahead?',
         thanks: 'Yes, go ahead. Thank you!' },
+      call: { name: 'Arun', lane: 'inquiry', result: 'Juno answered every question.', lines: [
+        ['cust', 'Hi, is there parking? We’re coming for breakfast tomorrow.'],
+        ['juno', 'Yes, there are six free spaces behind the café, and we open at 8:00.'],
+        ['cust', 'Perfect, thanks!'],
+        ['juno', 'See you tomorrow. Goodnight!']] },
       quiet: [['ig', 'Emma', 'Are you open on Mondays?', 'inquiry'], ['fb', 'Somchai', 'I left my umbrella last night', 'support'], ['go', 'Ploy', 'Is the matcha latte vegan?', 'inquiry']],
-      sum: { chats: 31, team: 1, win: '6 tables booked · 1 cake order', lanes: { booking: 14, inquiry: 9, sales: 5, support: 3 } },
+      sum: { chats: 31, calls: 3, team: 1, win: '6 tables booked · 1 cake order', lanes: { booking: 14, inquiry: 9, sales: 5, support: 3 } },
       faq: [
         [['vegan', 'vegetarian', 'gluten', 'allerg'], 'Five dishes on our menu are vegan, and the kitchen can make most curries without gluten. Tell us about any allergy when you book.'],
         [['open', 'hour', 'monday', 'sunday', 'close'], 'We’re open every day from 8:00 to 22:00. The kitchen closes at 21:30.'],
@@ -496,8 +537,13 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         details: [['Problem', 'pain with cold drinks'], ['For how long', 'about a week'], ['Swelling', 'none']],
         reply: 'Hi Kenji, Dr. Ann here. That sounds like sensitivity, which usually isn’t urgent. Can you come in Thursday at 10:00 so I can check it?',
         thanks: 'Yes, Thursday works. Thank you!' },
+      call: { name: 'Arun', lane: 'booking', result: 'Juno booked a cleaning for Thursday.', lines: [
+        ['cust', 'Hi, how much is a cleaning? Is there anything this week?'],
+        ['juno', 'A cleaning is ฿1,200 and takes 45 minutes. Thursday at 14:00 is free. Shall I book it?'],
+        ['cust', 'Yes, please.'],
+        ['juno', 'Done, you’re booked for Thursday at 14:00. We’ll send a reminder. Goodbye!']] },
       quiet: [['ig', 'Emma', 'How much is whitening?', 'inquiry'], ['fb', 'Somchai', 'Can I move my Tuesday visit?', 'booking'], ['go', 'Ploy', 'Do you take insurance?', 'inquiry']],
-      sum: { chats: 14, team: 1, win: '4 appointments booked', lanes: { booking: 6, inquiry: 5, support: 2, sales: 1 } },
+      sum: { chats: 14, calls: 2, team: 1, win: '4 appointments booked', lanes: { booking: 6, inquiry: 5, support: 2, sales: 1 } },
       faq: [
         [['pain', 'hurt', 'swell', 'bleed', 'broke', 'emergency', 'ache'], { hand: 'I’m sorry it hurts. I’ve passed this straight to Dr. Ann, so a dentist answers you, not me.' }],
         [['whiten'], 'Whitening is ฿6,500 for one visit of about an hour.'],
@@ -512,7 +558,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 
   /* ---------- the night, as data: everything on screen is computed from it ---------- */
   // Clock keyframes: [progress, minutes since midnight on Tuesday].
-  const CLOCK = [[0, 1361], [.1, 1362], [.16, 1364], [.19, 1366], [.33, 1382], [.36, 1385], [.5, 1386], [.68, 1388], [.77, 1389], [.86, 1392], [.95, 1890], [1, 1890]];
+  const CLOCK = [[0, 1361], [.1, 1362], [.16, 1364], [.185, 1365], [.33, 1367], [.36, 1385], [.5, 1386], [.68, 1388], [.77, 1389], [.86, 1392], [.95, 1890], [1, 1890]];
   function minutes(p) {
     for (let i = 1; i < CLOCK.length; i++) {
       const [p1, m1] = CLOCK[i], [p0, m0] = CLOCK[i - 1];
@@ -522,6 +568,13 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   }
   const hhmm = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
   const dayOf = m => m >= 1440 ? 'Wednesday' : 'Tuesday';
+
+  // The call: rings at .185, Juno picks up at .2, hangs up at .325, the screen goes at .345.
+  const CALL = { ring: .185, pick: .2, end: .325, gone: .345, lines: [.2, .232, .262, .29, .312], secs: 108 };
+  const QUIET = [.23, .27, .31];
+  const callSecs = p => Math.round(CALL.secs * ramp(p, CALL.pick, CALL.end));
+  const mmss = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  const callLines = b => [['juno', `Hi, you’ve reached ${b.label}. I’m Juno, the AI assistant. How can I help?`], ...b.call.lines];
 
   function script(b) {
     const c1 = b.c1, c2 = b.c2;
@@ -543,7 +596,9 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         [0, `${c1.name} asked about ${c1.topic} on ${CH[c1.ch][2]}.`],
         [.045, 'Juno answered.'],
         [.135, `${c1.name}: ${c1.card.done}.`],
-        ...b.quiet.map((q, i) => [.2 + i * .05, `${q[1]} asked “${q[2]}” on ${CH[q[0]][2]}. Juno answered.`]),
+        [CALL.ring, `${b.call.name} called ${b.label}. Juno picked up, so your phone didn’t ring.`],
+        ...b.quiet.map((q, i) => [QUIET[i], `${q[1]} asked “${q[2]}” on ${CH[q[0]][2]}. Juno answered.`]),
+        [CALL.end, `Call with ${b.call.name} ended after ${mmss(CALL.secs)}. ${b.call.result}`],
         [.36, `${c2.name} asked on ${CH[c2.ch][2]}: ${c2.topic.toLowerCase()}.`],
         [.47, `Juno collected ${c2.details.length} details and handed it over.`, 'alert'],
         [.51, 'Your phone woke up. First time tonight.', 'alert'],
@@ -555,7 +610,8 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       ],
       marks: [
         [0, `${c1.name} asks`, `var(--${c1.lane})`, 0], [.135, c1.card.done, `var(--${c1.lane})`, 0],
-        ...b.quiet.map((q, i) => [.2 + i * .05, `${q[1]} asks`, `var(--${q[3]})`, 0]),
+        [CALL.ring, `${b.call.name} calls`, `var(--${b.call.lane})`, 0],
+        ...b.quiet.map((q, i) => [QUIET[i], `${q[1]} asks`, `var(--${q[3]})`, 0]),
         [.36, `${c2.name} asks`, `var(--${c2.lane})`, 0], [.51, 'Your phone wakes', 'var(--warn)', 1],
         [.68, 'You reply', '#EAF2FF', 0], [.835, 'Back to sleep', '#A9BBD8', 0], [.965, 'Morning', 'var(--support)', 1]
       ]
@@ -566,7 +622,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   function handled(b, p) {
     let n = 0;
     if (p >= .16) n = 1;
-    b.quiet.forEach((_, i) => { if (p >= .2 + i * .05) n = 2 + i; });
+    b.quiet.forEach((_, i) => { if (p >= QUIET[i]) n = 2 + i; });
     const total = b.sum.chats - b.sum.team;
     if (p > .86) n = Math.round(4 + (total - 4) * ramp(p, .86, .95));
     return n;
@@ -592,6 +648,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       sent: p >= .68,
       push: p >= .51 && p < .585,
       handled: handled(b, p),
+      call: p >= CALL.ring && p < CALL.gone ? { phase: p < CALL.pick ? 'ring' : p < CALL.end ? 'live' : 'ended', n: CALL.lines.filter(t => p >= t).length } : null,
       min: minutes(p)
     };
   }
@@ -624,6 +681,30 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     prev.custN = s.cust.length; prev.conv = s.conv;
   }
 
+  const ICON = {
+    mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+    end: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-3.2 0-6.2.9-8.6 2.5-.6.4-.8 1.2-.5 1.9l1 2c.3.6 1 .9 1.7.7l2.6-.8c.6-.2 1-.8 1-1.4v-1.6c1.8-.5 3.8-.5 5.6 0v1.6c0 .6.4 1.2 1 1.4l2.6.8c.7.2 1.4-.1 1.7-.7l1-2c.3-.7.1-1.5-.5-1.9C18.2 9.9 15.2 9 12 9z"/></svg>'
+  };
+  function callSub(s, p) {
+    if (!s.call) return '';
+    if (s.call.phase === 'ring') return 'Calling…';
+    if (s.call.phase === 'ended') return `Call ended · ${mmss(CALL.secs)}`;
+    return mmss(callSecs(p));
+  }
+  function renderCall(s) {
+    const el = $('#call'), b = s.b;
+    if (!s.call) { el.classList.remove('on'); return; }
+    el.className = 'call on ' + s.call.phase;
+    const lines = callLines(b).slice(0, s.call.n);
+    el.innerHTML = `<span class="avatar" style="background:${b.color}" aria-hidden="true">${esc(b.label[0])}</span>
+      <span class="call-name">${esc(b.label)}</span><span class="call-sub" id="callSub">${callSub(s, lastP)}</span>
+      ${s.call.phase === 'ring' ? '' : `<span class="call-ai">${MARK}Answered by Juno, an AI assistant</span>`}
+      <div class="caps" aria-live="polite">${lines.map((l, i) => `<p class="${i < lines.length - 2 ? 'old' : ''}"><small>${l[0] === 'juno' ? 'Juno' : 'You'}</small>${esc(l[1])}</p>`).join('')}</div>
+      ${lines.length ? '<span class="caps-k">Live captions</span>' : ''}
+      <div class="call-keys" aria-hidden="true"><span>${ICON.mute}</span><span>${ICON.speaker}</span><span class="end">${ICON.end}</span></div>`;
+  }
+
   function renderApp(s) {
     const b = s.b, app = $('#app'), body = $('#appBody');
     if (!s.view) { body.innerHTML = ''; prev.threadN = 0; return; }
@@ -631,7 +712,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       app.style.setProperty('--iy', '100%');
       const total = b.sum.chats, max = Math.max(...Object.values(b.sum.lanes));
       body.innerHTML = `<div class="sum"><p class="k">Last night · 22:00 to 07:30</p><h3>Good morning. Nothing is waiting.</h3>
-        <div class="tiles"><div><b>${total}</b><span>chats came in</span></div><div><b>${total - b.sum.team}</b><span>answered by Juno</span></div>
+        <div class="tiles"><div><b>${total}</b><span>chats, plus ${b.sum.calls} calls</span></div><div><b>${total - b.sum.team}</b><span>answered by Juno</span></div>
           <div><b>${b.sum.team}</b><span>answered by you</span></div><div><b>0</b><span>still waiting</span></div>
           <div class="wide"><span>Done overnight</span><b>${esc(b.sum.win)}</b></div></div>
         <div class="bars">${Object.entries(b.sum.lanes).map(([k, n]) => `<div class="bar" style="--lc:var(--${k})"><span>${LANES[k]}</span><i style="--w:${Math.round(n / max * 100)}%"></i><em>${n}</em></div>`).join('')}</div></div>`;
@@ -699,7 +780,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 
   /* ---------- the frame loop: read the engine's progress, draw the night ---------- */
   const act = $('#night'), own = $('#own'), root = document.documentElement;
-  let lastP = -1, sig = '';
+  let lastP = -1, sig = '', lastOnCall = null;
   function frame() {
     const p = clamp(parseFloat(act.style.getPropertyValue('--sc-p')) || 0);
     if (p !== lastP) {
@@ -720,17 +801,23 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       $('#lTime').textContent = t; $('#lDay').textContent = day;
       $('#rTime').textContent = t; $('#rDay').textContent = day === 'Tuesday' ? 'Tuesday night' : 'Wednesday morning';
       $('#sTime').textContent = t;
+      const onCall = !!s.call && s.call.phase !== 'ended';
+      if (onCall !== lastOnCall) {
+        lastOnCall = onCall;
+        $('#sSub').innerHTML = onCall ? `Juno is on a call with ${esc(s.b.call.name)}` : 'Juno answered <em class="hc">0</em> chats quietly';
+      }
       $$('.hc').forEach(n => { n.textContent = s.handled; });
+      const cs = $('#callSub'); if (cs) cs.textContent = callSub(s, p);
       const awake = wake > .5;
       $('#oState').textContent = awake ? 'awake' : 'asleep';
       $('#oDot').style.background = awake ? 'var(--warn)' : 'var(--sc-ink-soft)';
       $('#stand').classList.toggle('ring', s.push || (awake && s.view === 'thread'));
       $('#sTitle').textContent = s.push ? `Needs you: ${s.b.c2.name}` : awake ? (s.view === 'summary' || p > .9 ? 'Your phone: good morning' : 'Your phone is awake') : 'Your phone is asleep';
       $$('#track .mk').forEach(m => m.classList.toggle('past', p >= +m.dataset.p));
-      const nsig = [key, s.conv, s.cust.length, s.typing, s.cardDone, s.thread.length, s.view, s.sent, s.push, s.log.length].join('|');
+      const nsig = [key, s.conv, s.cust.length, s.typing, s.cardDone, s.thread.length, s.view, s.sent, s.push, s.log.length, s.call ? s.call.phase + s.call.n : '-'].join('|');
       if (nsig !== sig) {
         sig = nsig;
-        renderCust(s); renderApp(s); renderLog(s); renderPush(s);
+        renderCust(s); renderCall(s); renderApp(s); renderLog(s); renderPush(s);
         prev.key = key;
       }
     }
@@ -745,7 +832,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 
   /* ---------- controls ---------- */
   function setBiz(k) {
-    key = k; prev = { conv: null, custN: 0, threadN: 0, key: null }; sig = ''; lastP = -1;
+    key = k; prev = { conv: null, custN: 0, threadN: 0, key: null }; sig = ''; lastP = -1; lastOnCall = null;
     renderStatic(); buildRail(stateAt(0));
   }
   $('#ws').addEventListener('click', e => { const k = e.target.closest('[data-k]')?.dataset.k; if (k && k !== key) setBiz(k); });
