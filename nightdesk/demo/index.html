@@ -149,7 +149,7 @@ section { position: relative; }
 .seg button:hover { color: var(--ink); }
 .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(11,31,58,.12); }
 
-.chapters { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.chapters { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
 .chap { border: 0; background: none; text-align: left; padding: 0 0 4px; display: grid; gap: 6px; min-width: 0; }
 .chap-l { font-size: 13px; font-weight: 500; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
 .chap-l b { font-family: var(--f-mono); font-weight: 500; font-size: 11px; margin-right: 6px; }
@@ -238,6 +238,7 @@ section { position: relative; }
 .typing i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; animation: bob 1s infinite; }
 .typing.left i { color: var(--ink-2); } .typing.bot i { color: var(--bot-ink); } .typing.staff i { color: var(--staff-ink); }
 .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@media (prefers-reduced-motion: reduce) { .callcard.live .ring::after, .callcard .wave i { animation: none; } }
 @keyframes bob { 30% { transform: translateY(-3px); opacity: 1; } }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; font-size: 13.5px; }
@@ -258,6 +259,26 @@ section { position: relative; }
 .review p { margin: 0; }
 
 .summary { align-self: stretch; padding: 6px 4px; }
+
+/* a phone call: Juno answers by voice, the feed is the live transcript */
+.callcard { align-self: center; display: flex; align-items: center; gap: 12px; padding: 10px 14px; width: min(100%, 360px); }
+.callcard .ring { width: 36px; height: 36px; border-radius: 50%; background: #E8590C; color: #fff; display: grid; place-items: center; flex: none; position: relative; }
+.callcard .ring svg { width: 18px; height: 18px; }
+.callcard.live .ring::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid #E8590C; animation: callring 1.4s ease-out infinite; }
+@keyframes callring { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.4); opacity: 0; } }
+.callcard .t { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.35; }
+.callcard .t b { display: block; color: var(--ink); font-size: 13.5px; }
+.callcard .wave { display: flex; align-items: center; gap: 3px; height: 22px; }
+.callcard .wave i { width: 3px; height: 30%; border-radius: 2px; background: var(--primary); animation: wave 1s ease-in-out infinite; }
+.callcard .wave i:nth-child(2) { animation-delay: .15s; } .callcard .wave i:nth-child(3) { animation-delay: .3s; } .callcard .wave i:nth-child(4) { animation-delay: .45s; }
+@keyframes wave { 50% { height: 100%; } }
+.callcard.ended .ring { background: var(--surface-2); color: var(--ink-2); }
+.callcard.ended .wave { display: none; }
+.callnote { align-self: stretch; padding: 12px 14px; }
+.callnote .k { font-size: 11.5px; font-weight: 600; color: var(--ink-3); }
+.callnote p { margin: 2px 0 0; }
+.callnote .ok { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: color-mix(in srgb, var(--support) 75%, var(--ink)); }
+.callnote .ok svg { width: 14px; height: 14px; }
 .sum-row { display: grid; grid-template-columns: 22px 78px minmax(0, 1fr) 24px; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
 .sum-row:last-child { border-bottom: 0; }
 .sum-row svg { width: 16px; height: 16px; color: var(--lane); }
@@ -340,7 +361,7 @@ section { position: relative; }
   .caption p#capText { margin-bottom: 0; }
   .ctrl { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
   .end, .try { grid-column: 1 / -1; }
-  .chapters { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; }
+  .chapters { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 12px; }
 }
 @media (max-width: 900px) {
   .hero-in { grid-template-columns: 1fr; }
@@ -357,7 +378,7 @@ section { position: relative; }
   .list { display: none; }
   .caption { display: block; }
   .ctrl { margin-top: 14px; }
-  .chapters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .chapters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .chap-l b { display: none; }
   .msg { max-width: 88%; }
   .sub { font-size: 17px; }
@@ -483,7 +504,8 @@ section { position: relative; }
 
   const CH = {
     line: ['L', '#06C755', 'LINE'], wa: ['W', '#25D366', 'WhatsApp'], ig: ['I', 'linear-gradient(45deg,#F9A03F,#E1306C,#833AB4)', 'Instagram'],
-    fb: ['M', '#0A84FF', 'Messenger'], tt: ['T', '#111111', 'TikTok'], go: ['G', '#4285F4', 'Google']
+    fb: ['M', '#0A84FF', 'Messenger'], tt: ['T', '#111111', 'TikTok'], go: ['G', '#4285F4', 'Google'],
+    ph: ['P', '#E8590C', 'Phone']
   };
   const badge = k => `<span class="ch" style="background:${CH[k][1]}" title="${CH[k][2]}">${CH[k][0]}</span>`;
   const ICON = {
@@ -494,7 +516,8 @@ section { position: relative; }
     all: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
-    check: '<path d="M5 12l5 5 9-10"/>'
+    check: '<path d="M5 12l5 5 9-10"/>',
+    phone: '<path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'
   };
   const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 
@@ -514,6 +537,10 @@ section { position: relative; }
         ['fb', 'Kenji', 'Price for 10 tables?', 'sales', 'Quote sent'],
         ['tt', 'Ploy', 'Saw your video, how much?', 'sales', 'Answered']
       ],
+      call: { name: 'Arun', lane: 'support', topic: 'Return a chair',
+        lines: ['Hi, can I still return a chair I bought last week?', 'Yes, you can return anything within 14 days, and we pick it up for free. Shall I book the pick-up?',
+          'Yes, tomorrow morning please.', 'Done. A driver will come tomorrow between 9 and 12. Goodbye!'],
+        summary: 'Wants to return a chair bought last week.', done: 'Pick-up booked for tomorrow, 9 to 12' },
       hand: { ask: 'Could you do 10 of these for our café? What would the price be?', route: 'Sales lead · sent to your sales team',
         reply: 'For 10 tables we can do ฿2,150 each with free delivery. I’ll send a written quote tonight.', who: 'Mai · sales',
         after: 'Anything else I can help with while Mai prepares your quote?' },
@@ -537,6 +564,10 @@ section { position: relative; }
         ['fb', 'Kenji', 'I left my umbrella last night', 'support', 'Found it'],
         ['tt', 'Ploy', 'Is the matcha latte vegan?', 'inquiry', 'Answered']
       ],
+      call: { name: 'Arun', lane: 'inquiry', topic: 'Parking and hours',
+        lines: ['Hi, is there parking? We’re coming for breakfast tomorrow.', 'Yes, there are six free spaces behind the café, and we open at 8:00.',
+          'Perfect, thanks!', 'See you tomorrow. Goodnight!'],
+        summary: 'Asked about parking and opening time for breakfast.', done: 'Answered, nothing for the team to do' },
       hand: { ask: 'Could you make a birthday cake for 20 people on Saturday?', route: 'Special order · sent to the kitchen',
         reply: 'Yes! Our chef can do a two-tier chocolate cake. I’ll send you three designs tonight.', who: 'Mai · kitchen',
         after: 'Anything else for Saturday? We can set up one long table for the whole group.' },
@@ -560,6 +591,10 @@ section { position: relative; }
         ['fb', 'Kenji', 'Running 10 minutes late', 'support', 'Noted'],
         ['tt', 'Ploy', 'Do you see children?', 'inquiry', 'Answered']
       ],
+      call: { name: 'Arun', lane: 'booking', topic: 'Cleaning',
+        lines: ['Hi, how much is a cleaning? Is there anything this week?', 'A cleaning is ฿1,200 and takes 45 minutes. Thursday at 14:00 is free. Shall I book it?',
+          'Yes, please.', 'Done, you’re booked for Thursday at 14:00. We’ll send a reminder. Goodbye!'],
+        summary: 'Asked the price of a cleaning and wanted a slot this week.', done: 'Cleaning booked for Thursday 14:00' },
       hand: { ask: 'Does my insurance cover a crown?', route: 'Billing question · sent to the front office',
         reply: 'Most plans cover part of it. Send a photo of your card and I’ll check yours today.', who: 'Mai · front office',
         after: 'Anything else before your visit? Parking is free behind the building.' },
@@ -583,6 +618,10 @@ section { position: relative; }
         ['fb', 'Kenji', 'Paid, see you Friday!', 'booking', 'Booked'],
         ['tt', 'Ploy', 'The shower is cold in 204', 'support', 'Sent to staff']
       ],
+      call: { name: 'Arun', lane: 'booking', topic: 'Late arrival',
+        lines: ['Hi, we’re booked tonight but running late. Is midnight too late to check in?', 'Not at all. Our night porter is at the door until 2 a.m. and will have your key ready.',
+          'Great, thank you!', 'Drive safely. See you soon, goodbye!'],
+        summary: 'Arriving around midnight tonight.', done: 'Late arrival noted for the night porter' },
       hand: { ask: 'Can we bring our small dog?', route: 'Policy question · sent to the front desk',
         reply: 'Yes! Small dogs are welcome in the Garden rooms. We’ll set out a bed and a water bowl.', who: 'Mai · front desk',
         after: 'Anything else for your stay, Nicha? Breakfast is 7–10 on the terrace.' },
@@ -697,7 +736,7 @@ section { position: relative; }
   }
 
   /* ---------- app chrome ---------- */
-  for (const k of ['line', 'wa', 'ig', 'fb', 'tt']) $('#apps').appendChild(h('li', '', `${badge(k).replace('class="ch"', 'class="ch" style="width:18px;height:18px;font-size:9px;background:' + (k === 'ig' ? '#E1306C' : CH[k][1]) + '"')}${CH[k][2]}`));
+  for (const k of ['line', 'wa', 'ig', 'fb', 'tt', 'ph']) $('#apps').appendChild(h('li', '', `${badge(k).replace('class="ch"', 'class="ch" style="width:18px;height:18px;font-size:9px;background:' + (k === 'ig' ? '#E1306C' : CH[k][1]) + '"')}${CH[k][2]}`));
 
   let rows = [], laneFilter = 'all';
   const laneNav = $('#laneNav');
@@ -770,6 +809,7 @@ section { position: relative; }
   }
 
   /* ---------- chapters ---------- */
+  const chap = tab => CHAPTERS.findIndex(c => c.tab === tab) + 1;
   const CHAPTERS = [
     { tab: 'After hours', title: 'A customer asks at 22:41.', clock: 'Tue 22:41',
       text: 'Your team went home hours ago. If nobody answers soon, the customer buys somewhere else.',
@@ -782,7 +822,7 @@ section { position: relative; }
       } },
     { tab: 'Instant reply', title: 'Juno replies in eight seconds.', clock: 'Tue 22:41',
       text: 'Answers come from your own products, prices, hours and policies. Juno sounds the same at 3 a.m. as it does at noon.',
-      setup() { const l = B().inbox[0][3]; setRows(first(l, 'Answered')); convHead(l, 'Juno replying', 'bot'); composer('Juno is handling this chat', null, 'Take over', () => go(5), true); },
+      setup() { const l = B().inbox[0][3]; setRows(first(l, 'Answered')); convHead(l, 'Juno replying', 'bot'); composer('Juno is handling this chat', null, 'Take over', () => go(chap('Handoff')), true); },
       async play(w) {
         const l = B().inbox[0][3];
         add(msg('guest', B().ask));
@@ -793,7 +833,7 @@ section { position: relative; }
       } },
     { tab: 'Any language', title: 'Any customer, any language.', clock: 'Tue 22:44',
       text: 'A customer writes in Thai and gets an answer in Thai. Japanese, Korean, German and English work the same way.',
-      setup() { const l = B().inbox[0][3]; setRows(first(l, 'Answered')); convHead(l, 'Juno replying', 'bot'); composer('Juno is handling this chat', null, 'Take over', () => go(5), true); },
+      setup() { const l = B().inbox[0][3]; setRows(first(l, 'Answered')); convHead(l, 'Juno replying', 'bot'); composer('Juno is handling this chat', null, 'Take over', () => go(chap('Handoff')), true); },
       async play(w) {
         const { th, ja } = B();
         add(msg('guest', th[0]));
@@ -805,8 +845,40 @@ section { position: relative; }
         add(msg('bot', ja[1]));
         await w(300); add(meta('Japanese in · Japanese out'));
       } },
+    { tab: 'Calls', title: 'Juno answers the phone too.', clock: 'Tue 22:52',
+      text: 'After hours, Juno picks up, says it’s an AI, and answers from the same info as the chats. You get the transcript in the same inbox. Phone calls are in early preview.',
+      setup() {
+        const c = B().call;
+        setRows([{ ch: 'ph', name: c.name, text: c.topic, lane: c.lane, status: 'On a call', active: true, unread: true }, { ...first(B().inbox[0][3], 'Answered')[0], active: false }]);
+        thHead.innerHTML = `${badge('ph')}<div class="th-who"><b>${c.name} ${tag(c.lane)}</b><small>Phone call to ${B().name} · +66 81 234 5678</small></div>${pill('Ringing', 'warn')}`;
+        composer('Calls are answered by voice. This is the live transcript.', '#E8590C');
+      },
+      async play(w) {
+        const c = B().call;
+        const card = add(h('div', 'card callcard live', `<span class="ring">${icon('phone')}</span><span class="t"><b>Incoming call · 22:52</b>Your team is offline</span><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`));
+        await w(1100);
+        card.querySelector('.t').innerHTML = '<b>Juno picked up</b>AI assistant, on the line';
+        setPill('Live call · 0:02', 'bot');
+        const say = (who, text) => add(msg(who === 'juno' ? 'bot' : 'guest', text, who === 'juno' ? 'Juno · voice' : 'Caller'));
+        await w(500); say('juno', `Hi, you’ve reached ${B().name}. I’m Juno, the AI assistant. How can I help?`);
+        await w(1400); say('cust', c.lines[0]); setPill('Live call · 0:21', 'bot');
+        await w(700); await typing(w, 1000, 'bot');
+        say('juno', c.lines[1]); setPill('Live call · 0:48', 'bot');
+        await w(1300); say('cust', c.lines[2]); setPill('Live call · 1:20', 'bot');
+        await w(600); await typing(w, 800, 'bot');
+        say('juno', c.lines[3]);
+        await w(700);
+        card.classList.remove('live'); card.classList.add('ended');
+        card.querySelector('.t').innerHTML = '<b>Call ended · 1:48</b>Juno handled it';
+        setPill('Call ended · 1:48', 'done');
+        rows[0] = { ...rows[0], status: 'Call ended', unread: false }; renderRows();
+        if (!card.isConnected) add(meta('Call ended · 1:48')); // the call card has scrolled out of the feed
+        await w(500);
+        add(h('div', 'card callnote', `<span class="k">Call summary</span><p>${c.summary}</p><span class="ok">${icon('check')}${c.done}</span>`));
+        composer('Juno handled the call. Nobody had to pick up.', 'var(--support)');
+      } },
     { tab: 'Lanes', title: 'Every chat lands in the right lane.', clock: 'Wed 08:02',
-      text: 'Five apps, one inbox. Overnight chats are already sorted into sales, bookings, questions and support. Click a lane in the sidebar to filter.',
+      text: 'Every app, one inbox. Overnight chats are already sorted into sales, bookings, questions and support. Click a lane in the sidebar to filter.',
       setup() { setRows([]); iconHead('all', 'Sorted overnight', `${B().name} · while you slept`, 'Sorting', 'bot'); composer(null); },
       async play(w) {
         add(meta('Overnight · 5 new chats'));
@@ -846,7 +918,7 @@ section { position: relative; }
       } },
     { tab: 'Payment', title: 'Paid inside the chat.', clock: 'Wed 09:28',
       text: 'Juno sends a payment link right in the conversation, and the order or booking lands in your own system.',
-      setup() { const l = B().inbox[0][3]; setRows(all(0)); convHead(l, 'Juno replying', 'bot'); composer('Juno is handling this chat', null, 'Take over', () => go(5), true); },
+      setup() { const l = B().inbox[0][3]; setRows(all(0)); convHead(l, 'Juno replying', 'bot'); composer('Juno is handling this chat', null, 'Take over', () => go(chap('Handoff')), true); },
       async play(w) {
         const p = B().pay;
         add(msg('guest', p.yes));
