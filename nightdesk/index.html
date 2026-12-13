@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nightdesk · Every customer chat, in the right lane</title>
-<meta name="description" content="Nightdesk puts every customer chat from LINE, WhatsApp, Instagram, Messenger, TikTok and your website in one inbox, sorted into four lanes. Juno answers the easy ones in seconds and hands the rest to your team.">
+<meta name="description" content="Nightdesk puts every customer chat from LINE, WhatsApp, Instagram, Messenger, TikTok and your website in one inbox, sorted into four lanes. Juno, the AI assistant, answers the easy ones in seconds and hands the rest to your team.">
 <meta name="theme-color" content="#0A163B">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><rect x='2' y='3' width='16' height='4' rx='2' fill='%231E6BFF'/><rect x='6' y='9' width='18' height='4' rx='2' fill='%2300A3C4'/><rect x='2' y='15' width='13' height='4' rx='2' fill='%236A5CFF'/><rect x='9' y='21' width='15' height='4' rx='2' fill='%2312B886'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,6 +57,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 .stat b{display:block;font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:300;font-size:56px;line-height:1;letter-spacing:-0.035em;color:#FFFFFF;font-variant-numeric:tabular-nums}
 .row:hover{background:#F6F9FE}
 .lanetag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px}
+.hwave{display:inline-flex;gap:2px;align-items:center;height:11px}.hwave i{width:2px;height:35%;border-radius:1px;background:currentColor;animation:hwave 1s ease-in-out infinite}.hwave i:nth-child(2){animation-delay:.2s}.hwave i:nth-child(3){animation-delay:.4s}@keyframes hwave{50%{height:100%}}
 
 /* Scroll reveal: fade and rise as each block enters the window (uses translate, so hover transforms still work) */
 @keyframes rv{from{opacity:0;translate:0 32px}to{opacity:1;translate:0 0}}
@@ -83,7 +84,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 .hubring.h2{animation-delay:1.2s}
 @keyframes hub{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}
 @media (max-width:860px){.bento{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}.hero-ui{display:none !important}.hero-grid{grid-template-columns:minmax(0,1fr) !important}.stats{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.navlinks{display:none !important}.hero-h{font-size:40px !important}.hide-sm{display:none !important}.hero-pad{padding:40px 0 170px !important}h2.d{font-size:30px !important}.stat b{font-size:40px}.two{grid-template-columns:minmax(0,1fr) !important}.band{height:700px !important;clip-path:polygon(0 0,100% 0,100% 88%,0 100%) !important}}
-@media (prefers-reduced-motion:reduce){.lift,.float,.pane,.cs,.typing i{animation:none}.flow{display:none}.drop,.nub{transition:none}}
+@media (prefers-reduced-motion:reduce){.lift,.float,.pane,.cs,.typing i,.hwave i{animation:none}.flow{display:none}.drop,.nub{transition:none}}
 .chhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px 40px;margin-bottom:44px}
 .chs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .cht{background:#FFFFFF;border:1px solid #E1E8F2;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:16px;transition:box-shadow .2s ease,transform .2s ease}
@@ -136,7 +137,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
                 <a class="mi" href="#sale"><i style="background: #6A5CFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"></path></svg></i><b>Juno assistant</b><span>Answers from your past chats</span></a>
                 <a class="mi" href="#handover"><i style="background: #B86A00"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8l4 4-4 4M3 12h18"></path></svg></i><b>Hand-over</b><span>Collects details, wakes your team</span></a>
                 <a class="mi" href="#summary"><i style="background: #0E8A6A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path></svg></i><b>Morning summary</b><span>What came in, what is left</span></a>
-                <a class="mi" href="#calls"><i style="background: #C24A0A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></i><b>Phone calls</b><span>Juno answers by voice (demo)</span></a>
+                <a class="mi" href="#calls"><i style="background: #C24A0A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></i><b>Phone calls</b><span>Juno answers by voice · coming soon</span></a>
                 <a class="mi" href="demo/"><i style="background: #0B1F3A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></i><b>Playbook</b><span>Teach Juno with real chats</span></a>
               </div>
             <div class="pane" data-pane="demo" hidden style="display: grid; gap: 2px; align-content: start">
@@ -161,7 +162,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
       <div class="hero-grid" style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start">
         <div class="hero-pad" style="padding: 96px 0 200px">
           <p style="margin: 0 0 18px; font-size: 14px; font-weight: 600; color: #C9D8F2">Customer chat for any business</p>
-          <h1 class="d hero-h" style="margin: 0; font-size: 56px; line-height: 1.05; font-weight: 300; letter-spacing: -0.035em; color: #FFFFFF">Every customer chat, in the right lane. <span style="color: #AFC3EC">Juno answers the easy ones and hands the rest to your team.</span></h1>
+          <h1 class="d hero-h" style="margin: 0; font-size: 56px; line-height: 1.05; font-weight: 300; letter-spacing: -0.035em; color: #FFFFFF">Every customer chat, in the right lane. <span style="color: #AFC3EC">Juno, your AI assistant, answers the easy ones and hands the rest to your team.</span></h1>
           <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; align-items: center">
             <a class="btn w" href="#contact">Talk to us <span class="ar" aria-hidden="true">›</span></a>
             <a class="btn t" href="mobile/">Watch one night <span class="ar" aria-hidden="true">›</span></a>
@@ -180,10 +181,11 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
               </div>
               <div style="display: grid; grid-template-columns: 210px 1fr">
                 <div style="border-right: 1px solid #E6ECF5">
+                  <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; border-left: 3px solid #12B886"><span class="ch" style="background: #C24A0A; grid-row: span 2"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></span><b style="font-size: 13px">Arun <span class="lanetag" style="background: #DDF6EC; color: #0B6B4C">Support</span></b><span style="font-size: 12px; color: #B5470A; font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap"><span class="hwave"><i></i><i></i><i></i></span>Juno on a call · <span class="num" id="heroCall">0:42</span></span></div>
                   <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; background: #F2F6FD; border-left: 3px solid #1E6BFF"><span class="ch" style="background: #06A847; grid-row: span 2">L</span><b style="font-size: 13px">Nicha <span class="lanetag" style="background: #E6EFFF; color: #1550CC">Sales</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Paid ฿2,400</span></div>
                   <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; border-left: 3px solid #00A3C4"><span class="ch" style="background: #C1306C; grid-row: span 2">I</span><b style="font-size: 13px">Emma <span class="lanetag" style="background: #DDF5FA; color: #00657A">Inquiry</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Do you ship to Chiang Mai?</span></div>
                   <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; border-left: 3px solid #12B886"><span class="ch" style="background: #169C4A; grid-row: span 2">W</span><b style="font-size: 13px">Somchai <span class="lanetag" style="background: #DDF6EC; color: #0B6B4C">Support</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Where is my order #4810?</span></div>
-                  <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; border-left: 3px solid #B86A00"><span class="ch" style="background: #169C4A; grid-row: span 2">W</span><b style="font-size: 13px">Kenji <span class="lanetag" style="background: #FFF1D6; color: #7A4F00">Person</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">10 tables for our café</span></div>
+                  <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; border-left: 3px solid #B86A00"><span class="ch" style="background: #169C4A; grid-row: span 2">W</span><b style="font-size: 13px">Kenji <span class="lanetag" style="background: #FFF1D6; color: #7A4F00">Needs you</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">10 tables for our café</span></div>
                 </div>
                 <div style="padding: 14px; display: flex; flex-direction: column; gap: 6px; background: #F7FAFE; min-height: 300px">
                   <div class="b in">Is the oak side table still in stock? Could it arrive before Saturday?</div>
@@ -222,8 +224,8 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
         <article class="cht rv "><header><span class="ch" style="background: #0A6FE0">M</span><div><b>Messenger</b><span>Page inbox and ad chats</span></div></header><p class="chb">Saw your ad. Do you deliver to Phuket?</p></article>
         <article class="cht rv "><header><span class="ch" style="background: #111111">T</span><div><b>TikTok</b><span>Profile messages</span></div></header><p class="chb">Is this the same one from the video?</p></article>
         <article class="cht rv l1"><header><span class="ch" style="background: #1E6BFF">W</span><div><b>Website chat</b><span>A chat bubble on your site</span></div></header><p class="chb">Table for 4 at 7pm tonight?</p></article>
-        <article class="cht rv l1"><header><span class="ch" style="background: #C24A0A">P</span><div><b>Phone calls</b><span>Juno picks up (demo)</span></div></header><p class="chb call"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>2:14 call · cleaning booked for Tuesday</p></article>
-        <a class="cht end rv l2" href="#lanes"><b>All seven land in one inbox</b><span>Sorted into Sales, Booking, Inquiry and Support. Replies go back through the app the customer used.</span><em>See the lanes <span aria-hidden="true">›</span></em></a>
+        <article class="cht rv l1"><header><span class="ch" style="background: #C24A0A">P</span><div><b>Phone calls</b><span>Juno picks up · coming soon</span></div></header><p class="chb call"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>2:14 call · cleaning booked for Tuesday</p></article>
+        <a class="cht end rv l2" href="#lanes"><b>All of them land in one inbox</b><span>Sorted into Sales, Booking, Inquiry and Support. Replies go back through the app the customer used.</span><em>See the lanes <span aria-hidden="true">›</span></em></a>
       </div>
     </div>
   </section>
@@ -237,7 +239,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
         <article id="sale" style="scroll-margin-top: 24px" class="card span2 rv">
           <div style="padding: 24px 26px 20px">
             <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Juno answers in seconds, and takes the sale</h3>
-            <p style="margin: 6px 0 0; color: #4A5D7A; max-width: 560px">It answers from your own past chats, sends the order or booking, and the customer pays without leaving the conversation.</p>
+            <p style="margin: 6px 0 0; color: #4A5D7A; max-width: 560px">It answers from your own products, prices and past chats, sends the order or booking, and the customer pays without leaving the conversation.</p>
           </div>
           <div class="stage">
             <svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 700 340" preserveAspectRatio="none" style="position: absolute; inset: 0"><path d="M -20 300 C 180 300, 260 180, 720 190" fill="none" stroke="#1E6BFF" stroke-opacity=".10" stroke-width="40"></path></svg>
@@ -298,7 +300,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 
         <article id="calls" style="scroll-margin-top: 24px" class="card rv l1">
           <div style="padding: 24px 26px 20px">
-            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Picks up the phone too</h3>
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Picks up the phone too <span class="lanetag" style="background: #FFE8DA; color: #8F3A08; font-family: Inter, system-ui, sans-serif; vertical-align: middle">Coming soon</span></h3>
             <p style="margin: 6px 0 0; color: #4A5D7A">Juno answers calls, says it’s an AI, and books a call-back when you’re needed.</p>
           </div>
           <div class="stage">
@@ -376,7 +378,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
       <div class="stats" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 150px; padding-top: 28px; border-top: 1px solid #22375C">
         <div class="stat rv"><b>8 sec</b><span style="color: #A9BBD8; font-size: 14px">typical first reply</span></div>
         <div class="stat rv l1"><b>24/7</b><span style="color: #A9BBD8; font-size: 14px">including holidays</span></div>
-        <div class="stat rv l2"><b>5 apps</b><span style="color: #A9BBD8; font-size: 14px">in one inbox</span></div>
+        <div class="stat rv l2"><b>6 apps</b><span style="color: #A9BBD8; font-size: 14px">in one inbox, calls coming soon</span></div>
         <div class="stat rv l2"><b>4 lanes</b><span style="color: #A9BBD8; font-size: 14px">sales, booking, inquiry, support</span></div>
       </div>
     </div>
@@ -538,6 +540,14 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   });
   document.addEventListener('click', function (e) { if (cur && !area.contains(e.target)) close(); });
   area.addEventListener('focusout', function (e) { if (!area.contains(e.relatedTarget)) close(); });
+})();
+
+/* Hero inbox: the live call's timer keeps counting. */
+(function () {
+  var el = document.getElementById('heroCall');
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var t = 42;
+  setInterval(function () { t = t >= 179 ? 6 : t + 1; el.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }, 1000);
 })();
 
 /* Copy the contact address. */

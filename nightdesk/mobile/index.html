@@ -414,7 +414,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         </div>
       </div>
       <div class="ask" data-sc-in>
-        <div class="ask-head"><span class="avatar" id="aAvatar" aria-hidden="true"></span><div><b id="aBiz"></b><small>Juno, the assistant</small></div><span class="tag">Sample answers</span></div>
+        <div class="ask-head"><span class="avatar" id="aAvatar" aria-hidden="true"></span><div><b id="aBiz"></b><small>Juno, the AI assistant</small></div><span class="tag">Sample answers</span></div>
         <div class="msgs" id="aMsgs" role="log" aria-live="polite"></div>
         <div class="chips" id="aChips" role="group" aria-label="Try one of these"></div>
         <form id="aForm" autocomplete="off">
@@ -593,7 +593,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         { p: .77, c: 'c2', who: 'cust', text: c2.thanks }
       ],
       log: [
-        [0, `${c1.name} asked about ${c1.topic} on ${CH[c1.ch][2]}.`],
+        [0, `This is ${c1.name}’s phone, messaging ${b.label} on ${CH[c1.ch][2]}. Scroll to play the night.`],
         [.045, 'Juno answered.'],
         [.135, `${c1.name}: ${c1.card.done}.`],
         [CALL.ring, `${b.call.name} called ${b.label}. Juno picked up, so your phone didn’t ring.`],
@@ -668,7 +668,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     s.cust.forEach((m, i) => {
       const pop = i >= fresh ? ' pop' : '';
       if (m.who === 'cust') { html += `<div class="b me${pop}">${esc(m.text)}</div>`; last = 'cust'; return; }
-      if (last !== m.who) html += `<span class="lab${pop}">${m.who === 'staff' ? `${esc(b.staff)} · ${esc(b.label)}` : 'Juno · assistant'}</span>`;
+      if (last !== m.who) html += `<span class="lab${pop}">${m.who === 'staff' ? `${esc(b.staff)} · ${esc(b.label)}` : 'Juno · AI assistant'}</span>`;
       last = m.who;
       if (m.card) html += `<div class="pcard${pop}"><span class="k">${esc(m.card.k)}</span><b>${esc(m.card.item)}</b><span>${esc(m.card.detail)}</span>${s.cardDone ? `<span class="ok">${CHECK}${esc(m.card.done)}</span>` : `<span class="pay">${esc(m.card.btn)}</span>`}</div>`;
       else html += `<div class="b them${pop}">${esc(m.text)}</div>`;
@@ -775,7 +775,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     $('#aBiz').textContent = b.label;
     $('#aAvatar').textContent = b.label[0]; $('#aAvatar').style.background = b.color;
     $('#aChips').innerHTML = b.chips.map(c => `<button type="button">${esc(c)}</button>`).join('');
-    $('#aMsgs').innerHTML = `<span class="lab">Juno · assistant</span><div class="b them">Hi! I’m Juno for ${esc(b.label)}. Ask me anything a customer would.</div>`;
+    $('#aMsgs').innerHTML = `<span class="lab">Juno · AI assistant</span><div class="b them">Hi! I’m Juno for ${esc(b.label)}. Ask me anything a customer would.</div>`;
   }
 
   /* ---------- the frame loop: read the engine's progress, draw the night ---------- */
@@ -857,7 +857,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     setTimeout(() => {
       box.querySelectorAll('[data-t]').forEach(n => n.remove());
       const a = answer(q);
-      box.insertAdjacentHTML('beforeend', `<span class="lab pop">Juno · assistant</span>` + (typeof a === 'string'
+      box.insertAdjacentHTML('beforeend', `<span class="lab pop">Juno · AI assistant</span>` + (typeof a === 'string'
         ? `<div class="b them pop">${esc(a)}</div>`
         : `<div class="b them pop">${esc(a ? a.hand : `Good question. I’ve passed it to ${b.staff}, who’ll reply here soon.`)}</div><span class="handed pop">Handed to ${esc(b.staff)}</span>`));
       box.scrollTop = box.scrollHeight;

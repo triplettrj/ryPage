@@ -846,7 +846,7 @@ section { position: relative; }
         await w(300); add(meta('Japanese in · Japanese out'));
       } },
     { tab: 'Calls', title: 'Juno answers the phone too.', clock: 'Tue 22:52',
-      text: 'After hours, Juno picks up, says it’s an AI, and answers from the same info as the chats. You get the transcript in the same inbox. Phone calls are in early preview.',
+      text: 'After hours, Juno picks up, says it’s an AI, and answers from the same info as the chats. You get the transcript in the same inbox. Phone calls are coming soon.',
       setup() {
         const c = B().call;
         setRows([{ ch: 'ph', name: c.name, text: c.topic, lane: c.lane, status: 'On a call', active: true, unread: true }, { ...first(B().inbox[0][3], 'Answered')[0], active: false }]);
