@@ -149,13 +149,25 @@ section { position: relative; }
 .seg button:hover { color: var(--ink); }
 .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(11,31,58,.12); }
 
-.chapters { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.chapters { display: grid; grid-template-columns: repeat(9, minmax(max-content, 1fr)); gap: 4px; margin-bottom: 16px; }
 .chap { border: 0; background: none; text-align: left; padding: 0 0 4px; display: grid; gap: 6px; min-width: 0; }
 .chap-l { font-size: 13px; font-weight: 500; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
 .chap-l b { font-family: var(--f-mono); font-weight: 500; font-size: 11px; margin-right: 6px; }
 .chap:hover .chap-l, .chap.past .chap-l { color: var(--ink-2); }
-.chap.now .chap-l { color: var(--ink); }
-.chap-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.chap.now .chap-l { color: var(--primary); font-weight: 700; }
+.chap-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; transition: height .25s; }
+/* The current chapter reads at a glance: tinted tab, numbered dot, thicker bar. Finished ones get a tick. */
+.chap { position: relative; padding: 7px 6px; border-radius: 10px; transition: background .25s; }
+.chap.now { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.chap.now .chap-bar { height: 6px; }
+.chap-l { display: flex; align-items: center; gap: 5px; }
+.chap-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chap-l b { flex: none; width: 18px; height: 18px; margin: 0 !important; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px !important; border: 1.5px solid var(--line); color: var(--ink-3); transition: background .25s, border-color .25s, color .25s; }
+.chap.past .chap-l b { background: color-mix(in srgb, var(--primary) 14%, transparent); border-color: transparent; color: var(--primary); font-size: 0 !important; }
+.chap.past .chap-l b::before { content: ""; width: 9px; height: 5px; border: solid var(--primary); border-width: 0 0 2px 2px; transform: translate(0, -1px) rotate(-45deg); }
+.chap.now .chap-l b { background: var(--primary); border-color: var(--primary); color: var(--on-primary, #fff); }
+.chap.now.pop .chap-l b { animation: chapPop .5s cubic-bezier(.2,.9,.3,1.4); }
+@keyframes chapPop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
 .chap-bar i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 4px; }
 .chap.past .chap-bar i { width: 100%; }
 
@@ -303,6 +315,27 @@ section { position: relative; }
 .composer .ct::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dotc, var(--primary)); flex: none; }
 .composer[hidden] { display: none !important; }
 
+/* A title card inside the window marks each change of chapter. */
+.window { position: relative; }
+.scene-card { position: absolute; left: 0; right: 0; top: 41px; bottom: 0; z-index: 20; display: grid; place-items: center; pointer-events: none; opacity: 0; background: color-mix(in srgb, var(--surface) 55%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.scene-card .sc-in { text-align: center; padding: 22px 30px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); max-width: min(420px, 86%); }
+.scene-card .sc-n { display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; color: var(--primary); margin-bottom: 8px; }
+.scene-card .sc-n i { width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: var(--on-primary, #fff); display: inline-grid; place-items: center; font-style: normal; font-size: 11px; }
+.scene-card .sc-t { font-weight: 700; font-size: 24px; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); }
+.scene-card .sc-s { margin-top: 6px; font-size: 14px; color: var(--ink-2); }
+.caption .cap-fresh { animation: capIn .45s cubic-bezier(.2,.8,.2,1) both; }
+.caption .cap-fresh + .cap-fresh { animation-delay: .06s; }
+.caption .cap-fresh + .cap-fresh + .cap-fresh { animation-delay: .12s; }
+@keyframes capIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.cap-step { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; white-space: nowrap; }
+.cap-step .cs-n { font-weight: 700; color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); border-radius: 6px; padding: 2px 7px; }
+.upnext { margin-top: 14px; font-size: 13px; color: var(--ink-2); display: grid; gap: 7px; }
+.upnext[hidden] { display: none; }
+.upnext b { color: var(--ink); font-weight: 600; }
+.upnext .un-bar { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.upnext .un-bar i { display: block; height: 100%; width: 0; background: var(--primary); }
+.upnext.paused { opacity: .6; }
+
 .caption { position: sticky; top: 90px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
 .cap-step { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; color: var(--ink-3); margin: 0 0 10px; }
 .caption h3 { font-weight: 700; font-size: 26px; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 10px; }
@@ -360,7 +393,7 @@ section { position: relative; }
   .caption .cap-step, .caption h3, .caption p#capText { grid-column: 1; }
   .caption p#capText { margin-bottom: 0; }
   .ctrl { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
-  .end, .try { grid-column: 1 / -1; }
+  .end, .try, .upnext { grid-column: 1 / -1; }
   .chapters { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 12px; }
 }
 @media (max-width: 900px) {
@@ -379,7 +412,9 @@ section { position: relative; }
   .caption { display: block; }
   .ctrl { margin-top: 14px; }
   .chapters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chap { padding: 6px; }
   .chap-l b { display: none; }
+  .scene-card .sc-t { font-size: 20px; }
   .msg { max-width: 88%; }
   .sub { font-size: 17px; }
   .proof dt { font-size: 24px; }
@@ -418,6 +453,7 @@ section { position: relative; }
           <span class="addr" id="addr">app.nightdesk.example</span>
           <span class="clock" id="clock">Tue 22:41</span>
         </div>
+        <div class="scene-card" id="sceneCard" aria-hidden="true"><div class="sc-in"><div class="sc-n"><i id="scNum">1</i><span id="scOf">Chapter 1 of 9</span></div><div class="sc-t" id="scTitle"></div><div class="sc-s" id="scSub"></div></div></div>
         <div class="app">
           <aside class="side" aria-label="Lanes">
             <p class="side-lab">Lanes</p>
@@ -446,6 +482,7 @@ section { position: relative; }
           <button id="play" type="button"></button>
           <button id="next" type="button" aria-label="Next chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
+        <div class="upnext" id="upNext" hidden><span>Up next: <b id="unName"></b></span><span class="un-bar"><i id="unBar"></i></span></div>
         <p class="try" id="tryHint">Tip: the buttons inside the chat work. Try them.</p>
         <div class="end" id="endBox" hidden>
           <p>That's Nightdesk. Customer messages in, sales out.</p>
@@ -978,7 +1015,7 @@ section { position: relative; }
   /* ---------- chapter player ---------- */
   const chapEl = $('#chapters');
   CHAPTERS.forEach((c, i) => {
-    const b = h('button', 'chap', `<span class="chap-l"><b>${String(i + 1).padStart(2, '0')}</b>${c.tab}</span><span class="chap-bar"><i></i></span>`);
+    const b = h('button', 'chap', `<span class="chap-l"><b>${String(i + 1).padStart(2, '0')}</b><span class="chap-t">${c.tab}</span></span><span class="chap-bar"><i></i></span>`);
     b.type = 'button'; b.setAttribute('aria-label', `Chapter ${i + 1}: ${c.tab}`);
     b.addEventListener('click', () => go(i + 1));
     chapEl.appendChild(b);
@@ -994,13 +1031,42 @@ section { position: relative; }
   function bar(i) { return chapEl.children[i - 1].querySelector('i'); }
   function stopDwell() {
     clearTimeout(dwellTimer); dwellTimer = null;
-    const b = bar(cur); const wpx = getComputedStyle(b).width; b.style.transition = 'none'; b.style.width = wpx;
+    for (const b of [bar(cur), $('#unBar')]) { const wpx = getComputedStyle(b).width; b.style.transition = 'none'; b.style.width = wpx; }
+    $('#upNext').classList.add('paused');
   }
+  /* "Up next" under the controls counts down to the next chapter, so the change never comes as a surprise. */
+  function showUpNext(on) {
+    const u = $('#upNext'), ub = $('#unBar');
+    u.hidden = !on || cur >= N; if (u.hidden) return;
+    $('#unName').textContent = `${String(cur + 1).padStart(2, '0')} ${CHAPTERS[cur].tab}`;
+    u.classList.remove('paused');
+    ub.style.transition = 'none'; ub.style.width = '0%'; void ub.offsetWidth;
+    ub.style.transition = `width ${DWELL}ms linear`; ub.style.width = '100%';
+  }
+  /* The title card: fades in over the app, holds, then lifts away to reveal the new scene. */
+  let cardAnim = null;
+  function sceneCard(n, c) {
+    const el = $('#sceneCard');
+    $('#scNum').textContent = n; $('#scOf').textContent = `Chapter ${n} of ${N}`;
+    $('#scTitle').textContent = c.tab; $('#scSub').textContent = c.title;
+    if (cardAnim) cardAnim.cancel();
+    if (reduce) return 0;
+    const hold = n === 1 && !cur0 ? 1300 : 1050;
+    cardAnim = el.animate([
+      { opacity: 0, offset: 0 }, { opacity: 1, offset: .18 }, { opacity: 1, offset: .78 }, { opacity: 0, offset: 1 }
+    ], { duration: hold, easing: 'ease-out', fill: 'forwards' });
+    el.querySelector('.sc-in').animate([
+      { transform: 'translateY(14px) scale(.96)', offset: 0 }, { transform: 'none', offset: .22 }, { transform: 'none', offset: .78 }, { transform: 'translateY(-10px) scale(.98)', offset: 1 }
+    ], { duration: hold, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+    return Math.round(hold * .8);
+  }
+  let cur0 = 0;
   function startDwell() {
     if (!playing || !inView || !sceneDone || dwellTimer || cur >= N) { if (cur >= N && sceneDone) $('#endBox').hidden = false; return; }
     const b = bar(cur);
     b.style.transition = 'none'; b.style.width = '0%'; void b.offsetWidth;
     b.style.transition = `width ${DWELL}ms linear`; b.style.width = '100%';
+    showUpNext(true);
     dwellTimer = setTimeout(() => { dwellTimer = null; go(cur + 1); }, DWELL);
   }
 
@@ -1013,21 +1079,25 @@ section { position: relative; }
     const w = ms => new Promise((res, rej) => setTimeout(() => run === runId ? res() : rej('stale'), reduce ? Math.min(ms, 40) : ms));
     const c = CHAPTERS[n - 1];
 
+    showUpNext(false);
     [...chapEl.children].forEach((b, i) => {
       b.classList.toggle('now', i === n - 1); b.classList.toggle('past', i < n - 1);
+      b.classList.remove('pop'); if (i === n - 1) { void b.offsetWidth; b.classList.add('pop'); }
       b.setAttribute('aria-current', i === n - 1 ? 'step' : 'false');
       const bi = b.querySelector('i'); bi.style.transition = 'none'; bi.style.width = i < n - 1 ? '100%' : '0%';
     });
-    $('#capStep').textContent = `Chapter ${n} of ${N} · ${B().label}`;
+    $('#capStep').innerHTML = `<span class="cs-n">${String(n).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span><span>${c.tab} · ${B().label}</span>`;
     $('#capTitle').textContent = c.title;
     $('#capText').textContent = c.text;
+    for (const id of ['#capStep', '#capTitle', '#capText']) { const e = $(id); e.classList.remove('cap-fresh'); void e.offsetWidth; e.classList.add('cap-fresh'); }
     $('#clock').textContent = c.clock;
     $('#endBox').hidden = true;
     $('#prev').disabled = n === 1;
 
     feed.innerHTML = '';
     c.setup();
-    c.play(w).then(() => {
+    const cardMs = sceneCard(n, c); cur0 = 1;
+    w(cardMs).then(() => c.play(w)).then(() => {
       if (run !== runId) return;
       sceneDone = true;
       if (n === N) bar(n).style.width = '100%';
