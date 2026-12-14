@@ -43,7 +43,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .mark { width: 22px; height: 22px; flex: none; }
 
 /* ------------------------------------------------------------ the desk */
-.desk { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.desk { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
 .chrome { display: flex; align-items: center; gap: var(--sc-4); padding: var(--sc-3) var(--sc-gutter); padding-top: max(var(--sc-3), env(safe-area-inset-top)); }
 .brand { display: inline-flex; align-items: center; gap: var(--sc-2); font-family: var(--sc-font-display); font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; text-decoration: none; }
 .ws { display: flex; gap: 2px; padding: 3px; border-radius: var(--sc-r-md); background: color-mix(in oklab, var(--sc-ink) 7%, transparent); margin-left: var(--sc-4); }
@@ -301,6 +301,31 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .track { height: 30px; }
 
 
+/* ------------------------------------------------------------ steps: where you are in the night, and what comes next */
+.steps { padding: 0 16px 10px; }
+.st-top { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.3; min-width: 0; }
+.st-n { flex: none; font-family: var(--sc-font-mono); font-size: 11.5px; font-weight: 600; color: var(--sc-accent-ink); background: var(--sc-accent); border-radius: 6px; padding: 1px 6px; }
+.st-top b { flex: none; font-weight: 700; color: var(--sc-ink); }
+.st-next { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--sc-ink-soft); }
+.st-next::after { content: " ↓"; }
+.st-segs { display: flex; gap: 4px; margin-top: 8px; }
+.st-segs button { flex: 1; padding: 6px 0; display: block; }
+.st-segs i { display: block; height: 3px; border-radius: 3px; background: color-mix(in oklab, var(--sc-ink) 18%, transparent); overflow: hidden; transition: height .2s; }
+.st-segs i::after { content: ""; display: block; height: 100%; background: var(--sc-accent); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
+.st-segs .past i::after { transform: none; }
+.st-segs .now i { height: 5px; }
+.st-top.fresh > * { animation: stIn .4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes stIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* a title card over the phone at every change of step */
+.scard { position: absolute; inset: 0 12px; z-index: 12; display: grid; place-items: center; pointer-events: none; opacity: 0; border-radius: 22px;
+  background: color-mix(in oklab, var(--sc-canvas) 40%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.scard .sc-in { text-align: center; max-width: 82%; padding: 20px 24px; border-radius: 18px; background: #fff; color: var(--p-ink); box-shadow: 0 20px 50px -18px rgba(0,0,0,.6); }
+.scard .sc-n { display: inline-flex; align-items: center; gap: 7px; font-family: var(--sc-font-mono); font-size: 12px; color: var(--p-primary); margin-bottom: 6px; }
+.scard .sc-n i { width: 22px; height: 22px; border-radius: 50%; background: var(--p-primary); color: #fff; display: inline-grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 600; }
+.scard b { display: block; font-family: var(--sc-font-display); font-size: 22px; letter-spacing: -.02em; line-height: 1.15; }
+.scard span.sc-s { display: block; margin-top: 6px; font-size: 14px; line-height: 1.4; color: var(--p-ink-2); }
+
 /* the stage centres one phone; on a computer it gets a frame */
 .stage { display: grid; place-items: center; }
 .desk { width: 100%; height: 100%; min-height: 0; }
@@ -317,6 +342,8 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .foot span:last-child { margin-left: 0; }
 }
 @media (max-height: 700px) {
+  .steps { padding-bottom: 6px; }
+  .st-segs { margin-top: 4px; }
   .stand { margin-top: 6px; padding: 7px 12px; }
   .status { min-height: 0; padding-top: 6px; font-size: 13px; }
   .c-head { padding: 7px 12px; }
@@ -334,6 +361,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .pop, .send.hint, .typing i, .call.ring .avatar::after { animation: none; }
   .call { transition: none; }
   .phone.own { transform: none !important; }
+  .st-top.fresh > * { animation: none; }
 }
 </style>
 </head>
@@ -350,7 +378,13 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         <span class="demo-tag">Demo night, sample data</span>
       </header>
 
+      <div class="steps" id="steps">
+        <div class="st-top" id="stTop" aria-live="polite"><span class="st-n" id="stN">1 / 7</span><b id="stName">After hours</b><span class="st-next" id="stNext"></span></div>
+        <div class="st-segs" id="stSegs" role="group" aria-label="Steps of the night"></div>
+      </div>
+
       <div class="room">
+        <div class="scard" id="scard" aria-hidden="true"><div class="sc-in"><span class="sc-n"><i id="scNum">1</i><span id="scOf">Step 1 of 7</span></span><b id="scTitle"></b><span class="sc-s" id="scSub"></span></div></div>
         <figure class="phone cust" aria-label="The customer's phone">
           <figcaption class="who"><span class="dot" id="cDot"></span><b id="cName"></b><span id="cVia"></span></figcaption>
           <div class="bezel"><div class="screen">
@@ -620,6 +654,49 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     };
   }
 
+  // The night in seven steps. Each starts just before its moment, so the title card leads into it.
+  const STEPS = b => [
+    [0, 'After hours', 'A customer asks at 22:41. Juno answers in seconds.'],
+    [.09, 'Done in the chat', `${b.c1.card.done}, and nobody had to wake up.`],
+    [CALL.ring - .015, 'A phone call', 'Juno picks up, so your phone doesn’t ring.'],
+    [.345, 'Needs a person', 'Juno collects the details and hands the chat to your team.'],
+    [.495, 'Your phone wakes', 'Only for the one chat that needs you.'],
+    [.665, 'You reply', 'Juno steps aside in that chat.'],
+    [.82, 'Morning', 'Juno answered the rest. Nothing is waiting.']
+  ];
+  let steps = [], lastStep = null, cardAnim = null;
+  const pad2 = n => String(n).padStart(2, '0');
+  function buildSteps() {
+    steps = STEPS(B[key]);
+    $('#stSegs').innerHTML = steps.map((st, i) => `<button type="button" data-i="${i}" aria-label="Step ${i + 1}: ${esc(st[1])}"><i></i></button>`).join('');
+    lastStep = null;
+  }
+  function stepAt(p) { let i = 0; steps.forEach((st, j) => { if (p >= st[0]) i = j; }); return i; }
+  function renderSteps(p) {
+    const i = stepAt(p), end = i + 1 < steps.length ? steps[i + 1][0] : 1;
+    const segs = $('#stSegs').children;
+    segs[i].style.setProperty('--f', ramp(p, steps[i][0], end).toFixed(3));
+    if (i === lastStep) return;
+    [...segs].forEach((b, j) => { b.className = j < i ? 'past' : j === i ? 'now' : ''; if (j !== i) b.style.removeProperty('--f'); b.setAttribute('aria-current', j === i ? 'step' : 'false'); });
+    $('#stN').textContent = `${i + 1} / ${steps.length}`;
+    $('#stName').textContent = steps[i][1];
+    $('#stNext').textContent = i + 1 < steps.length ? `Next: ${steps[i + 1][1]}` : 'Scroll on to try it';
+    const top = $('#stTop'); top.classList.remove('fresh'); void top.offsetWidth; top.classList.add('fresh');
+    if (lastStep !== null) stepCard(i);
+    lastStep = i;
+  }
+  function stepCard(i) {
+    if (reduce) return;
+    const el = $('#scard');
+    $('#scNum').textContent = i + 1; $('#scOf').textContent = `Step ${i + 1} of ${steps.length}`;
+    $('#scTitle').textContent = steps[i][1]; $('#scSub').textContent = steps[i][2];
+    if (cardAnim) cardAnim.forEach(a => a.cancel());
+    cardAnim = [
+      el.animate([{ opacity: 0 }, { opacity: 1, offset: .18 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 1150, easing: 'ease-out' }),
+      el.firstElementChild.animate([{ transform: 'translateY(14px) scale(.95)' }, { transform: 'none', offset: .22 }, { transform: 'none', offset: .75 }, { transform: 'translateY(-10px) scale(.98)' }], { duration: 1150, easing: 'cubic-bezier(.2,.8,.2,1)' })
+    ];
+  }
+
   // Juno's count: it only ever moves on the sleeping phone.
   function handled(b, p) {
     let n = 0;
@@ -800,6 +877,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       $('#app').classList.toggle('on', iris > 0.001);
       own.classList.toggle('up', open > 0.001);
       $('#track').style.setProperty('--rp', p.toFixed(4));
+      renderSteps(p);
       const t = hhmm(s.min), day = dayOf(s.min);
       $$('.sb-time').forEach(n => { n.textContent = t; });
       $('#lTime').textContent = t; $('#lDay').textContent = day;
@@ -837,10 +915,11 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   /* ---------- controls ---------- */
   function setBiz(k) {
     key = k; prev = { conv: null, custN: 0, threadN: 0, key: null }; sig = ''; lastP = -1; lastOnCall = null;
-    renderStatic(); buildRail(stateAt(0));
+    renderStatic(); buildRail(stateAt(0)); buildSteps();
   }
   $('#ws').addEventListener('click', e => { const k = e.target.closest('[data-k]')?.dataset.k; if (k && k !== key) setBiz(k); });
   $('#track').addEventListener('click', e => { const m = e.target.closest('.mk'); if (m) scrollToP(+m.dataset.p + .004); });
+  $('#stSegs').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) scrollToP(steps[+b.dataset.i][0] + .018); });
   document.addEventListener('click', e => {
     if (e.target.closest('#send')) scrollToP(.69);
     else if (e.target.closest('#push')) scrollToP(.6);
