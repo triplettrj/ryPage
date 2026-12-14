@@ -118,11 +118,36 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 #flowSvg .amb{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1.5;stroke-dasharray:1 11;stroke-linecap:round;animation:flAmb 2.4s linear infinite}
 #flowSvg .amb.o{stroke-width:2}
 @keyframes flAmb{to{stroke-dashoffset:-48}}
-#flowSvg .k,#flowSvg .lane{transition:opacity .3s ease}
-#flowSvg .lane{cursor:default}
-#flowSvg[data-focus] .k{opacity:.22}
-#flowSvg[data-focus] .lane{opacity:.45}
-#flowSvg[data-focus="sales"] .k-sales,#flowSvg[data-focus="booking"] .k-booking,#flowSvg[data-focus="inquiry"] .k-inquiry,#flowSvg[data-focus="support"] .k-support{opacity:1}
+/* One message at a time: whatever isn't part of the current step dims. */
+#flowSvg .a,#flowSvg .k,#flowSvg .lane{transition:opacity .35s ease}
+#flowSvg[data-app] .a{opacity:.22}
+#flowSvg[data-app="line"] .a-line,#flowSvg[data-app="wa"] .a-wa,#flowSvg[data-app="ig"] .a-ig,#flowSvg[data-app="fb"] .a-fb,#flowSvg[data-app="tt"] .a-tt,#flowSvg[data-app="web"] .a-web{opacity:1}
+#flowSvg[data-lane] .k{opacity:.16}
+#flowSvg[data-lane] .lane{opacity:.32}
+#flowSvg[data-lane="sales"] .k-sales,#flowSvg[data-lane="booking"] .k-booking,#flowSvg[data-lane="inquiry"] .k-inquiry,#flowSvg[data-lane="support"] .k-support{opacity:1}
+/* The four steps of a message, above the picture */
+.fl-steps{padding:0 26px 16px}
+.fl-steps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fl-steps li{padding:8px 10px;border-radius:10px;font-size:13.5px;color:#66799A;transition:background .25s,color .25s}
+.fl-steps .row{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.fl-steps .n{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid #D8E3F2;display:inline-grid;place-items:center;font-size:11px;font-weight:600;transition:background .25s,border-color .25s,color .25s}
+.fl-steps .sh{display:none}
+.fl-steps li.on{background:rgba(30,107,255,.08);color:#1E6BFF;font-weight:600}
+.fl-steps li.on .n{background:#1E6BFF;border-color:#1E6BFF;color:#fff;animation:flPop .45s cubic-bezier(.2,.9,.3,1.4)}
+.fl-steps li.done{color:#4A5D7A}
+.fl-steps li.done .n{border-color:transparent;background:rgba(30,107,255,.12);font-size:0}
+.fl-steps li.done .n::before{content:"";width:9px;height:5px;border:solid #1E6BFF;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+@keyframes flPop{from{transform:scale(.6)}to{transform:none}}
+.fl-steps i{display:block;height:3px;border-radius:3px;background:#E3EBF6;margin-top:8px;overflow:hidden;transition:height .2s}
+.fl-steps li.on i{height:5px}
+.fl-steps u{display:block;height:100%;width:0;background:#1E6BFF}
+.fl-steps li.done u{width:100%}
+.fl-cap{display:flex;align-items:baseline;gap:10px;margin:12px 2px 0;font-size:15px;line-height:1.45;color:#0B1F3A;min-height:2.9em}
+.fl-cap .c-n{flex:none;font-size:12px;font-weight:700;color:#1E6BFF;background:rgba(30,107,255,.1);border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums}
+.fl-cap .m{color:#4A5D7A}
+@media (hover:none){.fl-hover{display:none}}
+.fl-cap.fresh #flCap{animation:flCapIn .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes flCapIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #flowSvg .halo{transform-box:fill-box;transform-origin:center;animation:flBreathe 4.5s ease-in-out infinite}
 @keyframes flBreathe{50%{transform:scale(1.14);opacity:.75}}
 #flowSvg .orbit{fill:none;stroke:rgba(255,255,255,.3);stroke-width:1.2;stroke-dasharray:2 7;transform-box:fill-box;transform-origin:center;animation:flSpin 24s linear infinite}
@@ -141,6 +166,12 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 .fl-log .out{font-size:12.5px;white-space:nowrap;color:#AFC0DC}
 .fl-log .out.team{color:#F6C978}
 @media (max-width:720px){
+  .fl-steps{padding:0 12px 12px}
+  .fl-steps ol{gap:4px}
+  .fl-steps li{padding:7px 6px;font-size:12.5px}
+  .fl-steps .row{flex-direction:column;align-items:flex-start;gap:5px}
+  .fl-steps .lg{display:none}.fl-steps .sh{display:inline}
+  .fl-cap{font-size:14px;min-height:4.4em}
   .fl-stage{padding:14px 10px 14px;margin:0 10px 10px}
   .fl-log{min-height:0}.fl-log li:nth-child(3){display:none}
   .fl-log li{grid-template-columns:22px minmax(0,1fr);gap:2px 10px;font-size:12.5px}
@@ -148,7 +179,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   .fl-log .ln{display:none}
   .fl-log .out{grid-column:2;font-size:11.5px}
 }
-@media (prefers-reduced-motion:reduce){#flowSvg .amb,#flowSvg .halo,#flowSvg .orbit,.fl-log li.in,.fl-stats b.bump{animation:none}}
+@media (prefers-reduced-motion:reduce){#flowSvg .amb,#flowSvg .halo,#flowSvg .orbit,.fl-log li.in,.fl-stats b.bump,.fl-steps li.on .n,.fl-cap.fresh #flCap{animation:none}}
 </style>
 </head>
 <body>
@@ -293,12 +324,21 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
         <div class="fl-head">
           <div>
             <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">One assistant, one inbox, four lanes</h3>
-            <p style="margin: 6px 0 0; color: #4A5D7A">A sample night, live. Juno sorts every message, replies to most of them, and passes the rest to the person who owns that lane.</p>
+            <p style="margin: 6px 0 0; color: #4A5D7A">A sample night, one message at a time. Juno reads every message, sorts it, replies to most of them, and passes the rest to the person who owns that lane. <span class="fl-hover">Hover to pause.</span></p>
           </div>
           <div class="fl-stats num" aria-hidden="true">
             <span><i style="background: #1E6BFF"></i>Juno answered <b id="flBot">30</b></span>
             <span><i style="background: #F2B14C"></i>Your team took <b id="flTeam">12</b></span>
           </div>
+        </div>
+        <div class="fl-steps" aria-hidden="true">
+          <ol id="flSteps">
+            <li><span class="row"><span class="n">1</span><span class="lg">Message arrives</span><span class="sh">Arrives</span></span><i><u></u></i></li>
+            <li><span class="row"><span class="n">2</span><span class="lg">Juno reads it</span><span class="sh">Juno reads</span></span><i><u></u></i></li>
+            <li><span class="row"><span class="n">3</span><span class="lg">Sorted into a lane</span><span class="sh">Sorted</span></span><i><u></u></i></li>
+            <li><span class="row"><span class="n">4</span><span class="lg">Answered or handed over</span><span class="sh">Answered</span></span><i><u></u></i></li>
+          </ol>
+          <p class="fl-cap" id="flCapBox"><span class="c-n" id="flCapN">1 / 4</span><span id="flCap">A message arrives, Juno reads it and sorts it into a lane, then answers it or hands it to the right person.</span></p>
         </div>
         <div class="fl-stage">
           <svg id="flowSvg" role="img" aria-label="Messages from LINE, WhatsApp, Instagram, Messenger, TikTok and your website all go to Juno, one AI assistant. Juno sorts each chat into one of your team's inboxes: Sales, Booking, Inquiry or Support. Juno replies to most chats itself and passes the rest to the people who own that inbox."></svg>
@@ -658,8 +698,9 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 })();
 
 /* Flow picture: every chat app → Juno (the one AI) → your team's inboxes.
-   Each message is a glowing streak: it leaves its app, Juno pulses as it sorts it, then it shoots into its lane.
-   Juno either replies (a blue streak runs back to the customer's app) or the lane's owner picks it up. */
+   One message at a time, in four steps shown above the picture: it arrives from its app, Juno reads it,
+   Juno sorts it into a lane, then Juno replies (a blue streak runs back to the app) or the lane's owner takes it.
+   Everything not part of the current step dims. */
 (function () {
   var svg = document.getElementById('flowSvg');
   if (!svg) return;
@@ -673,20 +714,20 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   var LANES = { sales: ['Sales', '#1E6BFF', '#9CC0FF'], booking: ['Booking', '#00A3C4', '#7FDDEE'], inquiry: ['Inquiry', '#6A5CFF', '#B7AEFF'], support: ['Support', '#12B886', '#7FE5C6'] };
   var LK = ['sales', 'booking', 'inquiry', 'support'];
   var PEOPLE = { sales: [['Mai', '#D9738C'], ['Kai', '#5FA8A0']], booking: [['Ann', '#E09A4F'], ['Pim', '#7B8BA8']], inquiry: [['Nok', '#A07CC5']], support: [['Sara', '#4E9BD1'], ['Tom', '#B5866A']] };
-  // app, customer, message, lane, team member who takes it (none = Juno replies)
+  // app, customer, message, lane, team member who takes it (none = Juno replies), why it needs a person
   var EVENTS = [
     ['line', 'Nicha', 'Is size M back in stock?', 'sales'],
+    ['fb', 'Kenji', 'Price for 10 tables for our café?', 'sales', 'Mai', 'A bulk order needs a quote.'],
     ['wa', 'Somchai', 'Can I move my delivery to Saturday?', 'booking'],
-    ['ig', 'Emma', 'How much is the bag in your last post?', 'sales'],
-    ['fb', 'Kenji', 'Price for 10 tables for our café?', 'sales', 'Mai'],
     ['tt', 'Ploy', 'Is this the same one from the video?', 'inquiry'],
+    ['wa', 'Lena', 'My order arrived broken', 'support', 'Sara', 'A broken item needs a person.'],
     ['web', 'Arun', 'Table for 4 at 7pm tonight?', 'booking'],
-    ['wa', 'Lena', 'My order arrived broken', 'support', 'Sara'],
+    ['ig', 'Emma', 'How much is the bag in your last post?', 'sales'],
+    ['tt', 'Yui', 'Can 12 of us come for a birthday?', 'booking', 'Ann', 'A big group needs someone to confirm.'],
     ['line', 'Beam', 'Do you deliver to Phuket?', 'inquiry'],
     ['ig', 'Mika', 'Can I return it if it doesn’t fit?', 'support'],
+    ['web', 'Dao', 'Need 30 shirts with our logo', 'sales', 'Kai', 'A custom order needs a quote.'],
     ['fb', 'Joe', 'Are you open on Monday?', 'inquiry'],
-    ['web', 'Dao', 'Need 30 shirts with our logo', 'sales', 'Kai'],
-    ['tt', 'Yui', 'Can 12 of us come for a birthday?', 'booking', 'Ann'],
     ['wa', 'Krit', 'Where is my order #4810?', 'support'],
     ['line', 'Fah', 'Can I pay by QR?', 'inquiry']
   ];
@@ -709,7 +750,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
     gen++;
     var tall = narrow.matches, W = tall ? 360 : 1000, H = tall ? 540 : 450;
     svg.textContent = '';
-    svg.removeAttribute('data-focus');
+    svg.removeAttribute('data-app'); svg.removeAttribute('data-lane');
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     var defs = el('defs', {}, svg);
     defs.innerHTML = '<filter id="flGlow" filterUnits="userSpaceOnUse" x="-60" y="-60" width="' + (W + 120) + '" height="' + (H + 120) + '"><feGaussianBlur stdDeviation="4"/></filter>' +
@@ -719,11 +760,11 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
     var hub = tall ? { x: 180, y: 250, r: 36 } : { x: 500, y: 225, r: 44 };
     S = { tall: tall, hub: hub, fx: gFx, inP: [], outP: [], badges: [], lanes: {} };
 
-    function track(pts, k) {
-      var d = curve(pts), rd = curve(pts.slice().reverse());
-      var base = el('path', { d: d, class: 'trk' + (k ? ' k k-' + k : '') }, gTrk);
+    function track(pts, k, app) {
+      var d = curve(pts), rd = curve(pts.slice().reverse()), tag = k ? ' k k-' + k : ' a a-' + app;
+      var base = el('path', { d: d, class: 'trk' + tag }, gTrk);
       if (k) base.style.stroke = rgba(LANES[k][1], 0.35);
-      var amb = el('path', { d: d, class: 'amb' + (k ? ' o k k-' + k : '') }, gTrk);
+      var amb = el('path', { d: d, class: 'amb' + (k ? ' o' : '') + tag }, gTrk);
       if (k) amb.style.stroke = rgba(LANES[k][2], 0.55);
       return { d: d, rd: rd, len: base.getTotalLength() };
     }
@@ -744,8 +785,8 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
     // Chat apps
     CHS.forEach(function (key, i) {
       var c = CH[key], x = tall ? 35 + i * 58 : 86, y = tall ? 50 : 75 + i * 60, s = tall ? 30 : 34;
-      S.inP.push(track(tall ? [[x, y + 19], [x, 150], [hub.x, 150], [hub.x, hub.y - hub.r]] : [[x + 112, y], [330, y], [350, hub.y], [hub.x - hub.r, hub.y]]));
-      var g = el('g', { class: 'fx' }, gN);
+      S.inP.push(track(tall ? [[x, y + 19], [x, 150], [hub.x, 150], [hub.x, hub.y - hub.r]] : [[x + 112, y], [330, y], [350, hub.y], [hub.x - hub.r, hub.y]], null, key));
+      var g = el('g', { class: 'fx a a-' + key }, gN);
       el('rect', { x: x - s / 2, y: y - s / 2, width: s, height: s, rx: tall ? 8 : 9, fill: c[1], stroke: key === 'tt' ? 'rgba(255,255,255,.35)' : 'none', 'stroke-width': 1 }, g);
       if (key === 'web') { // a globe, so Website doesn't look like a second WhatsApp
         var gr = tall ? 6.5 : 7.5, gs = { fill: 'none', stroke: '#fff', 'stroke-width': 1.5 };
@@ -754,7 +795,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
         el('path', Object.assign({ d: 'M' + (x - gr) + ' ' + y + 'h' + gr * 2 }, gs), g);
       } else txt(c[0], { x: x, y: y + (tall ? 4.5 : 5), 'text-anchor': 'middle', fill: '#fff', 'font-size': tall ? 13 : 14, 'font-weight': 700 }, g);
       el('title', {}, g).textContent = c[2];
-      if (!tall) txt(c[2], { x: x + 30, y: y + 5, class: 'lbl' }, gN);
+      if (!tall) txt(c[2], { x: x + 30, y: y + 5, class: 'lbl a a-' + key }, gN);
       S.badges.push({ g: g, x: x, y: y, s: s });
     });
 
@@ -800,20 +841,18 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
         txt(p[0][0], { x: cx, y: avY + avR * 0.36, 'text-anchor': 'middle', fill: '#fff', 'font-size': avR * 0.9, 'font-weight': 700 }, ag);
         return { g: ag, x: cx, y: avY, r: avR, name: p[0] };
       });
-      g.addEventListener('pointerenter', function () { svg.dataset.focus = k; });
-      g.addEventListener('pointerleave', function () { svg.removeAttribute('data-focus'); });
-      S.lanes[k] = { flash: flash, cg: cg, count: count, cAttrs: cAttrs, avatars: avatars };
+      S.lanes[k] = { flash: flash, cg: cg, count: count, cAttrs: cAttrs, avatars: avatars, tag: tall ? [Math.max(58, Math.min(302, tx)), 374] : [825, ly - 41] };
     });
   }
 
   /* ---------- effects ---------- */
   // A streak: a soft glow, a fading tail and a bright head, all travelling together along a path.
-  function streak(p, back, color, head, dur, k) {
+  function streak(p, back, color, head, dur, cls) {
     var g0 = gen, len = p.len, tail = Math.min(130, len * 0.5), gap = len + tail + 60;
     var layers = [[13, color, 0.75, 56, true], [5.5, color, 0.3, tail], [3.6, color, 0.62, tail * 0.55], [3.2, head, 1, 18]];
     var done = layers.map(function (Ly) {
       var a = { d: back ? p.rd : p.d, fill: 'none', stroke: Ly[1], 'stroke-width': Ly[0], 'stroke-linecap': 'round', opacity: Ly[2], 'stroke-dasharray': Ly[3] + ' ' + gap };
-      if (k) a.class = 'k k-' + k;
+      if (cls) a.class = cls;
       if (Ly[4]) a.filter = 'url(#flGlow)';
       var e = el('path', a, S.fx), s = Ly[3];
       var an = e.animate([{ strokeDashoffset: s }, { strokeDashoffset: -len - tail + s }], { duration: dur, easing: EASE_CSS, fill: 'forwards' });
@@ -840,68 +879,136 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
     old.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-18px)', opacity: 0 }], { duration: 480, easing: OUT, fill: 'forwards' }).finished.then(function () { old.remove(); });
   }
   function bump(e, n) { e.textContent = n; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
-  function addLog(ev, instant) {
+  function addLog(ev, instant, secs) {
     var c = CH[ev[0]], L = LANES[ev[3]], who = ev[4];
     var li = document.createElement('li');
     var mark = ev[0] === 'web' ? '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.7" ry="6.5"/><path d="M1.5 8h13"/></svg>' : c[0];
     li.innerHTML = '<span class="ch" style="background:' + c[1] + '">' + mark + '</span>' +
       '<span class="q"><b>' + ev[1] + '</b>“' + ev[2] + '”</span>' +
       '<span class="ln" style="background:' + rgba(L[1], 0.22) + ';color:' + L[2] + '">' + L[0] + '</span>' +
-      '<span class="out' + (who ? ' team' : '') + '">' + (who ? 'Sent to ' + who : 'Juno replied · ' + (5 + Math.floor(Math.random() * 7)) + ' s') + '</span>';
+      '<span class="out' + (who ? ' team' : '') + '">' + (who ? 'Sent to ' + who : 'Juno replied · ' + (secs || 5 + Math.floor(Math.random() * 7)) + ' s') + '</span>';
     if (!instant) li.className = 'in';
     log.insertBefore(li, log.firstChild);
     while (log.children.length > 3) log.removeChild(log.lastChild);
   }
 
+  // A small white label pinned in the picture ("Reading…", "Juno replied", "Mai takes over").
+  function label(x, y, text, color) {
+    var w = Math.round(text.length * 7.2 + 24), g = el('g', { class: 'fx' }, S.fx);
+    el('rect', { x: x - w / 2, y: y - 12, width: w, height: 24, rx: 12, fill: '#fff' }, g);
+    if (color) el('circle', { cx: x - w / 2 + 12, cy: y, r: 3.5, fill: color }, g);
+    txt(text, { x: x + (color ? 5 : 0), y: y + 4.5, 'text-anchor': 'middle', fill: '#0B1F3A', 'font-size': 12.5, 'font-weight': 600 }, g);
+    g.animate([{ transform: 'translateY(6px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: OUT });
+    return function () { g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished.then(function () { g.remove(); }); };
+  }
+
+  /* ---------- the four steps ---------- */
+  var stepsEl = document.getElementById('flSteps'), capBox = document.getElementById('flCapBox'), capN = document.getElementById('flCapN'), capT = document.getElementById('flCap');
+  var STEP_MS = [1300, 1300, 1450, 2000];
+  var paused = false;
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function setStep(i, html) {
+    [].forEach.call(stepsEl.children, function (li, j) {
+      li.className = j < i ? 'done' : j === i ? 'on' : '';
+      var u = li.querySelector('u'); u.style.transition = 'none'; u.style.width = j < i ? '100%' : '0%';
+    });
+    if (i >= 0) {
+      var u = stepsEl.children[i].querySelector('u'); void u.offsetWidth;
+      u.style.transition = 'width ' + STEP_MS[i] + 'ms linear'; u.style.width = '100%';
+      capN.textContent = paused ? 'Paused' : (i + 1) + ' / 4';
+      capT.innerHTML = html;
+      capBox.classList.remove('fresh'); void capBox.offsetWidth; capBox.classList.add('fresh');
+    }
+  }
+  function focus(app, lane) {
+    if (app) svg.dataset.app = app; else svg.removeAttribute('data-app');
+    if (lane) svg.dataset.lane = lane; else svg.removeAttribute('data-lane');
+  }
+  // Hold between steps while the pointer is over the picture.
+  async function gate(g0) { while (paused && g0 === gen) await sleep(120); return g0 === gen; }
+  function names(k) { var n = PEOPLE[k].map(function (p) { return p[0]; }); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0]; }
+
   /* ---------- one message, start to finish ---------- */
   async function play(ev) {
-    var g0 = gen, ci = CHS.indexOf(ev[0]), k = ev[3], li = LK.indexOf(k), who = ev[4], L = LANES[k];
-    var b = S.badges[ci];
+    var g0 = gen, ci = CHS.indexOf(ev[0]), k = ev[3], li = LK.indexOf(k), who = ev[4], L = LANES[k], c = CH[ev[0]];
+    var b = S.badges[ci], appCls = 'a a-' + ev[0];
+
+    // 1 · The message arrives from its app.
+    setStep(0, '<span><b>' + esc(ev[1]) + '</b> asks on ' + c[2] + ': <span class="m">“' + esc(ev[2]) + '”</span></span>');
+    focus(ev[0], 'none');
     pop(b.g, 1.18);
-    var s1 = streak(S.inP[ci], false, '#7FA8FF', '#FFFFFF', 1150);
+    var s1 = streak(S.inP[ci], false, '#7FA8FF', '#FFFFFF', 1150, appCls);
     await sleep(s1.arrive); if (g0 !== gen) return;
     ripple(S.hub.x, S.hub.y, S.hub.r, '#A9C6FF', 1.7); pop(S.core, 1.08);
-    await sleep(180); if (g0 !== gen) return;
-    var s2 = streak(S.outP[li], false, L[1], L[2], 1000, k);
-    if (!who) {
-      // Juno answers in the same app the customer used.
-      sleep(320).then(function () {
-        if (g0 !== gen) return;
-        var s3 = streak(S.inP[ci], true, '#1E6BFF', '#CFE0FF', 1150);
-        sleep(s3.arrive).then(function () { if (g0 === gen) { tick(S.badges[ci]); pop(S.badges[ci].g, 1.1); } });
-      });
-    }
+    await sleep(STEP_MS[0] - s1.arrive); if (!await gate(g0)) return;
+
+    // 2 · Juno reads it.
+    setStep(1, '<span>Juno reads it. <span class="m">One AI assistant reads every message, whatever app it came from.</span></span>');
+    focus(ev[0], 'none');
+    var off = S.tall ? label(S.hub.x - S.hub.r - 52, S.hub.y, 'Reading…') : label(S.hub.x, S.hub.y - S.hub.r - 34, 'Reading…');
+    ripple(S.hub.x, S.hub.y, S.hub.r, '#A9C6FF', 1.5);
+    await sleep(650); if (g0 !== gen) return off();
+    ripple(S.hub.x, S.hub.y, S.hub.r, '#A9C6FF', 1.5); pop(S.core, 1.06);
+    await sleep(STEP_MS[1] - 650); off(); if (!await gate(g0)) return;
+
+    // 3 · Sorted into a lane: the lane is a team inbox, owned by people.
+    setStep(2, '<span>Sorted into <b style="color:' + L[1] + '">' + L[0] + '</b>. <span class="m">' + names(k) + (PEOPLE[k].length > 1 ? ' look' : ' looks') + ' after ' + L[0] + ' chats.</span></span>');
+    focus('none', k);
+    var s2 = streak(S.outP[li], false, L[1], L[2], 1000, 'k k-' + k);
     await sleep(s2.arrive); if (g0 !== gen) return;
     var lane = S.lanes[k];
     lane.flash.animate([{ opacity: 0 }, { opacity: 0.3 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' });
     counts[k]++; setCount(k);
+    await sleep(STEP_MS[2] - s2.arrive); if (!await gate(g0)) return;
+
+    // 4 · Juno answers in the same app, or the lane's owner takes over.
+    var secs = 5 + Math.floor(Math.random() * 7), drop;
     if (who) {
+      setStep(3, '<span>Handed to <b>' + who + '</b>. <span class="m">' + esc(ev[5] || 'This one needs a person.') + ' Juno passes on the details.</span></span>');
+      focus('none', k);
       var a = lane.avatars.filter(function (x) { return x.name === who; })[0] || lane.avatars[0];
       ripple(a.x, a.y, a.r, '#F6C978', 2.1); pop(a.g, 1.25);
+      drop = label(lane.tag[0], lane.tag[1], who + ' takes over', '#F2B14C');
       bump(teamEl, ++team);
-    } else bump(botEl, ++bot);
-    addLog(ev);
+    } else {
+      setStep(3, '<span>Juno replied on ' + c[2] + ' in ' + secs + ' seconds. <span class="m">Nobody on your team had to step in.</span></span>');
+      focus(ev[0], k);
+      var s3 = streak(S.inP[ci], true, '#1E6BFF', '#CFE0FF', 1150, appCls);
+      await sleep(s3.arrive); if (g0 !== gen) return;
+      tick(b); pop(b.g, 1.1);
+      drop = S.tall ? label(Math.max(52, Math.min(308, b.x)), 96, 'Juno replied', '#12B886') : label(b.x + 175, b.y, 'Juno replied', '#12B886');
+      bump(botEl, ++bot);
+    }
+    addLog(ev, false, secs);
+    await sleep(who ? STEP_MS[3] : STEP_MS[3] - 900); drop();
   }
 
   build();
   // Start with a short history so the log is never empty.
   [EVENTS[11], EVENTS[12], EVENTS[13]].forEach(function (ev) { addLog(ev, true); });
-  if (reduce) { narrow.addEventListener('change', build); return; }
   narrow.addEventListener('change', build);
+  if (reduce) { capN.textContent = '4 steps'; return; }
 
-  // Pause while off screen or in a background tab.
-  var ei = 0, timer = 0, visible = false;
-  function loop() {
-    timer = 0;
-    if (!visible || document.hidden) return;
-    play(EVENTS[ei++ % EVENTS.length]);
-    timer = setTimeout(loop, 1500 + Math.random() * 700);
+  // Hover pauses between steps, so a step can be read at leisure.
+  var stage = svg.parentNode;
+  stage.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { paused = true; capN.textContent = 'Paused'; } });
+  stage.addEventListener('pointerleave', function () { if (paused) { paused = false; var on = stepsEl.querySelector('.on'); capN.textContent = on ? ([].indexOf.call(stepsEl.children, on) + 1) + ' / 4' : '1 / 4'; } });
+
+  // One message after another; stop while off screen or in a background tab.
+  var ei = 0, running = false, visible = false;
+  async function run() {
+    if (running) return; running = true;
+    await sleep(250);
+    while (visible && !document.hidden) {
+      await play(EVENTS[ei++ % EVENTS.length]);
+      setStep(-1); focus(null, null);
+      await sleep(450);
+    }
+    running = false;
   }
-  function start() { if (!timer && visible && !document.hidden) timer = setTimeout(loop, 250); }
-  function stop() { clearTimeout(timer); timer = 0; }
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? start() : stop(); }, { threshold: 0.15 }).observe(svg);
-  else { visible = true; start(); }
-  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) run(); }, { threshold: 0.25 }).observe(svg);
+  else { visible = true; run(); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) run(); });
 })();
 
 /* Copy the contact address. */
