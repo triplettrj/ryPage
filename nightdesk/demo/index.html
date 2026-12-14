@@ -419,6 +419,32 @@ section { position: relative; }
   .sub { font-size: 17px; }
   .proof dt { font-size: 24px; }
 }
+/* Phones: the chat comes first. A one-row chapter strip sits above the window, and the
+   Previous / Pause / Next controls sit right under it, so you can watch and steer at once. */
+@media (max-width: 640px) {
+  #demo .kicker { display: none; }
+  .demo { padding-top: 24px; }
+  .sec-head { gap: 12px; margin-bottom: 14px; }
+  .sec-head h2 { font-size: 28px; }
+  .phone-link { margin-top: 6px; font-size: 14px; }
+  .pick > span { display: none; }
+  .pick, .seg { max-width: 100%; }
+  .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .seg::-webkit-scrollbar, .chapters::-webkit-scrollbar { display: none; }
+  .seg button { flex: none; }
+  .chapters { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px 10px; padding: 0 20px; scroll-padding: 0 20px; }
+  .chap { flex: none; padding: 6px 10px; gap: 5px; }
+  .chap-l b { display: inline-grid; }
+  .app { height: clamp(340px, calc(100svh - 402px), 520px); }
+  .demo-grid { gap: 10px; }
+  .caption { order: 0; display: flex; flex-direction: column; align-items: stretch; padding: 14px 16px 16px; }
+  .caption .ctrl { order: -2; align-self: stretch; margin: 0 0 4px; }
+  .caption .upnext { order: -1; margin: 6px 0 4px; }
+  .caption .cap-step { margin-top: 12px; }
+  .caption h3 { font-size: 21px; }
+  .caption p#capText { margin-bottom: 0; }
+  .try { margin-top: 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -1086,6 +1112,10 @@ section { position: relative; }
       b.setAttribute('aria-current', i === n - 1 ? 'step' : 'false');
       const bi = b.querySelector('i'); bi.style.transition = 'none'; bi.style.width = i < n - 1 ? '100%' : '0%';
     });
+    if (chapEl.scrollWidth > chapEl.clientWidth + 1) {
+      const nowB = chapEl.children[n - 1];
+      chapEl.scrollTo({ left: Math.max(0, nowB.offsetLeft - chapEl.offsetLeft - (chapEl.clientWidth - nowB.offsetWidth) / 2), behavior: reduce ? 'auto' : 'smooth' });
+    }
     $('#capStep').innerHTML = `<span class="cs-n">${String(n).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span><span>${c.tab} · ${B().label}</span>`;
     $('#capTitle').textContent = c.title;
     $('#capText').textContent = c.text;
