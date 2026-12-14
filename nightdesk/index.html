@@ -98,6 +98,57 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 @media (max-width:560px){.chs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -32px;padding:4px 32px 12px;scroll-padding:0 32px;scrollbar-width:none}.chs::-webkit-scrollbar{display:none}.cht{scroll-snap-align:start}.chs{align-items:start}.chb{margin-top:0}.cht:hover{transform:none}.chhead{margin-bottom:28px}}
 .faq details{border-bottom:1px solid #E1E8F2}.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 8px;font-weight:600;font-size:17px;color:#0B1F3A}.faq summary::-webkit-details-marker{display:none}.faq summary:hover{color:#1550CC}.faq summary:focus-visible{outline:2px solid #1E6BFF;outline-offset:2px;border-radius:6px}.faq .pm{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #C9D6EC;display:grid;place-items:center;transition:transform .2s ease}.faq details[open] .pm{transform:rotate(45deg)}.faq details p{margin:-6px 8px 20px;max-width:620px;color:#4A5D7A}
 @media (prefers-reduced-motion:reduce){.faq .pm{transition:none}}
+/* Flow picture: chat apps → Juno → your team's inboxes */
+.fl-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 32px;padding:24px 26px 20px}
+.fl-head>div:first-child{max-width:560px}
+.fl-stats{display:flex;gap:8px;flex-wrap:wrap;font-size:13.5px;color:#4A5D7A}
+.fl-stats span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#F2F6FD}
+.fl-stats i{width:7px;height:7px;border-radius:50%}
+.fl-stats b{color:#0B1F3A;font-weight:600;min-width:2ch;display:inline-block}
+.fl-stats b.bump{animation:flBump .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes flBump{0%{transform:translateY(5px);opacity:.2}100%{transform:none;opacity:1}}
+.fl-stage{margin:0 14px 14px;border-radius:10px;overflow:hidden;position:relative;padding:18px 20px 20px;
+  background:radial-gradient(90% 70% at 50% 42%,#173A86 0%,#0D2257 45%,#081537 100%);}
+.fl-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px) 0 0/22px 22px;
+  -webkit-mask:radial-gradient(80% 70% at 50% 45%,#000 30%,transparent 100%);mask:radial-gradient(80% 70% at 50% 45%,#000 30%,transparent 100%);pointer-events:none}
+#flowSvg{position:relative;display:block;width:100%;height:auto;overflow:visible;font-family:Inter,system-ui,sans-serif}
+#flowSvg .lbl{fill:rgba(234,242,255,.72);font-size:14px}
+#flowSvg .colh{fill:rgba(201,214,236,.5);font-size:11px;font-weight:600;letter-spacing:.09em}
+#flowSvg .trk{fill:none;stroke:rgba(255,255,255,.1);stroke-width:1.5}
+#flowSvg .amb{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1.5;stroke-dasharray:1 11;stroke-linecap:round;animation:flAmb 2.4s linear infinite}
+#flowSvg .amb.o{stroke-width:2}
+@keyframes flAmb{to{stroke-dashoffset:-48}}
+#flowSvg .k,#flowSvg .lane{transition:opacity .3s ease}
+#flowSvg .lane{cursor:default}
+#flowSvg[data-focus] .k{opacity:.22}
+#flowSvg[data-focus] .lane{opacity:.45}
+#flowSvg[data-focus="sales"] .k-sales,#flowSvg[data-focus="booking"] .k-booking,#flowSvg[data-focus="inquiry"] .k-inquiry,#flowSvg[data-focus="support"] .k-support{opacity:1}
+#flowSvg .halo{transform-box:fill-box;transform-origin:center;animation:flBreathe 4.5s ease-in-out infinite}
+@keyframes flBreathe{50%{transform:scale(1.14);opacity:.75}}
+#flowSvg .orbit{fill:none;stroke:rgba(255,255,255,.3);stroke-width:1.2;stroke-dasharray:2 7;transform-box:fill-box;transform-origin:center;animation:flSpin 24s linear infinite}
+@keyframes flSpin{to{transform:rotate(360deg)}}
+#flowSvg .fx{transform-box:fill-box;transform-origin:center}
+.fl-log{list-style:none;margin:14px auto 0;padding:0;max-width:760px;display:grid;gap:6px;position:relative;min-height:126px}
+.fl-log li{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;
+  background:rgba(255,255,255,.055);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);color:#DCE6F7;font-size:13px;transition:opacity .5s ease}
+.fl-log li:nth-child(2){opacity:.6}.fl-log li:nth-child(3){opacity:.32}
+.fl-log li.in{animation:flRow .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes flRow{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+.fl-log .ch{width:22px;height:22px;border-radius:6px;font-size:11px}
+.fl-log .q{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#AFC0DC}
+.fl-log .q b{color:#FFFFFF;font-weight:600;margin-right:6px}
+.fl-log .ln{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.fl-log .out{font-size:12.5px;white-space:nowrap;color:#AFC0DC}
+.fl-log .out.team{color:#F6C978}
+@media (max-width:720px){
+  .fl-stage{padding:14px 10px 14px;margin:0 10px 10px}
+  .fl-log{min-height:0}.fl-log li:nth-child(3){display:none}
+  .fl-log li{grid-template-columns:22px minmax(0,1fr);gap:2px 10px;font-size:12.5px}
+  .fl-log .ch{grid-row:span 2}
+  .fl-log .ln{display:none}
+  .fl-log .out{grid-column:2;font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){#flowSvg .amb,#flowSvg .halo,#flowSvg .orbit,.fl-log li.in,.fl-stats b.bump{animation:none}}
 </style>
 </head>
 <body>
@@ -236,6 +287,24 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   <section id="product" style="padding: 0; background: #F6F9FC">
     <div class="wrap rails" style="padding-top: 104px; padding-bottom: 104px">
       <h2 class="d rv" style="margin: 0 0 48px; max-width: 820px; font-size: 42px; line-height: 1.1; font-weight: 400">What happens when a message lands. <span style="color: #5E7090">Juno sorts it into a lane, answers what it can around the clock, and hands the rest to your team.</span></h2>
+
+      <!-- Flow: every chat app → Juno (the one AI) → your team's inboxes. Built by the script "Flow picture" below. -->
+      <article id="flow" class="card rv" style="margin-bottom: 16px; scroll-margin-top: 24px">
+        <div class="fl-head">
+          <div>
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">One assistant, one inbox, four lanes</h3>
+            <p style="margin: 6px 0 0; color: #4A5D7A">A sample night, live. Juno sorts every message, replies to most of them, and passes the rest to the person who owns that lane.</p>
+          </div>
+          <div class="fl-stats num" aria-hidden="true">
+            <span><i style="background: #1E6BFF"></i>Juno answered <b id="flBot">30</b></span>
+            <span><i style="background: #F2B14C"></i>Your team took <b id="flTeam">12</b></span>
+          </div>
+        </div>
+        <div class="fl-stage">
+          <svg id="flowSvg" role="img" aria-label="Messages from LINE, WhatsApp, Instagram, Messenger, TikTok and your website all go to Juno, one AI assistant. Juno sorts each chat into one of your team's inboxes: Sales, Booking, Inquiry or Support. Juno replies to most chats itself and passes the rest to the people who own that inbox."></svg>
+          <ol class="fl-log" id="flLog" aria-hidden="true"></ol>
+        </div>
+      </article>
 
       <div class="bento">
         <article id="sale" style="scroll-margin-top: 24px" class="card span2 rv">
@@ -429,6 +498,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
           <details class="rv"><summary>What if Juno doesn’t know the answer? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>It passes the chat to your team and tells the customer someone will reply shortly. It does the same for complaints, refunds, large orders, or when a customer asks for a person. You decide what Juno answers itself and what it leaves to you.</p></details>
           <details class="rv"><summary>Can my team still reply themselves? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>Yes. Anyone on your team can take over a chat at any time. You can also switch Juno’s replies off and use Nightdesk as one shared inbox.</p></details>
           <details class="rv"><summary>Which languages does Juno reply in? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>The customer’s own. A message in Thai gets a reply in Thai, and one in English gets a reply in English.</p></details>
+          <details class="rv"><summary>Who can see our customers’ chats? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>Your chats are kept in your own Nightdesk workspace, and only the people you invite to your team can sign in and read them. To write a reply, Juno sends the conversation to an outside AI service. If you need details for PDPA, <a href="#contact" style="color: #1550CC; font-weight: 600; text-decoration: none">ask us</a>.</p></details>
           <details class="rv"><summary>How much does it cost? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>It depends on which chat apps you connect and how many chats come in. <a href="#pricing" style="color: #1550CC; font-weight: 600; text-decoration: none">Ask for pricing</a> and we’ll send you a quote.</p></details>
         </div>
       </div>
@@ -570,6 +640,253 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var t = 42;
   setInterval(function () { t = t >= 179 ? 6 : t + 1; el.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }, 1000);
+})();
+
+/* Flow picture: every chat app → Juno (the one AI) → your team's inboxes.
+   Each message is a glowing streak: it leaves its app, Juno pulses as it sorts it, then it shoots into its lane.
+   Juno either replies (a blue streak runs back to the customer's app) or the lane's owner picks it up. */
+(function () {
+  var svg = document.getElementById('flowSvg');
+  if (!svg) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var narrow = matchMedia('(max-width: 720px)');
+  var log = document.getElementById('flLog'), botEl = document.getElementById('flBot'), teamEl = document.getElementById('flTeam');
+  var CH = { line: ['L', '#06A847', 'LINE'], wa: ['W', '#169C4A', 'WhatsApp'], ig: ['I', '#C1306C', 'Instagram'], fb: ['M', '#0A6FE0', 'Messenger'], tt: ['T', '#111111', 'TikTok'], web: ['W', '#1E6BFF', 'Website'] };
+  var CHS = ['line', 'wa', 'ig', 'fb', 'tt', 'web'];
+  // name, colour, light tint for the streak's bright head
+  var LANES = { sales: ['Sales', '#1E6BFF', '#9CC0FF'], booking: ['Booking', '#00A3C4', '#7FDDEE'], inquiry: ['Inquiry', '#6A5CFF', '#B7AEFF'], support: ['Support', '#12B886', '#7FE5C6'] };
+  var LK = ['sales', 'booking', 'inquiry', 'support'];
+  var PEOPLE = { sales: [['Mai', '#D9738C'], ['Kai', '#5FA8A0']], booking: [['Ann', '#E09A4F'], ['Pim', '#7B8BA8']], inquiry: [['Nok', '#A07CC5']], support: [['Sara', '#4E9BD1'], ['Tom', '#B5866A']] };
+  // app, customer, message, lane, team member who takes it (none = Juno replies)
+  var EVENTS = [
+    ['line', 'Nicha', 'Is size M back in stock?', 'sales'],
+    ['wa', 'Somchai', 'Can I move my delivery to Saturday?', 'booking'],
+    ['ig', 'Emma', 'How much is the bag in your last post?', 'sales'],
+    ['fb', 'Kenji', 'Price for 10 tables for our café?', 'sales', 'Mai'],
+    ['tt', 'Ploy', 'Is this the same one from the video?', 'inquiry'],
+    ['web', 'Arun', 'Table for 4 at 7pm tonight?', 'booking'],
+    ['wa', 'Lena', 'My order arrived broken', 'support', 'Sara'],
+    ['line', 'Beam', 'Do you deliver to Phuket?', 'inquiry'],
+    ['ig', 'Mika', 'Can I return it if it doesn’t fit?', 'support'],
+    ['fb', 'Joe', 'Are you open on Monday?', 'inquiry'],
+    ['web', 'Dao', 'Need 30 shirts with our logo', 'sales', 'Kai'],
+    ['tt', 'Yui', 'Can 12 of us come for a birthday?', 'booking', 'Ann'],
+    ['wa', 'Krit', 'Where is my order #4810?', 'support'],
+    ['line', 'Fah', 'Can I pay by QR?', 'inquiry']
+  ];
+  var counts = { sales: 14, booking: 9, inquiry: 12, support: 7 }, bot = 30, team = 12;
+  var EASE = [0.45, 0, 0.2, 1], EASE_CSS = 'cubic-bezier(.45,0,.2,1)', OUT = 'cubic-bezier(.2,.8,.2,1)';
+  var S = null, gen = 0;
+
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function txt(s, attrs, parent) { var t = el('text', attrs, parent); t.textContent = s; return t; }
+  function curve(p) { return 'M' + p[0] + ' C' + p[1] + ' ' + p[2] + ' ' + p[3]; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  // When does an eased animation reach progress p? (so Juno pulses exactly as the streak arrives)
+  function timeAt(p) {
+    for (var i = 1; i <= 200; i++) { var t = i / 200, m = 1 - t; if (3 * m * m * t * EASE[1] + 3 * m * t * t * EASE[3] + t * t * t >= p) return 3 * m * m * t * EASE[0] + 3 * m * t * t * EASE[2] + t * t * t; }
+    return 1;
+  }
+
+  function build() {
+    gen++;
+    var tall = narrow.matches, W = tall ? 360 : 1000, H = tall ? 540 : 450;
+    svg.textContent = '';
+    svg.removeAttribute('data-focus');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var defs = el('defs', {}, svg);
+    defs.innerHTML = '<filter id="flGlow" filterUnits="userSpaceOnUse" x="-60" y="-60" width="' + (W + 120) + '" height="' + (H + 120) + '"><feGaussianBlur stdDeviation="4"/></filter>' +
+      '<radialGradient id="flHalo"><stop offset="0" stop-color="#3D7BFF" stop-opacity=".5"/><stop offset="1" stop-color="#3D7BFF" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="flHub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82FF"/><stop offset="1" stop-color="#6A5CFF"/></linearGradient>';
+    var gTrk = el('g', {}, svg), gFx = el('g', {}, svg), gN = el('g', {}, svg);
+    var hub = tall ? { x: 180, y: 250, r: 36 } : { x: 500, y: 225, r: 44 };
+    S = { tall: tall, hub: hub, fx: gFx, inP: [], outP: [], badges: [], lanes: {} };
+
+    function track(pts, k) {
+      var d = curve(pts), rd = curve(pts.slice().reverse());
+      var base = el('path', { d: d, class: 'trk' + (k ? ' k k-' + k : '') }, gTrk);
+      if (k) base.style.stroke = rgba(LANES[k][1], 0.35);
+      var amb = el('path', { d: d, class: 'amb' + (k ? ' o k k-' + k : '') }, gTrk);
+      if (k) amb.style.stroke = rgba(LANES[k][2], 0.55);
+      return { d: d, rd: rd, len: base.getTotalLength() };
+    }
+
+    // Column headings
+    if (tall) {
+      txt('CHAT APPS', { x: 180, y: 14, 'text-anchor': 'middle', class: 'colh' }, gN);
+      txt('ONE AI', { x: hub.x + hub.r + 16, y: hub.y - 3, class: 'colh' }, gN);
+      txt('ASSISTANT', { x: hub.x + hub.r + 16, y: hub.y + 12, class: 'colh' }, gN);
+      txt('YOUR TEAM’S INBOXES', { x: 180, y: 522, 'text-anchor': 'middle', class: 'colh' }, gN);
+    } else {
+      txt('CHAT APPS', { x: 69, y: 22, class: 'colh' }, gN);
+      txt('ONE AI ASSISTANT', { x: hub.x, y: 22, 'text-anchor': 'middle', class: 'colh' }, gN);
+      txt('YOUR TEAM’S INBOXES', { x: 700, y: 22, class: 'colh' }, gN);
+      txt('sorts · replies · hands over', { x: hub.x, y: hub.y + hub.r + 34, 'text-anchor': 'middle', class: 'lbl', 'font-size': 12.5, opacity: 0.6 }, gN);
+    }
+
+    // Chat apps
+    CHS.forEach(function (key, i) {
+      var c = CH[key], x = tall ? 35 + i * 58 : 86, y = tall ? 50 : 75 + i * 60, s = tall ? 30 : 34;
+      S.inP.push(track(tall ? [[x, y + 19], [x, 150], [hub.x, 150], [hub.x, hub.y - hub.r]] : [[x + 112, y], [330, y], [350, hub.y], [hub.x - hub.r, hub.y]]));
+      var g = el('g', { class: 'fx' }, gN);
+      el('rect', { x: x - s / 2, y: y - s / 2, width: s, height: s, rx: tall ? 8 : 9, fill: c[1], stroke: key === 'tt' ? 'rgba(255,255,255,.35)' : 'none', 'stroke-width': 1 }, g);
+      if (key === 'web') { // a globe, so Website doesn't look like a second WhatsApp
+        var gr = tall ? 6.5 : 7.5, gs = { fill: 'none', stroke: '#fff', 'stroke-width': 1.5 };
+        el('circle', Object.assign({ cx: x, cy: y, r: gr }, gs), g);
+        el('ellipse', Object.assign({ cx: x, cy: y, rx: gr * 0.42, ry: gr }, gs), g);
+        el('path', Object.assign({ d: 'M' + (x - gr) + ' ' + y + 'h' + gr * 2 }, gs), g);
+      } else txt(c[0], { x: x, y: y + (tall ? 4.5 : 5), 'text-anchor': 'middle', fill: '#fff', 'font-size': tall ? 13 : 14, 'font-weight': 700 }, g);
+      el('title', {}, g).textContent = c[2];
+      if (!tall) txt(c[2], { x: x + 30, y: y + 5, class: 'lbl' }, gN);
+      S.badges.push({ g: g, x: x, y: y, s: s });
+    });
+
+    // Juno: a breathing halo, a slow orbit and the core
+    el('circle', { cx: hub.x, cy: hub.y, r: hub.r * 2, fill: 'url(#flHalo)', class: 'halo' }, gN);
+    el('circle', { cx: hub.x, cy: hub.y, r: hub.r + 11, class: 'orbit' }, gN);
+    var core = el('g', { class: 'fx' }, gN);
+    el('circle', { cx: hub.x, cy: hub.y, r: hub.r, fill: 'url(#flHub)' }, core);
+    el('circle', { cx: hub.x, cy: hub.y, r: hub.r - 1, fill: 'none', stroke: 'rgba(255,255,255,.35)', 'stroke-width': 1 }, core);
+    txt('Juno', { x: hub.x, y: hub.y + (tall ? 5.5 : 6.5), 'text-anchor': 'middle', fill: '#fff', 'font-size': tall ? 15 : 18, 'font-weight': 700 }, core);
+    S.core = core;
+
+    // Your team's inboxes
+    LK.forEach(function (k, i) {
+      var L = LANES[k], g = el('g', { class: 'lane k-' + k }, gN), box, nameA, cnt, avY, avR, avX;
+      if (tall) {
+        var tx = 48 + i * 88;
+        S.outP.push(track([[hub.x, hub.y + hub.r], [hub.x, hub.y + hub.r + 60], [tx, 330], [tx, 392]], k));
+        box = { x: tx - 40, y: 392, width: 80, height: 96, rx: 14 };
+        nameA = { x: tx, y: 416, 'text-anchor': 'middle', 'font-size': 12 };
+        cnt = { clip: [tx - 30, 428, 60, 30], attrs: { x: tx, y: 451, 'text-anchor': 'middle', 'font-size': 21 } };
+        avY = 471; avR = 10; avX = function (j, n) { return tx + (j - (n - 1) / 2) * 18; };
+      } else {
+        var ly = 90 + i * 90;
+        S.outP.push(track([[hub.x + hub.r, hub.y], [630, hub.y], [620, ly], [700, ly]], k));
+        box = { x: 700, y: ly - 26, width: 250, height: 52, rx: 26 };
+        nameA = { x: 726, y: ly + 6, 'font-size': 16 };
+        cnt = { clip: [796, ly - 15, 80, 30], attrs: { x: 870, y: ly + 5.5, 'text-anchor': 'end', 'font-size': 15 } };
+        avY = ly; avR = 13; avX = function (j, n) { return 922 - (n - 1 - j) * 22; };
+      }
+      el('rect', Object.assign({ fill: 'rgba(255,255,255,.05)', stroke: L[1], 'stroke-width': 1.5 }, box), g);
+      var flash = el('rect', Object.assign({ fill: L[1], opacity: 0 }, box), g);
+      txt(L[0], Object.assign({ fill: '#fff', 'font-weight': 600 }, nameA), g);
+      var clipId = 'flClip-' + k;
+      el('rect', { x: cnt.clip[0], y: cnt.clip[1], width: cnt.clip[2], height: cnt.clip[3] }, el('clipPath', { id: clipId }, defs));
+      var cg = el('g', { 'clip-path': 'url(#' + clipId + ')' }, g);
+      var cAttrs = Object.assign({ fill: 'rgba(234,242,255,.78)', 'font-weight': 600, class: 'num' }, cnt.attrs);
+      var count = txt(String(counts[k]), cAttrs, cg);
+      var avatars = PEOPLE[k].map(function (p, j, all) {
+        var ag = el('g', { class: 'fx' }, g), cx = avX(j, all.length);
+        el('title', {}, ag).textContent = p[0];
+        el('circle', { cx: cx, cy: avY, r: avR, fill: p[1], stroke: '#0D2257', 'stroke-width': 2.5 }, ag);
+        txt(p[0][0], { x: cx, y: avY + avR * 0.36, 'text-anchor': 'middle', fill: '#fff', 'font-size': avR * 0.9, 'font-weight': 700 }, ag);
+        return { g: ag, x: cx, y: avY, r: avR, name: p[0] };
+      });
+      g.addEventListener('pointerenter', function () { svg.dataset.focus = k; });
+      g.addEventListener('pointerleave', function () { svg.removeAttribute('data-focus'); });
+      S.lanes[k] = { flash: flash, cg: cg, count: count, cAttrs: cAttrs, avatars: avatars };
+    });
+  }
+
+  /* ---------- effects ---------- */
+  // A streak: a soft glow, a fading tail and a bright head, all travelling together along a path.
+  function streak(p, back, color, head, dur, k) {
+    var g0 = gen, len = p.len, tail = Math.min(130, len * 0.5), gap = len + tail + 60;
+    var layers = [[13, color, 0.75, 56, true], [5.5, color, 0.3, tail], [3.6, color, 0.62, tail * 0.55], [3.2, head, 1, 18]];
+    var done = layers.map(function (Ly) {
+      var a = { d: back ? p.rd : p.d, fill: 'none', stroke: Ly[1], 'stroke-width': Ly[0], 'stroke-linecap': 'round', opacity: Ly[2], 'stroke-dasharray': Ly[3] + ' ' + gap };
+      if (k) a.class = 'k k-' + k;
+      if (Ly[4]) a.filter = 'url(#flGlow)';
+      var e = el('path', a, S.fx), s = Ly[3];
+      var an = e.animate([{ strokeDashoffset: s }, { strokeDashoffset: -len - tail + s }], { duration: dur, easing: EASE_CSS, fill: 'forwards' });
+      return an.finished.then(function () { e.remove(); }, function () { e.remove(); });
+    });
+    return { arrive: dur * timeAt(len / (len + tail)), done: Promise.all(done), gen: g0 };
+  }
+  function ripple(x, y, r, color, grow) {
+    var c = el('circle', { cx: x, cy: y, r: r, fill: 'none', stroke: color, 'stroke-width': 2, class: 'fx' }, S.fx);
+    c.animate([{ transform: 'scale(1)', opacity: 0.9 }, { transform: 'scale(' + (grow || 1.9) + ')', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.1,.6,.3,1)' }).finished.then(function () { c.remove(); });
+  }
+  function pop(e, amt) { e.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + (amt || 1.14) + ')' }, { transform: 'scale(1)' }], { duration: 420, easing: OUT }); }
+  function tick(b) {
+    var off = b.s / 2, g = el('g', { class: 'fx' }, S.fx), x = b.x + off - 1, y = b.y - off + 1, r = S.tall ? 7 : 8;
+    el('circle', { cx: x, cy: y, r: r, fill: '#12B886', stroke: '#0D2257', 'stroke-width': 2 }, g);
+    el('path', { d: 'M' + (x - r * 0.42) + ' ' + y + ' l' + r * 0.3 + ' ' + r * 0.3 + ' l' + r * 0.55 + ' -' + r * 0.6, fill: 'none', stroke: '#fff', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    g.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1, offset: 0.12 }, { transform: 'scale(1)', opacity: 1, offset: 0.2 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'scale(.6)', opacity: 0 }], { duration: 1700, easing: 'ease-out' }).finished.then(function () { g.remove(); });
+  }
+  function setCount(k) {
+    var L = S.lanes[k], old = L.count, t = txt(String(counts[k]), L.cAttrs, L.cg);
+    L.count = t;
+    if (reduce) { old.remove(); return; }
+    t.animate([{ transform: 'translateY(18px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 480, easing: OUT });
+    old.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-18px)', opacity: 0 }], { duration: 480, easing: OUT, fill: 'forwards' }).finished.then(function () { old.remove(); });
+  }
+  function bump(e, n) { e.textContent = n; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
+  function addLog(ev, instant) {
+    var c = CH[ev[0]], L = LANES[ev[3]], who = ev[4];
+    var li = document.createElement('li');
+    var mark = ev[0] === 'web' ? '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.7" ry="6.5"/><path d="M1.5 8h13"/></svg>' : c[0];
+    li.innerHTML = '<span class="ch" style="background:' + c[1] + '">' + mark + '</span>' +
+      '<span class="q"><b>' + ev[1] + '</b>“' + ev[2] + '”</span>' +
+      '<span class="ln" style="background:' + rgba(L[1], 0.22) + ';color:' + L[2] + '">' + L[0] + '</span>' +
+      '<span class="out' + (who ? ' team' : '') + '">' + (who ? 'Sent to ' + who : 'Juno replied · ' + (5 + Math.floor(Math.random() * 7)) + ' s') + '</span>';
+    if (!instant) li.className = 'in';
+    log.insertBefore(li, log.firstChild);
+    while (log.children.length > 3) log.removeChild(log.lastChild);
+  }
+
+  /* ---------- one message, start to finish ---------- */
+  async function play(ev) {
+    var g0 = gen, ci = CHS.indexOf(ev[0]), k = ev[3], li = LK.indexOf(k), who = ev[4], L = LANES[k];
+    var b = S.badges[ci];
+    pop(b.g, 1.18);
+    var s1 = streak(S.inP[ci], false, '#7FA8FF', '#FFFFFF', 1150);
+    await sleep(s1.arrive); if (g0 !== gen) return;
+    ripple(S.hub.x, S.hub.y, S.hub.r, '#A9C6FF', 1.7); pop(S.core, 1.08);
+    await sleep(180); if (g0 !== gen) return;
+    var s2 = streak(S.outP[li], false, L[1], L[2], 1000, k);
+    if (!who) {
+      // Juno answers in the same app the customer used.
+      sleep(320).then(function () {
+        if (g0 !== gen) return;
+        var s3 = streak(S.inP[ci], true, '#1E6BFF', '#CFE0FF', 1150);
+        sleep(s3.arrive).then(function () { if (g0 === gen) { tick(S.badges[ci]); pop(S.badges[ci].g, 1.1); } });
+      });
+    }
+    await sleep(s2.arrive); if (g0 !== gen) return;
+    var lane = S.lanes[k];
+    lane.flash.animate([{ opacity: 0 }, { opacity: 0.3 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' });
+    counts[k]++; setCount(k);
+    if (who) {
+      var a = lane.avatars.filter(function (x) { return x.name === who; })[0] || lane.avatars[0];
+      ripple(a.x, a.y, a.r, '#F6C978', 2.1); pop(a.g, 1.25);
+      bump(teamEl, ++team);
+    } else bump(botEl, ++bot);
+    addLog(ev);
+  }
+
+  build();
+  // Start with a short history so the log is never empty.
+  [EVENTS[11], EVENTS[12], EVENTS[13]].forEach(function (ev) { addLog(ev, true); });
+  if (reduce) { narrow.addEventListener('change', build); return; }
+  narrow.addEventListener('change', build);
+
+  // Pause while off screen or in a background tab.
+  var ei = 0, timer = 0, visible = false;
+  function loop() {
+    timer = 0;
+    if (!visible || document.hidden) return;
+    play(EVENTS[ei++ % EVENTS.length]);
+    timer = setTimeout(loop, 1500 + Math.random() * 700);
+  }
+  function start() { if (!timer && visible && !document.hidden) timer = setTimeout(loop, 250); }
+  function stop() { clearTimeout(timer); timer = 0; }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? start() : stop(); }, { threshold: 0.15 }).observe(svg);
+  else { visible = true; start(); }
+  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
 })();
 
 /* Copy the contact address. */
