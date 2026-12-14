@@ -303,7 +303,7 @@ section { position: relative; }
 .bar .lab { display: flex; align-items: center; gap: 8px; }
 .bar .lab .ch { width: 20px; height: 20px; font-size: 9px; }
 .bar .track { height: 12px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
-.bar .fill { height: 100%; width: 0; border-radius: 6px; background: var(--primary); transition: width 1s cubic-bezier(.2,.8,.2,1); }
+.bar .fill { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--primary); transition: width 1s cubic-bezier(.2,.8,.2,1); }
 .bar:first-child .fill { background: var(--primary); }
 .bar:not(:first-child) .fill { background: color-mix(in srgb, var(--primary) 45%, var(--surface)); }
 .bar .pct { text-align: right; font-family: var(--f-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
