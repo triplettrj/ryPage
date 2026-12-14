@@ -96,6 +96,8 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 .cht.end{background:#0B1F3A;border-color:#0B1F3A;color:#C9D6EC;text-decoration:none;gap:8px}.cht.end b{font:500 19px/1.2 "Bricolage Grotesque",Inter,sans-serif;color:#FFFFFF}.cht.end span{font-size:14px;line-height:1.45}.cht.end em{margin-top:auto;padding-top:10px;font-style:normal;font-weight:600;font-size:14px;color:#7FB0FF}
 @media (max-width:1000px){.chs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.chs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -32px;padding:4px 32px 12px;scroll-padding:0 32px;scrollbar-width:none}.chs::-webkit-scrollbar{display:none}.cht{scroll-snap-align:start}.chs{align-items:start}.chb{margin-top:0}.cht:hover{transform:none}.chhead{margin-bottom:28px}}
+.faq details{border-bottom:1px solid #E1E8F2}.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 8px;font-weight:600;font-size:17px;color:#0B1F3A}.faq summary::-webkit-details-marker{display:none}.faq summary:hover{color:#1550CC}.faq summary:focus-visible{outline:2px solid #1E6BFF;outline-offset:2px;border-radius:6px}.faq .pm{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #C9D6EC;display:grid;place-items:center;transition:transform .2s ease}.faq details[open] .pm{transform:rotate(45deg)}.faq details p{margin:-6px 8px 20px;max-width:620px;color:#4A5D7A}
+@media (prefers-reduced-motion:reduce){.faq .pm{transition:none}}
 </style>
 </head>
 <body>
@@ -416,6 +418,23 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
     </div>
   </section>
 
+  <!-- FAQ -->
+  <section id="faq" style="border-top: 1px solid #E6ECF5; scroll-margin-top: 24px">
+    <div class="wrap rails" style="padding-top: 104px; padding-bottom: 104px">
+      <div class="two" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: start">
+        <h2 class="d rv" style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 400">Questions owners ask. <span style="color: #5E7090">Short answers, before you write to us.</span></h2>
+        <div class="faq" style="border-top: 1px solid #E1E8F2">
+          <details class="rv"><summary>Do my customers need to download anything? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>No. They keep messaging you on LINE, WhatsApp, Messenger, Instagram, Telegram or TikTok. Their messages land in your Nightdesk inbox, and replies go back through the same app.</p></details>
+          <details class="rv"><summary>What do I need to get started? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>The business accounts you already have, such as a LINE Official Account, a WhatsApp Business number or a Facebook Page. We connect them, load your products, prices and policies, and set things up with your team.</p></details>
+          <details class="rv"><summary>What if Juno doesn’t know the answer? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>It passes the chat to your team and tells the customer someone will reply shortly. It does the same for complaints, refunds, large orders, or when a customer asks for a person. You decide what Juno answers itself and what it leaves to you.</p></details>
+          <details class="rv"><summary>Can my team still reply themselves? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>Yes. Anyone on your team can take over a chat at any time. You can also switch Juno’s replies off and use Nightdesk as one shared inbox.</p></details>
+          <details class="rv"><summary>Which languages does Juno reply in? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>The customer’s own. A message in Thai gets a reply in Thai, and one in English gets a reply in English.</p></details>
+          <details class="rv"><summary>How much does it cost? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>It depends on which chat apps you connect and how many chats come in. <a href="#pricing" style="color: #1550CC; font-weight: 600; text-decoration: none">Ask for pricing</a> and we’ll send you a quote.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Close -->
   <section id="contact" style="border-top: 1px solid #E6ECF5; background: #F6F9FE">
     <div class="wrap rails" style="padding-top: 96px; padding-bottom: 96px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px">
@@ -437,6 +456,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
     <a href="mobile/" style="color: #4A5D7A">Watch one night</a>
     <a href="demo/" style="color: #4A5D7A">Try the dashboard</a>
     <a href="#pricing" style="color: #4A5D7A">Pricing</a>
+    <a href="#faq" style="color: #4A5D7A">FAQ</a>
     <a href="#contact" style="color: #4A5D7A">Contact</a>
     <span style="margin-left: auto">© 2026 Nightdesk</span>
   </footer>
