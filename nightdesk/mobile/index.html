@@ -665,6 +665,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     [.82, 'Morning', 'Juno answered the rest. Nothing is waiting.']
   ];
   let steps = [], lastStep = null, cardAnim = null;
+  const CARD_MS = 3400; // long enough to read the step's title and line
   const pad2 = n => String(n).padStart(2, '0');
   function buildSteps() {
     steps = STEPS(B[key]);
@@ -692,8 +693,9 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     $('#scTitle').textContent = steps[i][1]; $('#scSub').textContent = steps[i][2];
     if (cardAnim) cardAnim.forEach(a => a.cancel());
     cardAnim = [
-      el.animate([{ opacity: 0 }, { opacity: 1, offset: .18 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 1150, easing: 'ease-out' }),
-      el.firstElementChild.animate([{ transform: 'translateY(14px) scale(.95)' }, { transform: 'none', offset: .22 }, { transform: 'none', offset: .75 }, { transform: 'translateY(-10px) scale(.98)' }], { duration: 1150, easing: 'cubic-bezier(.2,.8,.2,1)' })
+      // About 0.35 s in, 2.6 s to read, 0.45 s out.
+      el.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .87 }, { opacity: 0 }], { duration: CARD_MS, easing: 'linear' }),
+      el.firstElementChild.animate([{ transform: 'translateY(14px) scale(.95)', easing: 'cubic-bezier(.2,.8,.2,1)' }, { transform: 'none', offset: .12 }, { transform: 'none', offset: .87, easing: 'ease-in' }, { transform: 'translateY(-10px) scale(.98)' }], { duration: CARD_MS, easing: 'linear' })
     ];
   }
 
