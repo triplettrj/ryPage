@@ -1075,16 +1075,20 @@ section { position: relative; }
     const el = $('#sceneCard');
     $('#scNum').textContent = n; $('#scOf').textContent = `Chapter ${n} of ${N}`;
     $('#scTitle').textContent = c.tab; $('#scSub').textContent = c.title;
-    if (cardAnim) cardAnim.cancel();
+    if (cardAnim) cardAnim.forEach(a => a.cancel());
     if (reduce) return 0;
-    const hold = n === 1 && !cur0 ? 1300 : 1050;
-    cardAnim = el.animate([
-      { opacity: 0, offset: 0 }, { opacity: 1, offset: .18 }, { opacity: 1, offset: .78 }, { opacity: 0, offset: 1 }
-    ], { duration: hold, easing: 'ease-out', fill: 'forwards' });
-    el.querySelector('.sc-in').animate([
-      { transform: 'translateY(14px) scale(.96)', offset: 0 }, { transform: 'none', offset: .22 }, { transform: 'none', offset: .78 }, { transform: 'translateY(-10px) scale(.98)', offset: 1 }
-    ], { duration: hold, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
-    return Math.round(hold * .8);
+    // About 0.35 s in, 2.6 s to read (a little longer for the very first card), 0.45 s out.
+    const hold = n === 1 && !cur0 ? 3600 : 3400;
+    cardAnim = [
+      el.animate([
+        { opacity: 0, offset: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .87 }, { opacity: 0, offset: 1 }
+      ], { duration: hold, easing: 'linear', fill: 'forwards' }),
+      el.querySelector('.sc-in').animate([
+        { transform: 'translateY(14px) scale(.96)', offset: 0, easing: 'cubic-bezier(.2,.8,.2,1)' }, { transform: 'none', offset: .12 }, { transform: 'none', offset: .87, easing: 'ease-in' }, { transform: 'translateY(-10px) scale(.98)', offset: 1 }
+      ], { duration: hold, easing: 'linear', fill: 'forwards' })
+    ];
+    // The chapter starts playing as the card begins to fade.
+    return Math.round(hold * .87);
   }
   let cur0 = 0;
   function startDwell() {

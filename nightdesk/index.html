@@ -36,7 +36,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 .mi:hover{background:#F2F6FD;color:#0B1F3A}
 .mi i{grid-row:span 2;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#FFFFFF}
 .mi b{font-size:14.5px;font-weight:600}.mi span{font-size:13px;color:#4A5D7A}
-.pane{position:absolute;inset:0;padding:14px;box-sizing:border-box;animation:fadeIn .22s ease both}
+.pane{position:absolute;top:0;left:0;padding:14px;box-sizing:border-box;animation:fadeIn .22s ease both}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .lift{animation:lift 1.5s .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes lift{0%{transform:translate(0,40px) rotateY(0) rotateX(0);opacity:0}35%{opacity:1}60%{transform:translate(-26px,-36px) rotateY(-200deg) rotateX(8deg)}100%{transform:translate(-26px,-36px) rotateY(-360deg) rotateX(0)}}
@@ -650,7 +650,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 (function () {
   var area = document.getElementById('navArea'), drop = document.getElementById('ndMenu');
   if (!area || !drop) return;
-  var nub = drop.querySelector('.nub'), SIZES = { product: [560, 232], channels: [380, 210], demo: [340, 148] }, cur = null, closeT = 0;
+  var nub = drop.querySelector('.nub'), SIZES = { product: [600, 232], channels: [380, 210], demo: [340, 148] }, cur = null, closeT = 0;
   var btns = area.querySelectorAll('[data-menu]');
   function open(menu, btn) {
     clearTimeout(closeT);
@@ -658,7 +658,12 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
     var mid = r.left - nr.left + r.width / 2, left = Math.max(0, Math.min(mid - w / 2, nr.width - w));
     var first = !cur;
     if (first) drop.style.transition = 'opacity .18s ease, transform .18s ease'; // first open: appear in place, no slide
-    drop.style.left = left + 'px'; drop.style.width = w + 'px'; drop.style.height = SIZES[menu][1] + 'px';
+    // Size the box to what the menu holds, so wrapped lines and larger text never get cut off.
+    var pane = drop.querySelector('[data-pane="' + menu + '"]'), wasHidden = pane.hidden;
+    pane.style.width = w + 'px'; pane.hidden = false;
+    var h = Math.max(pane.offsetHeight, 60) || SIZES[menu][1];
+    pane.hidden = wasHidden;
+    drop.style.left = left + 'px'; drop.style.width = w + 'px'; drop.style.height = h + 'px';
     nub.style.left = (mid - left - 6) + 'px';
     drop.style.opacity = 1; drop.style.visibility = 'visible'; drop.style.transform = 'none';
     if (first) { void drop.offsetWidth; drop.style.transition = ''; }
