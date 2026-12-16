@@ -667,7 +667,17 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     [.82, 'Morning', 'Juno answered the rest. Nothing is waiting.']
   ];
   let steps = [], lastStep = null, cardAnim = null;
-  const CARD_MS = 3400; // long enough to read the step's title and line
+  // The card shows for 2.2 s at most: about 0.26 s in, 1.55 s to read, 0.4 s out.
+  // Once it has been readable for about a second, scrolling on fades it at once, so it never sits over the story.
+  const CARD_MS = 2200, CARD_OUT = .82, CARD_MIN = 1000, CARD_SCROLL = 90;
+  let cardShown = 0, cardY = 0;
+  function cardSkip() {
+    if (!cardAnim) return;
+    cardAnim.forEach(a => { if (a.playState === 'running' && a.currentTime < CARD_MS * CARD_OUT) a.currentTime = CARD_MS * CARD_OUT; });
+  }
+  addEventListener('scroll', () => {
+    if (cardAnim && performance.now() - cardShown > CARD_MIN && Math.abs(scrollY - cardY) > CARD_SCROLL) cardSkip();
+  }, { passive: true });
   const pad2 = n => String(n).padStart(2, '0');
   function buildSteps() {
     steps = STEPS(B[key]);
@@ -695,10 +705,10 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     $('#scTitle').textContent = steps[i][1]; $('#scSub').textContent = steps[i][2];
     if (cardAnim) cardAnim.forEach(a => a.cancel());
     cardAnim = [
-      // About 0.35 s in, 2.6 s to read, 0.45 s out.
-      el.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .87 }, { opacity: 0 }], { duration: CARD_MS, easing: 'linear' }),
-      el.firstElementChild.animate([{ transform: 'translateY(14px) scale(.95)', easing: 'cubic-bezier(.2,.8,.2,1)' }, { transform: 'none', offset: .12 }, { transform: 'none', offset: .87, easing: 'ease-in' }, { transform: 'translateY(-10px) scale(.98)' }], { duration: CARD_MS, easing: 'linear' })
+      el.animate([{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: CARD_OUT }, { opacity: 0 }], { duration: CARD_MS, easing: 'linear' }),
+      el.firstElementChild.animate([{ transform: 'translateY(14px) scale(.95)', easing: 'cubic-bezier(.2,.8,.2,1)' }, { transform: 'none', offset: .14 }, { transform: 'none', offset: CARD_OUT, easing: 'ease-in' }, { transform: 'translateY(-10px) scale(.98)' }], { duration: CARD_MS, easing: 'linear' })
     ];
+    cardShown = performance.now(); cardY = scrollY;
   }
 
   // Juno's count: it only ever moves on the sleeping phone.
