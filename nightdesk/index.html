@@ -165,6 +165,13 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 .fl-log .ln{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .fl-log .out{font-size:12.5px;white-space:nowrap;color:#AFC0DC}
 .fl-log .out.team{color:#F6C978}
+/* Desktop: the step strip, its caption and the whole picture fit in one window. */
+@media (min-width:861px){
+  .fl-head{flex-wrap:nowrap}
+  .fl-head>div:first-child{flex:1 1 auto;max-width:620px}
+  .fl-stats{flex:none;flex-wrap:nowrap}
+  #flowSvg{max-height:max(270px,calc(100svh - 190px))}
+}
 @media (max-width:720px){
   .fl-steps{padding:0 12px 12px}
   .fl-steps ol{gap:4px}
@@ -709,6 +716,24 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 (function () {
   var svg = document.getElementById('flowSvg');
   if (!svg) return;
+  // Links to #flow scroll by the card's real position (the browser's own jump measures it mid slide-in
+  // and lands about 30px low). If the whole card won't fit in the window, land on the steps instead,
+  // so the steps, the caption and the whole picture are on screen together.
+  var flCard = document.getElementById('flow');
+  function toFlow(smooth) {
+    var y = 0, el = flCard; while (el) { y += el.offsetTop; el = el.offsetParent; }
+    var c = flCard.getBoundingClientRect(), st = flCard.querySelector('.fl-steps').getBoundingClientRect(), pic = svg.getBoundingClientRect();
+    var top = y - 24;
+    if (pic.bottom - c.top + 24 > window.innerHeight) top = y + (st.top - c.top) - 14;
+    window.scrollTo({ top: Math.max(0, top), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#flow"]');
+    if (!a || !flCard || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); toFlow(true);
+    if (location.hash !== '#flow') history.pushState(null, '', '#flow');
+  });
+  if (location.hash === '#flow' && flCard) window.addEventListener('load', function () { toFlow(false); });
   var NS = 'http://www.w3.org/2000/svg';
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var narrow = matchMedia('(max-width: 720px)');
