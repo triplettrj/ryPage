@@ -217,6 +217,8 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .mk::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--sc-canvas); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--sc-ink) 40%, transparent); transition: transform var(--sc-d-fast) var(--sc-ease-out), background var(--sc-d-fast) var(--sc-ease-out); }
 .mk.past::before { background: var(--mc); box-shadow: 0 0 0 2px var(--sc-canvas); }
 .mk.big::before { width: 14px; height: 14px; }
+/* The three quiet chats sit between the call's marks; on a phone they crowd it, so they show as ticks you can't tap. */
+@media (max-width: 560px) { .mk.minor { width: 8px; margin-left: -4px; pointer-events: none; } .mk.minor::before { width: 6px; height: 6px; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--sc-ink) 32%, transparent); } }
 @media (hover: hover) and (pointer: fine) { .mk:hover::before { transform: scale(1.3); } }
 .mk:focus-visible { outline-offset: 0; border-radius: 50%; }
 
@@ -413,7 +415,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
               <span class="lock-day" id="lDay">Tuesday</span>
               <span class="lock-time" id="lTime">22:41</span>
               <button type="button" class="push" id="push" tabindex="-1" aria-hidden="true"></button>
-              <div class="quiet"><svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#5B96FF"/><rect x="6" y="9" width="18" height="4" rx="2" fill="#22C3E0"/><rect x="2" y="15" width="13" height="4" rx="2" fill="#8C80FF"/><rect x="9" y="21" width="15" height="4" rx="2" fill="#2FD3A0"/></svg><b>Nightdesk</b><span>Juno answered <em class="hc">0</em> chats quietly</span></div>
+              <div class="quiet"><svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#5B96FF"/><rect x="6" y="9" width="18" height="4" rx="2" fill="#22C3E0"/><rect x="2" y="15" width="13" height="4" rx="2" fill="#8C80FF"/><rect x="9" y="21" width="15" height="4" rx="2" fill="#2FD3A0"/></svg><b>Nightdesk</b><span>Juno answered <em class="hc">0</em> <span class="hcw">chats</span> quietly</span></div>
             </div>
             <div class="dim" aria-hidden="true"></div>
             <div class="app" id="app">
@@ -426,7 +428,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 
       <div>
         <p class="status" id="status"></p>
-        <button type="button" class="stand" id="stand"><svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#5B96FF"/><rect x="6" y="9" width="18" height="4" rx="2" fill="#22C3E0"/><rect x="2" y="15" width="13" height="4" rx="2" fill="#8C80FF"/><rect x="9" y="21" width="15" height="4" rx="2" fill="#2FD3A0"/></svg><span><b id="sTitle">Your phone is asleep</b><span id="sSub">Juno answered <em class="hc">0</em> chats quietly</span></span><time id="sTime">22:41</time></button>
+        <button type="button" class="stand" id="stand"><svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#5B96FF"/><rect x="6" y="9" width="18" height="4" rx="2" fill="#22C3E0"/><rect x="2" y="15" width="13" height="4" rx="2" fill="#8C80FF"/><rect x="9" y="21" width="15" height="4" rx="2" fill="#2FD3A0"/></svg><span><b id="sTitle">Your phone is asleep</b><span id="sSub">Juno answered <em class="hc">0</em> <span class="hcw">chats</span> quietly</span></span><time id="sTime">22:41</time></button>
         <nav class="rail" aria-label="The night, from 22:41 to 07:30">
           <div class="clock" aria-hidden="true"><b id="rTime">22:41</b><span id="rDay">Tuesday night</span></div>
           <div class="track" id="track"><span class="fill"></span></div>
@@ -647,7 +649,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       marks: [
         [0, `${c1.name} asks`, `var(--${c1.lane})`, 0], [.135, c1.card.done, `var(--${c1.lane})`, 0],
         [CALL.ring, `${b.call.name} calls`, `var(--${b.call.lane})`, 0],
-        ...b.quiet.map((q, i) => [QUIET[i], `${q[1]} asks`, `var(--${q[3]})`, 0]),
+        ...b.quiet.map((q, i) => [QUIET[i], `${q[1]} asks`, `var(--${q[3]})`, 'minor']),
         [.36, `${c2.name} asks`, `var(--${c2.lane})`, 0], [.51, 'Your phone wakes', 'var(--warn)', 1],
         [.68, 'You reply', '#EAF2FF', 0], [.835, 'Back to sleep', '#A9BBD8', 0], [.965, 'Morning', 'var(--support)', 1]
       ]
@@ -702,7 +704,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   // Juno's count: it only ever moves on the sleeping phone.
   function handled(b, p) {
     let n = 0;
-    if (p >= .16) n = 1;
+    if (p >= .045) n = 1; // counts from Juno's first answer, so it's never 0 once the chat has started
     b.quiet.forEach((_, i) => { if (p >= QUIET[i]) n = 2 + i; });
     const total = b.sum.chats - b.sum.team;
     if (p > .86) n = Math.round(4 + (total - 4) * ramp(p, .86, .95));
@@ -840,7 +842,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     t.querySelectorAll('.mk').forEach(n => n.remove());
     s.sc.marks.forEach(([p, label, col, big]) => {
       const m = document.createElement('button');
-      m.type = 'button'; m.className = 'mk' + (big ? ' big' : '');
+      m.type = 'button'; m.className = 'mk' + (big === 'minor' ? ' minor' : big ? ' big' : '');
       m.style.left = (p * 100) + '%'; m.style.setProperty('--mc', col);
       m.dataset.p = p;
       m.setAttribute('aria-label', `${hhmm(minutes(p))} ${label}`); m.title = `${hhmm(minutes(p))} · ${label}`;
@@ -888,9 +890,10 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       const onCall = !!s.call && s.call.phase !== 'ended';
       if (onCall !== lastOnCall) {
         lastOnCall = onCall;
-        $('#sSub').innerHTML = onCall ? `Juno is on a call with ${esc(s.b.call.name)}` : 'Juno answered <em class="hc">0</em> chats quietly';
+        $('#sSub').innerHTML = onCall ? `Juno is on a call with ${esc(s.b.call.name)}` : 'Juno answered <em class="hc">0</em> <span class="hcw">chats</span> quietly';
       }
       $$('.hc').forEach(n => { n.textContent = s.handled; });
+      $$('.hcw').forEach(n => { n.textContent = s.handled === 1 ? 'chat' : 'chats'; });
       const cs = $('#callSub'); if (cs) cs.textContent = callSub(s, p);
       const awake = wake > .5;
       $('#oState').textContent = awake ? 'awake' : 'asleep';
