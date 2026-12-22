@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nightdesk · one night of customer chats</title>
+<meta name="description" content="Scroll through one night of customer chats. Juno answers and takes the sale while your phone stays asleep, and wakes it once, for the chat that needs a person.">
+<meta name="theme-color" content="#081428">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><rect x='2' y='3' width='16' height='4' rx='2' fill='%231E6BFF'/><rect x='6' y='9' width='18' height='4' rx='2' fill='%2300A3C4'/><rect x='2' y='15' width='13' height='4' rx='2' fill='%236A5CFF'/><rect x='9' y='21' width='15' height='4' rx='2' fill='%2312B886'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+/* Grammar: live surface. The page is Nightdesk running a sample night; scroll is the clock.
+   Signature move: your phone sleeps on the nightstand all night and wakes once. See BRIEF.md. */
+:root {
+  /* night ground (scroll-craft roles) */
+  --sc-canvas: #081428; --sc-surface: #0F1F3A;
+  --sc-ink: #EAF2FF; --sc-ink-soft: #A9BBD8;
+  --sc-accent: #5B96FF; --sc-accent-ink: #06142E;
+  --sc-font-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --sc-font-text: "Inter", system-ui, -apple-system, sans-serif;
+  --sc-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --sc-shadow-color: 222 70% 3%;
+
+  /* lanes (Harbor) */
+  --sales: #1E6BFF; --booking: #00A3C4; --inquiry: #6A5CFF; --support: #12B886;
+  --warn: #F2B544;
+
+  /* the apps inside the phones are lit screens: light Harbor */
+  --p-bg: #F4F8FD; --p-surface: #FFFFFF; --p-surface-2: #EAF1FB;
+  --p-ink: #0B1F3A; --p-ink-2: #4A5D7A; --p-ink-3: #66799A; --p-line: #D8E3F2;
+  --p-primary: #1E6BFF; --p-on-primary: #FFFFFF; --p-staff: #0B1F3A;
+  --p-warn-bg: #FFF1D6; --p-warn-ink: #7A4F00; --p-ok-bg: #DDF6EC; --p-ok-ink: #0B6B4C;
+
+  --frame: #17294A;
+  --wake: 0; --iris: 0; --open: 0;
+}
+h1, h2, h3 { font-family: var(--sc-font-display); margin: 0; letter-spacing: var(--sc-track-snug); text-wrap: balance; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+.mark { width: 22px; height: 22px; flex: none; }
+
+/* ------------------------------------------------------------ the desk */
+.desk { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.chrome { display: flex; align-items: center; gap: var(--sc-4); padding: var(--sc-3) var(--sc-gutter); padding-top: max(var(--sc-3), env(safe-area-inset-top)); }
+.brand { display: inline-flex; align-items: center; gap: var(--sc-2); font-family: var(--sc-font-display); font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; text-decoration: none; }
+.ws { display: flex; gap: 2px; padding: 3px; border-radius: var(--sc-r-md); background: color-mix(in oklab, var(--sc-ink) 7%, transparent); margin-left: var(--sc-4); }
+.ws button { padding: 6px 12px; border-radius: 9px; font-size: var(--sc-t-sm); font-weight: 500; color: var(--sc-ink-soft); transition: background var(--sc-d-fast) var(--sc-ease-out), color var(--sc-d-fast) var(--sc-ease-out); }
+.ws button:hover { color: var(--sc-ink); }
+.ws button:active { transform: translateY(1px); }
+.ws button[aria-pressed="true"] { background: var(--sc-surface); color: var(--sc-ink); box-shadow: var(--sc-e1), var(--sc-edge); }
+.ws .short { display: none; }
+.demo-tag { margin-left: auto; font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
+
+.room { display: grid; grid-template-columns: 330px minmax(220px, 300px) 330px; justify-content: center; align-items: center; gap: clamp(1.5rem, 3.4vw, 3.5rem); padding: var(--sc-2) var(--sc-gutter); min-height: 0; }
+
+/* a phone */
+.phone { position: relative; margin: 0; }
+.phone > .who { display: flex; align-items: center; gap: var(--sc-2); margin: 0 0 var(--sc-3) 6px; font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
+.phone > .who b { color: var(--sc-ink); font-weight: 600; }
+.phone > .who .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sc-ink-soft); }
+.bezel { height: min(650px, calc(100svh - 230px)); min-height: 470px; background: var(--frame); border-radius: 46px; padding: 9px; box-shadow: var(--sc-e3), inset 0 1px 0 rgba(255,255,255,.12); }
+.screen { position: relative; height: 100%; border-radius: 38px; overflow: hidden; background: var(--p-bg); color: var(--p-ink); isolation: isolate; display: flex; flex-direction: column; }
+.sbar { flex: none; height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 4px 26px 0 30px; font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums; position: relative; z-index: 4; }
+.sbar::after { content: ""; position: absolute; left: 50%; top: 9px; width: 92px; height: 27px; margin-left: -46px; border-radius: 20px; background: #02060D; }
+.sbar svg { height: 11px; }
+
+/* customer's chat app */
+.c-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 14px 10px; border-bottom: 1px solid var(--p-line); background: var(--p-surface); }
+.c-head .back { width: 20px; height: 20px; color: var(--p-primary); flex: none; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-family: var(--sc-font-display); font-weight: 700; font-size: 16px; flex: none; }
+.c-head b { display: block; font-size: 15px; line-height: 1.2; }
+.c-head .sub { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--p-ink-2); line-height: 1.3; }
+.c-head .sub i { width: 7px; height: 7px; border-radius: 50%; background: var(--support); }
+.ch { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; color: #fff; font-weight: 700; font-size: 12px; flex: none; line-height: 1; }
+#cBadge { margin-left: auto; }
+.msgs { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 6px; scrollbar-width: none; }
+.msgs::-webkit-scrollbar { display: none; }
+.stamp { align-self: center; font-size: 11.5px; color: var(--p-ink-3); margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
+.b { max-width: 82%; padding: 8px 12px; border-radius: 18px; font-size: 14.5px; line-height: 1.38; overflow-wrap: anywhere; }
+.b.me { align-self: flex-end; background: var(--p-primary); color: var(--p-on-primary); border-bottom-right-radius: 6px; }
+.b.them { align-self: flex-start; background: var(--p-surface); border: 1px solid var(--p-line); border-bottom-left-radius: 6px; }
+.lab { font-size: 11px; color: var(--p-ink-3); margin: 5px 0 -2px 6px; align-self: flex-start; }
+.lab.r { align-self: flex-end; margin: 5px 6px -2px 0; }
+.typing { align-self: flex-start; display: flex; gap: 4px; padding: 12px 14px; background: var(--p-surface); border: 1px solid var(--p-line); border-radius: 18px; border-bottom-left-radius: 6px; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--p-ink-3); animation: blink 1.1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 30% { opacity: .25; transform: translateY(-2px); } }
+.pop { animation: pop 300ms var(--sc-ease-out) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.pcard { align-self: flex-start; width: 80%; background: var(--p-surface); border: 1px solid var(--p-line); border-radius: 16px; padding: 11px 12px; display: grid; gap: 1px; }
+.pcard .k { font-size: 11px; font-weight: 600; color: var(--p-ink-3); }
+.pcard b { font-size: 15px; }
+.pcard span { font-size: 13px; color: var(--p-ink-2); }
+.pcard .pay, .pcard .ok { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 11px; padding: 9px; font-weight: 600; font-size: 14px; }
+.pcard .pay { background: var(--p-primary); color: var(--p-on-primary); }
+.pcard .ok { background: var(--p-ok-bg); color: var(--p-ok-ink); }
+.pcard .ok svg { width: 16px; height: 16px; }
+.c-input { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px 16px; border-top: 1px solid var(--p-line); background: var(--p-surface); }
+.c-input span { flex: 1; border: 1px solid var(--p-line); border-radius: 999px; padding: 7px 14px; color: var(--p-ink-3); font-size: 14px; }
+.c-input svg { width: 24px; height: 24px; color: var(--p-primary); }
+
+/* a phone call on the customer's phone: Juno picks up, live captions show what's said */
+.call { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; padding: 34px 18px 22px; color: #EAF2FF; text-align: center;
+  background: radial-gradient(120% 60% at 50% 0%, #1B3A6B 0%, #0B1A33 55%, #060E1D 100%);
+  opacity: 0; visibility: hidden; transform: scale(1.02); transition: opacity 240ms var(--sc-ease-out), transform 240ms var(--sc-ease-out), visibility 0s 240ms; }
+.call.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.call .avatar { width: 72px; height: 72px; font-size: 30px; position: relative; }
+.call.ring .avatar::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgba(91,150,255,.7); animation: ring 1.4s var(--sc-ease-out) infinite; }
+@keyframes ring { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.call-name { font-family: var(--sc-font-display); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; margin-top: 12px; }
+.call-sub { font-size: 13px; color: #A9BBD8; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.call-ai { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 10px 4px 6px; border-radius: 999px; background: rgba(255,255,255,.09); font-size: 12px; color: #C9D8F2; }
+.call-ai .mark { width: 16px; height: 16px; }
+.caps { flex: 1; min-height: 0; width: 100%; margin-top: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; text-align: left;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%); mask-image: linear-gradient(to bottom, transparent, #000 35%); }
+.caps p { margin: 0; font-size: 15px; line-height: 1.4; transition: opacity var(--sc-d-base) var(--sc-ease-out); }
+.caps p small { display: block; font-size: 11px; font-weight: 600; color: #7F95B8; margin-bottom: 1px; }
+.caps p.old { opacity: .5; }
+.caps-k { font-size: 11px; color: #7F95B8; margin-top: 8px; }
+.call-keys { display: flex; gap: 22px; margin-top: 14px; transition: opacity var(--sc-d-base) var(--sc-ease-out); }
+.call-keys span { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); }
+.call-keys .end { background: #E5484D; }
+.call-keys svg { width: 23px; height: 23px; }
+.call.ended .call-keys { opacity: .35; }
+
+/* your phone: lock screen, the dim, and the app that irises open */
+.own .screen { background: #050B16; color: #EAF2FF; }
+.lock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 56px 14px 18px;
+  background: radial-gradient(120% 70% at 50% 0%, #17305C 0%, #0A1730 55%, #050B16 100%); }
+.lock-day { font-size: 14px; font-weight: 500; color: #C9D8F2; }
+.lock-time { font-family: var(--sc-font-display); font-weight: 700; font-size: 74px; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.quiet { position: relative; z-index: 3; opacity: calc(.72 + .28 * var(--wake)); margin-top: auto; width: 100%; display: grid; grid-template-columns: 30px 1fr; gap: 3px 10px; align-items: center; padding: 11px 13px; border-radius: 18px; background: rgba(255,255,255,.08); text-align: left; }
+.quiet .mark { width: 30px; height: 30px; grid-row: span 2; }
+.quiet b { font-size: 13px; }
+.quiet span { font-size: 13px; color: #C9D8F2; }
+.quiet em, .stand em { font-style: normal; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+.push { position: absolute; left: 10px; right: 10px; top: 168px; display: grid; grid-template-columns: 34px 1fr; gap: 3px 10px; align-items: center; text-align: left; padding: 11px 13px; border-radius: 18px; background: rgba(244,248,253,.96); color: var(--p-ink); box-shadow: 0 10px 30px -8px rgba(0,0,0,.6);
+  opacity: 0; transform: translateY(-14px) scale(.97); transition: opacity 260ms var(--sc-ease-out), transform 260ms var(--sc-ease-out); pointer-events: none; z-index: 1; }
+.push.show { opacity: 1; transform: none; pointer-events: auto; }
+.push:active { transform: scale(.98); }
+.push .mark { width: 34px; height: 34px; grid-row: span 2; }
+.push small { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--p-ink-3); }
+.push b { font-size: 13.5px; line-height: 1.3; }
+.push b span { color: var(--p-warn-ink); }
+.dim { position: absolute; inset: 0; background: #01040A; opacity: calc((1 - var(--wake)) * .8); pointer-events: none; z-index: 2; }
+.app { position: absolute; inset: 0; z-index: 3; background: var(--p-bg); color: var(--p-ink); display: flex; flex-direction: column;
+  clip-path: circle(calc(var(--iris) * 150%) at 50% var(--iy, 30%)); visibility: hidden; }
+.app.on { visibility: visible; }
+.app .sbar { color: var(--p-ink); }
+.app-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.t-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 4px 14px 10px; border-bottom: 1px solid var(--p-line); background: var(--p-surface); }
+.t-head .back { width: 20px; height: 20px; color: var(--p-primary); }
+.t-head b { display: block; font-size: 15px; line-height: 1.2; }
+.lane { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--p-ink-2); }
+.lane i { width: 7px; height: 7px; border-radius: 50%; background: var(--lc); }
+.need { flex: none; margin: 10px 12px 4px; padding: 10px 12px; border-radius: 14px; background: var(--p-warn-bg); color: var(--p-warn-ink); }
+.need.done { background: var(--p-surface-2); color: var(--p-ink-2); }
+.need b { display: block; font-size: 13.5px; }
+.need p { margin: 0; font-size: 12px; }
+.need dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 6px 0 0; font-size: 12.5px; }
+.need dd { margin: 0; font-weight: 600; color: var(--p-ink); }
+.t-msgs .b.cust { align-self: flex-start; background: var(--p-surface); border: 1px solid var(--p-line); border-bottom-left-radius: 6px; }
+.t-msgs .b.juno { align-self: flex-end; background: var(--p-primary); color: var(--p-on-primary); border-bottom-right-radius: 6px; }
+.t-msgs .b.staff { align-self: flex-end; background: var(--p-staff); color: #F4F8FD; border-bottom-right-radius: 6px; }
+.t-foot { flex: none; padding: 10px 12px 16px; border-top: 1px solid var(--p-line); background: var(--p-surface); }
+.sugg { border: 1px dashed color-mix(in oklab, var(--p-primary) 55%, var(--p-line)); border-radius: 14px; padding: 9px 11px; }
+.sugg .k { font-size: 11.5px; font-weight: 600; color: var(--p-primary); }
+.sugg p { margin: 2px 0 9px; font-size: 13.5px; line-height: 1.4; }
+.send { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--p-primary); color: var(--p-on-primary); font-weight: 600; font-size: 14px; border-radius: 11px; padding: 10px; transition: transform var(--sc-d-fast) var(--sc-ease-out), background var(--sc-d-fast) var(--sc-ease-out); }
+.send:hover { background: #1557D6; }
+.send:active { transform: scale(.97); }
+.send:focus-visible { outline-color: var(--p-primary); }
+.send.hint { animation: hint 1.6s infinite; }
+@keyframes hint { 0% { box-shadow: 0 0 0 0 rgba(30,107,255,.5); } 70%, 100% { box-shadow: 0 0 0 10px rgba(30,107,255,0); } }
+.note { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--p-ink-2); }
+.note span:last-child { padding: 4px 10px; border-radius: 999px; background: var(--p-surface-2); color: var(--p-ink); font-weight: 600; }
+
+.sum { flex: 1; overflow-y: auto; padding: 6px 16px 18px; scrollbar-width: none; }
+.sum .k { font-size: 12px; font-weight: 600; color: var(--p-ink-2); margin: 0; }
+.sum h3 { font-size: 26px; line-height: 1.05; letter-spacing: -0.025em; margin: 4px 0 14px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tiles div { background: var(--p-surface); border: 1px solid var(--p-line); border-radius: 14px; padding: 10px 11px; }
+.tiles b { display: block; font-family: var(--sc-font-display); font-size: 26px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tiles span { font-size: 12px; color: var(--p-ink-2); }
+.tiles .wide { grid-column: 1 / -1; background: var(--p-ok-bg); border-color: transparent; }
+.tiles .wide span { color: var(--p-ok-ink); }
+.tiles .wide b { font-size: 18px; }
+.bars { margin: 14px 0 0; display: grid; gap: 8px; }
+.bar { display: grid; grid-template-columns: 64px 1fr 24px; align-items: center; gap: 9px; font-size: 12.5px; }
+.bar i { height: 8px; border-radius: 5px; background: var(--p-surface-2); overflow: hidden; display: block; }
+.bar i::before { content: ""; display: block; height: 100%; width: var(--w); background: var(--lc); border-radius: 5px; }
+.bar em { font-style: normal; text-align: right; color: var(--p-ink-2); font-variant-numeric: tabular-nums; }
+
+/* the activity log between the phones */
+.log { align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; padding-bottom: 12%; }
+.log h2 { font-family: var(--sc-font-text); font-size: var(--sc-t-sm); font-weight: 600; letter-spacing: 0; color: var(--sc-ink-soft); margin-bottom: var(--sc-3); }
+.log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sc-3); }
+.log li { display: grid; grid-template-columns: 44px 1fr; gap: var(--sc-3); font-size: var(--sc-t-sm); line-height: 1.45; color: var(--sc-ink-soft); transition: opacity var(--sc-d-base) var(--sc-ease-out); }
+.log li time { font-family: var(--sc-font-mono); font-size: 12px; padding-top: 2px; font-variant-numeric: tabular-nums; }
+.log li:last-child { color: var(--sc-ink); }
+.log li.old { opacity: .6; }
+.log li.alert span { color: #FFD27A; font-weight: 600; }
+
+/* the night rail: a clock you can scrub */
+.rail { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--sc-5); padding: var(--sc-4) var(--sc-gutter) max(var(--sc-5), env(safe-area-inset-bottom)); }
+.clock { display: grid; line-height: 1.1; min-width: 132px; }
+.clock b { font-family: var(--sc-font-display); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.clock span { font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
+.track { position: relative; height: 32px; margin-right: 13px; }
+.track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: color-mix(in oklab, var(--sc-ink) 16%, transparent); }
+.track .fill { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: var(--sc-accent); transform-origin: 0 50%; transform: scaleX(var(--rp, 0)); }
+.mk { position: absolute; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; display: grid; place-items: center; border-radius: 50%; }
+.mk::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--sc-canvas); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--sc-ink) 40%, transparent); transition: transform var(--sc-d-fast) var(--sc-ease-out), background var(--sc-d-fast) var(--sc-ease-out); }
+.mk.past::before { background: var(--mc); box-shadow: 0 0 0 2px var(--sc-canvas); }
+.mk.big::before { width: 14px; height: 14px; }
+/* The three quiet chats sit between the call's marks; on a phone they crowd it, so they show as ticks you can't tap. */
+@media (max-width: 560px) { .mk.minor { width: 8px; margin-left: -4px; pointer-events: none; } .mk.minor::before { width: 6px; height: 6px; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--sc-ink) 32%, transparent); } }
+@media (hover: hover) and (pointer: fine) { .mk:hover::before { transform: scale(1.3); } }
+.mk:focus-visible { outline-offset: 0; border-radius: 50%; }
+
+/* phone-only pieces, hidden on wide screens */
+.status, .stand { display: none; }
+
+/* ------------------------------------------------------------ the morning */
+.morning { --sc-ink: #0B1F3A; --sc-ink-soft: #46597A; --sc-accent: #1E6BFF; --sc-accent-ink: #FFFFFF;
+  background: #F4F8FD; color: var(--sc-ink); position: relative; z-index: 2; padding-block: clamp(4rem, 9vw, 8rem) 0; }
+.m-in { width: 100%; max-width: 68rem; margin-inline: auto; padding-inline: var(--sc-gutter); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--sc-8) clamp(2rem, 6vw, 6rem); align-items: start; }
+.m-copy h2 { font-size: var(--sc-t-2xl); font-weight: 800; line-height: var(--sc-leading-tight); letter-spacing: var(--sc-track-tight); max-width: 14ch; }
+.m-copy p { margin: var(--sc-4) 0 0; color: var(--sc-ink-soft); max-width: 40ch; }
+.m-copy .go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sc-3) var(--sc-5); margin-top: var(--sc-7); }
+.cta { display: inline-flex; align-items: center; padding: 13px 22px; border-radius: var(--sc-r-md); background: var(--sc-accent); color: var(--sc-accent-ink); font-weight: 600; text-decoration: none; box-shadow: 0 2px 4px rgba(11,31,58,.12), 0 10px 22px -8px rgba(30,107,255,.45); transition: transform var(--sc-d-fast) var(--sc-ease-out), background var(--sc-d-fast) var(--sc-ease-out); }
+.cta:hover { background: #1557D6; }
+.cta:active { transform: translateY(1px); }
+.m-copy .go a:not(.cta) { color: var(--sc-ink-soft); font-size: var(--sc-t-sm); }
+.m-copy .go a:not(.cta):hover { color: var(--sc-ink); }
+
+.ask { background: #FFFFFF; border: 1px solid #D8E3F2; border-radius: var(--sc-r-lg); box-shadow: 0 2px 4px rgba(11,31,58,.05), 0 24px 50px -20px rgba(11,31,58,.22); overflow: hidden; display: flex; flex-direction: column; color: var(--p-ink); }
+.ask-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--p-line); }
+.ask-head b { display: block; font-size: 15px; line-height: 1.2; }
+.ask-head small { font-size: 12px; color: var(--p-ink-2); }
+.ask-head .tag { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--p-ink-2); background: var(--p-surface-2); padding: 4px 9px; border-radius: 999px; }
+.ask .msgs { height: 300px; flex: none; background: var(--p-bg); }
+.handed { align-self: flex-start; font-size: 11.5px; font-weight: 600; color: var(--p-warn-ink); background: var(--p-warn-bg); padding: 2px 8px; border-radius: 6px; margin: 2px 0 0 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 0; }
+.chips button { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--p-line); font-size: 13px; color: var(--p-ink); background: #fff; transition: background var(--sc-d-fast) var(--sc-ease-out); }
+.chips button:hover { background: var(--p-surface-2); }
+.chips button:active { transform: translateY(1px); }
+.ask form { display: flex; gap: 8px; padding: 10px 14px 14px; }
+.ask input { flex: 1; min-width: 0; border: 1px solid #B9C9E0; border-radius: 999px; padding: 10px 16px; font-size: 16px; background: #fff; color: var(--p-ink); }
+.ask input::placeholder { color: #66799A; }
+.ask input:focus { outline: 2px solid var(--p-primary); outline-offset: 1px; border-color: transparent; }
+.ask form button { padding: 10px 18px; border-radius: 999px; background: var(--p-primary); color: #fff; font-weight: 600; transition: transform var(--sc-d-fast) var(--sc-ease-out); }
+.ask form button:active { transform: scale(.97); }
+.foot { max-width: 68rem; margin: clamp(3rem, 7vw, 6rem) auto 0; padding: var(--sc-5) var(--sc-gutter) max(var(--sc-5), env(safe-area-inset-bottom)); border-top: 1px solid #D8E3F2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sc-3) var(--sc-6); font-size: var(--sc-t-xs); color: #46597A; }
+.foot .brand { font-size: 1rem; color: #0B1F3A; }
+
+/* ------------------------------------------------------------ before the first night: setup */
+.su-in { margin-top: clamp(4rem, 9vw, 7rem); align-items: center; }
+.su-card { background: #FFFFFF; border: 1px solid #D8E3F2; border-radius: var(--sc-r-lg); box-shadow: 0 2px 4px rgba(11,31,58,.05), 0 24px 50px -20px rgba(11,31,58,.22); overflow: hidden; color: var(--p-ink); }
+.su-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--p-line); }
+.su-head b { display: block; font-size: 15px; line-height: 1.2; }
+.su-head small { font-size: 12px; color: var(--p-ink-2); }
+.su-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--p-warn-bg); color: var(--p-warn-ink); white-space: nowrap; }
+.su-pill i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.su-card.live .su-pill { background: var(--p-ok-bg); color: var(--p-ok-ink); }
+.su-prog { display: flex; align-items: center; gap: 10px; padding: 12px 16px 4px; font-size: 13px; color: var(--p-ink-2); font-variant-numeric: tabular-nums; }
+.su-prog b { color: var(--p-ink); font-weight: 600; }
+.su-bar { flex: 1; height: 6px; border-radius: 999px; background: var(--p-surface-2); overflow: hidden; }
+.su-bar i { display: block; height: 100%; width: calc(var(--n, 0) / 6 * 100%); background: var(--support); border-radius: inherit; transition: width var(--sc-d-base, .3s) var(--sc-ease-out); }
+.su-steps { list-style: none; margin: 0; padding: 4px 16px 0; }
+.su-step { border-top: 1px solid var(--p-line); }
+.su-step:first-child { border-top: 0; }
+.su-step summary { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 12px; align-items: start; padding: 11px 0; cursor: pointer; list-style: none; }
+.su-step summary::-webkit-details-marker { display: none; }
+.su-n { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; background: var(--p-surface-2); color: var(--p-ink-2); transition: background var(--sc-d-fast) var(--sc-ease-out), color var(--sc-d-fast) var(--sc-ease-out); }
+.su-n svg { width: 14px; height: 14px; display: none; }
+.su-step.done .su-n { background: var(--support); color: #fff; }
+.su-step.done .su-n span { display: none; }
+.su-step.done .su-n svg { display: block; }
+.su-step b { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.su-did { font-size: 12.5px; color: var(--p-ink-3); line-height: 1.4; grid-column: 2; }
+.su-step.done .su-did { color: var(--p-ink-2); }
+.su-why-l { grid-row: 1; grid-column: 3; font-size: 12px; font-weight: 500; color: var(--p-primary); padding-top: 2px; white-space: nowrap; }
+.su-step[open] .su-why-l::after { content: " ▴"; } .su-why-l::after { content: " ▾"; }
+.su-why { margin: -2px 0 12px 38px; padding: 10px 12px; border-radius: 10px; background: var(--p-surface-2); font-size: 13px; line-height: 1.5; color: var(--p-ink-2); }
+.su-why b { display: block; font-size: 11.5px; font-weight: 600; color: var(--p-ink); margin-bottom: 2px; }
+.su-go { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 16px 16px; padding: 12px 14px; border-radius: 12px; background: var(--p-bg); }
+.su-go p { margin: 0; flex: 1 1 200px; font-size: 13px; color: var(--p-ink-2); }
+.su-go p b { color: var(--p-ink); }
+.su-go button { padding: 10px 20px; border-radius: 999px; background: var(--p-primary); color: #fff; font-weight: 600; font-size: 14px; transition: transform var(--sc-d-fast) var(--sc-ease-out), opacity var(--sc-d-fast) var(--sc-ease-out); }
+.su-go button:disabled { opacity: .4; cursor: default; }
+.su-go button:not(:disabled):active { transform: scale(.97); }
+.su-go button.again { background: transparent; color: var(--p-ink-2); border: 1px solid var(--p-line); }
+.su-card.live .su-go { background: var(--p-ok-bg); }
+.su-card.live .su-go p, .su-card.live .su-go p b { color: var(--p-ok-ink); }
+.su-list { margin: var(--sc-5) 0 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--sc-ink-soft); font-size: var(--sc-t-sm); max-width: 40ch; }
+.su-list li { display: flex; gap: 10px; }
+.su-list li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: .55em; border-radius: 50%; background: var(--sc-accent); }
+.foot span:last-child { margin-left: auto; }
+
+/* ------------------------------------------------------------ phones */
+/* the phone layout, at every screen size */
+.chrome { gap: var(--sc-3); padding-inline: 14px; }
+.brand span { display: none; }
+.ws { margin-left: 0; }
+.ws .long { display: none; } .ws .short { display: inline; }
+.demo-tag { font-size: 11.5px; max-width: 8em; text-align: right; line-height: 1.25; }
+
+.room { position: relative; display: block; padding: 0 12px; }
+.log, .phone > .who, .sbar { display: none; }
+.phone.cust { height: 100%; }
+.cust .bezel { height: 100%; min-height: 0; padding: 0; border-radius: 22px; background: none; box-shadow: none; }
+.cust .screen { border-radius: 22px; }
+.c-head { padding-top: 10px; }
+.c-input { padding-bottom: 10px; }
+
+/* your phone grows out of the nightstand strip */
+.phone.own { position: absolute; inset: 0 12px; z-index: 6; opacity: var(--open); transform: translateY(calc((1 - var(--open)) * 18%)) scale(calc(.86 + .14 * var(--open))); transform-origin: 50% 100%; visibility: hidden; }
+.phone.own.up { visibility: visible; }
+.own .bezel { height: 100%; min-height: 0; padding: 0; border-radius: 22px; background: none; box-shadow: 0 -10px 40px -10px rgba(0,0,0,.6); }
+.own .screen { border-radius: 22px; }
+.lock { padding-top: 40px; }
+.lock-time { font-size: 64px; }
+.push { top: 140px; }
+.t-head { padding-top: 10px; }
+
+.status { display: block; padding: 10px 16px 0; font-size: 13.5px; line-height: 1.4; color: var(--sc-ink); min-height: 2.9em; }
+.status time { font-family: var(--sc-font-mono); font-size: 12px; color: var(--sc-ink-soft); margin-right: 6px; }
+.status.alert span { color: #FFD27A; font-weight: 600; }
+.stand { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; width: calc(100% - 24px); margin: 8px 12px 0; padding: 9px 12px; border-radius: 16px; text-align: left; color: #EAF2FF;
+  background: color-mix(in oklab, #2A4F8F calc(var(--wake) * 100%), #0C1830); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.stand .mark { width: 26px; height: 26px; }
+.stand b { display: block; font-size: 13px; line-height: 1.25; }
+.stand > span > span { font-size: 12px; color: #B8C8E4; }
+.stand time { font-family: var(--sc-font-display); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.stand.ring b { color: #FFD27A; }
+
+.rail { gap: 14px; padding: 4px 16px max(10px, env(safe-area-inset-bottom)); }
+.clock { min-width: 0; }
+.clock b { font-size: 1.1rem; }
+.clock span { display: none; }
+.track { height: 30px; }
+
+
+/* ------------------------------------------------------------ steps: where you are in the night, and what comes next */
+.steps { padding: 0 16px 10px; }
+.st-top { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.3; min-width: 0; }
+.st-n { flex: none; font-family: var(--sc-font-mono); font-size: 11.5px; font-weight: 600; color: var(--sc-accent-ink); background: var(--sc-accent); border-radius: 6px; padding: 1px 6px; }
+.st-top b { flex: none; font-weight: 700; color: var(--sc-ink); }
+.st-next { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--sc-ink-soft); }
+.st-next::after { content: " ↓"; }
+.st-segs { display: flex; gap: 4px; margin-top: 8px; }
+.st-segs button { flex: 1; padding: 6px 0; display: block; }
+.st-segs i { display: block; height: 3px; border-radius: 3px; background: color-mix(in oklab, var(--sc-ink) 18%, transparent); overflow: hidden; transition: height .2s; }
+.st-segs i::after { content: ""; display: block; height: 100%; background: var(--sc-accent); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
+.st-segs .past i::after { transform: none; }
+.st-segs .now i { height: 5px; }
+.st-top.fresh > * { animation: stIn .4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes stIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* a title card over the phone at every change of step */
+.scard { position: absolute; inset: 0 12px; z-index: 12; display: grid; place-items: center; pointer-events: none; opacity: 0; border-radius: 22px;
+  background: color-mix(in oklab, var(--sc-canvas) 40%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.scard .sc-in { text-align: center; max-width: 82%; padding: 20px 24px; border-radius: 18px; background: #fff; color: var(--p-ink); box-shadow: 0 20px 50px -18px rgba(0,0,0,.6); }
+.scard .sc-n { display: inline-flex; align-items: center; gap: 7px; font-family: var(--sc-font-mono); font-size: 12px; color: var(--p-primary); margin-bottom: 6px; }
+.scard .sc-n i { width: 22px; height: 22px; border-radius: 50%; background: var(--p-primary); color: #fff; display: inline-grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 600; }
+.scard b { display: block; font-family: var(--sc-font-display); font-size: 22px; letter-spacing: -.02em; line-height: 1.15; }
+.scard span.sc-s { display: block; margin-top: 6px; font-size: 14px; line-height: 1.4; color: var(--p-ink-2); }
+
+/* the stage centres one phone; on a computer it gets a frame */
+.stage { display: grid; place-items: center; }
+.desk { width: 100%; height: 100%; min-height: 0; }
+@media (min-width: 861px) {
+  .desk { width: 400px; height: min(860px, calc(100% - 40px)); border-radius: 50px; overflow: hidden; background: var(--sc-canvas);
+    box-shadow: 0 0 0 10px var(--frame), 0 0 0 11px rgba(255,255,255,.1), 0 40px 90px -30px rgba(0,0,0,.8); }
+  .chrome { padding-top: 18px; }
+}
+@media (max-width: 860px) {
+  .m-in { grid-template-columns: minmax(0, 1fr); gap: var(--sc-6); }
+  .m-copy h2 { font-size: var(--sc-t-xl); max-width: 18ch; }
+  .m-copy .go { margin-top: var(--sc-5); }
+  .ask .msgs { height: 260px; }
+  .foot span:last-child { margin-left: 0; }
+  .su-why-l { grid-row: 3; grid-column: 2; padding-top: 3px; }
+  .su-step summary { grid-template-columns: 26px minmax(0, 1fr); }
+  .su-why { margin-left: 0; }
+}
+@media (max-height: 700px) {
+  .steps { padding-bottom: 6px; }
+  .st-segs { margin-top: 4px; }
+  .stand { margin-top: 6px; padding: 7px 12px; }
+  .status { min-height: 0; padding-top: 6px; font-size: 13px; }
+  .c-head { padding: 7px 12px; }
+  .avatar { width: 30px; height: 30px; font-size: 14px; }
+  .need { margin-top: 8px; padding: 8px 11px; }
+  .need p { display: none; }
+  .need dl { margin-top: 3px; font-size: 12px; }
+  .call { padding: 18px 16px 14px; }
+  .call .avatar { width: 56px; height: 56px; font-size: 24px; }
+  .call-name { font-size: 19px; margin-top: 8px; }
+  .caps p { font-size: 14px; }
+  .call-keys span { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop, .send.hint, .typing i, .call.ring .avatar::after { animation: none; }
+  .su-bar i, .su-n { transition: none; }
+  .call { transition: none; }
+  .phone.own { transform: none !important; }
+  .st-top.fresh > * { animation: none; }
+}
+</style>
+</head>
+<body>
+<span data-sc-progress></span>
+
+<main>
+  <!-- The night: one long pin. The surface holds; scroll is the clock. -->
+  <section id="night" data-sc-act="pin" data-sc-span="9" data-sc-drift="#081428" aria-label="One night at a sample business">
+    <div data-sc-stage class="stage"><div class="desk">
+      <header class="chrome">
+        <a class="brand" href="../" aria-label="Nightdesk home"><svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#5B96FF"/><rect x="6" y="9" width="18" height="4" rx="2" fill="#22C3E0"/><rect x="2" y="15" width="13" height="4" rx="2" fill="#8C80FF"/><rect x="9" y="21" width="15" height="4" rx="2" fill="#2FD3A0"/></svg><span>Nightdesk</span></a>
+        <div class="ws" id="ws" role="group" aria-label="Sample business"></div>
+        <span class="demo-tag">Demo night, sample data</span>
+      </header>
+
+      <div class="steps" id="steps">
+        <div class="st-top" id="stTop" aria-live="polite"><span class="st-n" id="stN">1 / 7</span><b id="stName">After hours</b><span class="st-next" id="stNext"></span></div>
+        <div class="st-segs" id="stSegs" role="group" aria-label="Steps of the night"></div>
+      </div>
+
+      <div class="room">
+        <div class="scard" id="scard" aria-hidden="true"><div class="sc-in"><span class="sc-n"><i id="scNum">1</i><span id="scOf">Step 1 of 7</span></span><b id="scTitle"></b><span class="sc-s" id="scSub"></span></div></div>
+        <figure class="phone cust" aria-label="The customer's phone">
+          <figcaption class="who"><span class="dot" id="cDot"></span><b id="cName"></b><span id="cVia"></span></figcaption>
+          <div class="bezel"><div class="screen">
+            <div class="sbar" aria-hidden="true"><span class="sb-time"></span><svg viewBox="0 0 64 12"><rect x="0" y="7" width="3" height="5" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/><rect x="38" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="40" y="2.5" width="13" height="7" rx="1.6" fill="currentColor"/></svg></div>
+            <div class="c-head">
+              <svg class="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              <span class="avatar" id="cAvatar" aria-hidden="true"></span>
+              <div><b id="cBiz"></b><span class="sub"><i></i>Usually replies in seconds</span></div>
+              <span id="cBadge"></span>
+            </div>
+            <div class="msgs" id="cMsgs"></div>
+            <div class="call" id="call" aria-label="Phone call"></div>
+            <div class="c-input" aria-hidden="true"><span>Message</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></div>
+          </div></div>
+        </figure>
+
+        <section class="log" aria-label="Juno activity">
+          <h2>Tonight</h2>
+          <ol id="log"></ol>
+        </section>
+
+        <figure class="phone own" id="own" aria-label="Your phone">
+          <figcaption class="who"><span class="dot" id="oDot"></span><b>Your phone</b><span id="oState">asleep</span></figcaption>
+          <div class="bezel"><div class="screen">
+            <div class="lock">
+              <span class="lock-day" id="lDay">Tuesday</span>
+              <span class="lock-time" id="lTime">22:41</span>
+              <button type="button" class="push" id="push" tabindex="-1" aria-hidden="true"></button>
+              <div class="quiet"><svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#5B96FF"/><rect x="6" y="9" width="18" height="4" rx="2" fill="#22C3E0"/><rect x="2" y="15" width="13" height="4" rx="2" fill="#8C80FF"/><rect x="9" y="21" width="15" height="4" rx="2" fill="#2FD3A0"/></svg><b>Nightdesk</b><span class="quiet-line"></span></div>
+            </div>
+            <div class="dim" aria-hidden="true"></div>
+            <div class="app" id="app">
+              <div class="sbar" aria-hidden="true"><span class="sb-time"></span><svg viewBox="0 0 64 12"><rect x="0" y="7" width="3" height="5" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/><rect x="38" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="40" y="2.5" width="13" height="7" rx="1.6" fill="currentColor"/></svg></div>
+              <div class="app-body" id="appBody"></div>
+            </div>
+          </div></div>
+        </figure>
+      </div>
+
+      <div>
+        <p class="status" id="status"></p>
+        <button type="button" class="stand" id="stand"><svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#5B96FF"/><rect x="6" y="9" width="18" height="4" rx="2" fill="#22C3E0"/><rect x="2" y="15" width="13" height="4" rx="2" fill="#8C80FF"/><rect x="9" y="21" width="15" height="4" rx="2" fill="#2FD3A0"/></svg><span><b id="sTitle">Your phone is asleep</b><span id="sSub"></span></span><time id="sTime">22:41</time></button>
+        <nav class="rail" aria-label="The night, from 22:41 to 07:30">
+          <div class="clock" aria-hidden="true"><b id="rTime">22:41</b><span id="rDay">Tuesday night</span></div>
+          <div class="track" id="track"><span class="fill"></span></div>
+        </nav>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- The morning: a hard cut to day, and an input. -->
+  <section class="morning" id="morning" data-sc-act="flow" aria-labelledby="askTitle">
+    <div class="m-in">
+      <div class="m-copy" data-sc-in>
+        <h2 id="askTitle">Now ask Linen &amp; Oak something.</h2>
+        <p id="askIntro"></p>
+        <div class="go">
+          <a class="cta" href="mailto:triplettrj@gmail.com?subject=Nightdesk">Talk to us</a>
+          <a href="../demo/?biz=shop#demo" id="dashLink">Watch a day in the inbox</a>
+          <a href="../">Nightdesk home</a>
+        </div>
+      </div>
+      <div class="ask" data-sc-in>
+        <div class="ask-head"><span class="avatar" id="aAvatar" aria-hidden="true"></span><div><b id="aBiz"></b><small>Juno, the AI assistant</small></div><span class="tag">Sample answers</span></div>
+        <div class="msgs" id="aMsgs" role="log" aria-live="polite"></div>
+        <div class="chips" id="aChips" role="group" aria-label="Try one of these"></div>
+        <form id="aForm" autocomplete="off">
+          <label class="sr" for="aIn">Your question</label>
+          <input id="aIn" maxlength="200" placeholder="Type a customer's question">
+          <button type="submit">Ask</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Before the first night: how a business sets Juno up. Juno stays off until Go live. -->
+    <div class="m-in su-in" aria-labelledby="suTitle">
+      <div class="m-copy" data-sc-in>
+        <h2 id="suTitle">Before the first night, you set Juno up.</h2>
+        <p id="suIntro"></p>
+        <ul class="su-list">
+          <li>Every step says why it matters, so you learn the good habits as you go.</li>
+          <li>A practice test asks Juno the hard questions first, and sends nothing to customers.</li>
+          <li>Juno only answers customers once you press Go live, and you can pause it any time.</li>
+        </ul>
+      </div>
+      <div class="su-card" id="suCard" data-sc-in>
+        <div class="su-head"><span class="avatar" id="suAvatar" aria-hidden="true"></span><div><b id="suBiz"></b><small>Set up Juno</small></div><span class="su-pill" id="suPill"><i></i><span>Not live</span></span></div>
+        <div class="su-prog" aria-live="polite"><span><b id="suN">0 of 6</b> done</span><span class="su-bar"><i></i></span></div>
+        <ol class="su-steps" id="suSteps"></ol>
+        <div class="su-go" id="suGo"></div>
+      </div>
+    </div>
+    <footer class="foot">
+      <a class="brand" href="../"><svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#1E6BFF"/><rect x="6" y="9" width="18" height="4" rx="2" fill="#00A3C4"/><rect x="2" y="15" width="13" height="4" rx="2" fill="#6A5CFF"/><rect x="9" y="21" width="15" height="4" rx="2" fill="#12B886"/></svg>Nightdesk</a>
+      <span>The businesses, people and chats on this page are samples.</span>
+      <a href="../privacy/" style="color:inherit">Privacy</a>
+      <a href="../terms/" style="color:inherit">Terms</a>
+      <span>© 2026 Nightdesk</span>
+    </footer>
+  </section>
+</main>
+
+<script src="scrollcraft.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ramp = (p, a, b) => clamp((p - a) / (b - a));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const CH = {
+    line: ['L', '#06C755', 'LINE'], wa: ['W', '#1FAF55', 'WhatsApp'], ig: ['I', 'linear-gradient(45deg,#F9A03F,#E1306C,#833AB4)', 'Instagram'],
+    fb: ['M', '#0A84FF', 'Messenger'], go: ['G', '#4285F4', 'Google']
+  };
+  const badge = k => `<span class="ch" style="background:${CH[k][1]}" role="img" aria-label="${CH[k][2]}">${CH[k][0]}</span>`;
+  const LANES = { sales: 'Sales', booking: 'Booking', inquiry: 'Inquiry', support: 'Support' };
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  const MARK = '<svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#1E6BFF"/><rect x="6" y="9" width="18" height="4" rx="2" fill="#00A3C4"/><rect x="2" y="15" width="13" height="4" rx="2" fill="#6A5CFF"/><rect x="9" y="21" width="15" height="4" rx="2" fill="#12B886"/></svg>';
+  const BACK = '<svg class="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+
+  /* ---------- three sample businesses ---------- */
+  const B = {
+    shop: {
+      label: 'Linen & Oak', short: 'Shop', color: '#8A5A2B', staff: 'Mai',
+      setup: { info: 'Prices, stock, delivery fees and the returns policy', person: 'Damaged items, returns and bulk orders go to Mai' },
+      c1: { name: 'Nicha', ch: 'line', lane: 'sales', topic: 'the oak side table',
+        ask: 'Hi! Is the oak side table still in stock? Could it arrive before Saturday?',
+        answer: 'Hi Nicha! Yes, 3 left in natural oak. Order tonight and it arrives on Friday. Shall I set one aside for you?',
+        yes: 'Yes please, I’ll take one!',
+        hold: 'Done, it’s set aside for you. Pay here to confirm:',
+        card: { k: 'Order', item: 'Oak side table', detail: '1 × ฿2,400 · arrives Friday', btn: 'Pay ฿2,400', done: 'Paid ฿2,400' },
+        after: 'Thank you! Order #48231 is confirmed. Tracking comes on Thursday.' },
+      c2: { name: 'Kenji', ch: 'wa', lane: 'sales', topic: 'Bulk order',
+        ask: 'Could you do 10 of these tables for our café? What would the price be?',
+        q: 'Happy to check! When do you need them, and where should they go?',
+        a: 'Before the 20th, to our café in Chiang Mai.',
+        hand: 'Thanks Kenji! I’ve passed this to Mai on our sales team. She’ll reply here shortly.',
+        details: [['Quantity', '10 oak tables'], ['Needed by', 'the 20th'], ['Deliver to', 'Chiang Mai']],
+        reply: 'Hi Kenji, Mai here. For 10 tables it’s ฿2,150 each with free delivery to Chiang Mai, there by the 18th. I’ll send a written quote tonight.',
+        thanks: 'Perfect, thank you!' },
+      call: { name: 'Arun', lane: 'support', result: 'Juno booked a free pick-up for tomorrow.', lines: [
+        ['cust', 'Hi, can I still return a chair I bought last week?'],
+        ['juno', 'Yes, you can return anything within 14 days, and we pick it up for free. Shall I book the pick-up?'],
+        ['cust', 'Yes, tomorrow morning please.'],
+        ['juno', 'Done. A driver will come tomorrow between 9 and 12. Goodbye!']] },
+      quiet: [['ig', 'Emma', 'Do you ship to Chiang Mai?', 'inquiry'], ['wa', 'Somchai', 'Where is my order #4810?', 'support'], ['fb', 'Ploy', 'Do you have it in walnut?', 'sales']],
+      sum: { chats: 23, calls: 2, team: 1, win: '3 orders · ฿7,200', lanes: { sales: 9, inquiry: 8, support: 5, booking: 1 } },
+      faq: [
+        [['ship', 'deliver', 'delivery', 'phuket', 'bangkok', 'chiang'], 'We deliver anywhere in Thailand. It’s free over ฿1,500 and usually takes 2 to 3 days.'],
+        [['walnut', 'colour', 'color', 'finish'], 'The side table comes in natural oak and walnut. Walnut is back in stock on the 15th.'],
+        [['return', 'refund', 'exchange'], 'You can return anything within 14 days, and we pick it up for free.'],
+        [['open', 'hour', 'showroom', 'visit'], 'The online shop never closes. The showroom is open 10:00 to 19:00, Tuesday to Sunday.'],
+        [['price', 'cost', 'how much'], 'The oak side table is ฿2,400. For five or more, Mai can quote a better price.']
+      ],
+      chips: ['Do you deliver to Phuket?', 'Can I return it?', 'Do you have walnut?']
+    },
+    cafe: {
+      label: 'Moon Bean Café', short: 'Café', color: '#B4532A', staff: 'Mai',
+      setup: { info: 'The menu, opening hours, delivery area and booking rules', person: 'Complaints, allergies and large group bookings go to Mai' },
+      c1: { name: 'Nicha', ch: 'line', lane: 'booking', topic: 'a table for 6',
+        ask: 'Hi! Do you have a table for 6 tomorrow at 7pm? One of us is vegan.',
+        answer: 'Hi Nicha! A table for 6 at 19:00 is free, and we have five vegan dishes. Shall I book it?',
+        yes: 'Yes please, book it!',
+        hold: 'Your table is held. A ฿500 deposit confirms it, and it comes off your bill:',
+        card: { k: 'Booking', item: 'Table for 6', detail: 'Tomorrow 19:00 · deposit', btn: 'Pay ฿500', done: 'Deposit paid' },
+        after: 'You’re booked! See you tomorrow at 7. We’ll have the vegan menu ready.' },
+      c2: { name: 'Kenji', ch: 'wa', lane: 'sales', topic: 'Cake order',
+        ask: 'Could you make a birthday cake for 20 people on Saturday?',
+        q: 'We’d love to! Which flavour, and what should it say on top?',
+        a: 'Chocolate, and “Happy 30th Ploy” please.',
+        hand: 'Lovely! I’ve passed this to Mai in our kitchen. She’ll reply here shortly.',
+        details: [['Cake', 'for 20 people'], ['Flavour', 'chocolate'], ['Writing', 'Happy 30th Ploy'], ['Pick-up', 'Saturday']],
+        reply: 'Hi Kenji, Mai from the kitchen. A two-tier chocolate cake for 20 is ฿1,800, ready Saturday at 5pm. Shall I go ahead?',
+        thanks: 'Yes, go ahead. Thank you!' },
+      call: { name: 'Arun', lane: 'inquiry', result: 'Juno answered every question.', lines: [
+        ['cust', 'Hi, is there parking? We’re coming for breakfast tomorrow.'],
+        ['juno', 'Yes, there are six free spaces behind the café, and we open at 8:00.'],
+        ['cust', 'Perfect, thanks!'],
+        ['juno', 'See you tomorrow. Goodnight!']] },
+      quiet: [['ig', 'Emma', 'Are you open on Mondays?', 'inquiry'], ['fb', 'Somchai', 'I left my umbrella last night', 'support'], ['go', 'Ploy', 'Is the matcha latte vegan?', 'inquiry']],
+      sum: { chats: 31, calls: 3, team: 1, win: '6 tables booked · 1 cake order', lanes: { booking: 14, inquiry: 9, sales: 5, support: 3 } },
+      faq: [
+        [['vegan', 'vegetarian', 'gluten', 'allerg'], 'Five dishes on our menu are vegan, and the kitchen can make most curries without gluten. Tell us about any allergy when you book.'],
+        [['open', 'hour', 'monday', 'sunday', 'close'], 'We’re open every day from 8:00 to 22:00. The kitchen closes at 21:30.'],
+        [['book', 'table', 'reserv'], 'Happy to book a table. How many people, and what time?'],
+        [['park', 'car'], 'There are six parking spaces behind the café, free for guests.'],
+        [['wifi', 'wi-fi', 'laptop', 'socket'], 'Yes, free Wi-Fi, and the window tables have sockets.']
+      ],
+      chips: ['Are you open on Monday?', 'Do you have vegan food?', 'Is there parking?']
+    },
+    clinic: {
+      label: 'Smile Dental', short: 'Clinic', color: '#0E8A8A', staff: 'Dr. Ann',
+      setup: { info: 'Treatment prices, clinic hours, location and the cancellation policy', person: 'Pain, emergencies and anything medical go to Dr. Ann' },
+      c1: { name: 'Nicha', ch: 'line', lane: 'booking', topic: 'a cleaning appointment',
+        ask: 'Hi, is there a cleaning appointment this week?',
+        answer: 'Hi Nicha! Thursday 10:00 or Friday 16:30 are free. Which suits you?',
+        yes: 'Friday 16:30 please.',
+        hold: 'Booked! Here are your details:',
+        card: { k: 'Appointment', item: 'Cleaning with Dr. Ann', detail: 'Friday 16:30 · 45 minutes', btn: 'Add to calendar', done: 'Added to calendar' },
+        after: 'See you Friday! We’ll send a reminder the day before.' },
+      c2: { name: 'Kenji', ch: 'wa', lane: 'support', topic: 'Tooth pain',
+        ask: 'One of my teeth hurts when I drink something cold. Is that serious?',
+        q: 'Sorry to hear that. How long has it hurt, and is there any swelling?',
+        a: 'About a week. No swelling.',
+        hand: 'Thank you. I’ve passed this to Dr. Ann, who’ll reply here shortly.',
+        details: [['Problem', 'pain with cold drinks'], ['For how long', 'about a week'], ['Swelling', 'none']],
+        reply: 'Hi Kenji, Dr. Ann here. That sounds like sensitivity, which usually isn’t urgent. Can you come in Thursday at 10:00 so I can check it?',
+        thanks: 'Yes, Thursday works. Thank you!' },
+      call: { name: 'Arun', lane: 'booking', result: 'Juno booked a cleaning for Thursday.', lines: [
+        ['cust', 'Hi, how much is a cleaning? Is there anything this week?'],
+        ['juno', 'A cleaning is ฿1,200 and takes 45 minutes. Thursday at 14:00 is free. Shall I book it?'],
+        ['cust', 'Yes, please.'],
+        ['juno', 'Done, you’re booked for Thursday at 14:00. We’ll send a reminder. Goodbye!']] },
+      quiet: [['ig', 'Emma', 'How much is whitening?', 'inquiry'], ['fb', 'Somchai', 'Can I move my Tuesday visit?', 'booking'], ['go', 'Ploy', 'Do you take insurance?', 'inquiry']],
+      sum: { chats: 14, calls: 2, team: 1, win: '4 appointments booked', lanes: { booking: 6, inquiry: 5, support: 2, sales: 1 } },
+      faq: [
+        [['pain', 'hurt', 'swell', 'bleed', 'broke', 'emergency', 'ache'], { hand: 'I’m sorry it hurts. I’ve passed this straight to Dr. Ann, so a dentist answers you, not me.' }],
+        [['whiten'], 'Whitening is ฿6,500 for one visit of about an hour.'],
+        [['clean', 'check', 'scale'], 'A cleaning and check-up is ฿1,200 and takes 45 minutes. Thursday 10:00 is free this week.'],
+        [['insur', 'claim'], 'We accept most major insurers. Bring your card and we’ll handle the claim.'],
+        [['open', 'hour', 'saturday', 'sunday'], 'We’re open Monday to Saturday, 9:00 to 18:00.']
+      ],
+      chips: ['How much is whitening?', 'Do you take insurance?', 'My tooth hurts']
+    }
+  };
+  let key = 'shop';
+
+  /* ---------- the night, as data: everything on screen is computed from it ---------- */
+  // Clock keyframes: [progress, minutes since midnight on Tuesday].
+  const CLOCK = [[0, 1361], [.1, 1362], [.16, 1364], [.185, 1365], [.33, 1367], [.36, 1385], [.5, 1386], [.68, 1388], [.77, 1389], [.86, 1392], [.95, 1890], [1, 1890]];
+  function minutes(p) {
+    for (let i = 1; i < CLOCK.length; i++) {
+      const [p1, m1] = CLOCK[i], [p0, m0] = CLOCK[i - 1];
+      if (p <= p1) return Math.floor(m0 + (m1 - m0) * ramp(p, p0, p1));
+    }
+    return CLOCK[CLOCK.length - 1][1];
+  }
+  const hhmm = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const dayOf = m => m >= 1440 ? 'Wednesday' : 'Tuesday';
+
+  // The call: rings at .185, Juno picks up at .2, hangs up at .325, the screen goes at .345.
+  const CALL = { ring: .185, pick: .2, end: .325, gone: .345, lines: [.2, .232, .262, .29, .312], secs: 108 };
+  const QUIET = [.23, .27, .31];
+  const callSecs = p => Math.round(CALL.secs * ramp(p, CALL.pick, CALL.end));
+  const mmss = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  const callLines = b => [['juno', `Hi, you’ve reached ${b.label}. I’m Juno, the AI assistant. How can I help?`], ...b.call.lines];
+
+  function script(b) {
+    const c1 = b.c1, c2 = b.c2;
+    return {
+      msgs: [
+        { p: 0, c: 'c1', who: 'cust', text: c1.ask },
+        { p: .045, c: 'c1', who: 'juno', text: c1.answer, typ: .012 },
+        { p: .075, c: 'c1', who: 'cust', text: c1.yes },
+        { p: .105, c: 'c1', who: 'juno', text: c1.hold, card: c1.card, typ: .085 },
+        { p: .15, c: 'c1', who: 'juno', text: c1.after, typ: .138 },
+        { p: .36, c: 'c2', who: 'cust', text: c2.ask },
+        { p: .40, c: 'c2', who: 'juno', text: c2.q, typ: .372 },
+        { p: .43, c: 'c2', who: 'cust', text: c2.a },
+        { p: .47, c: 'c2', who: 'juno', text: c2.hand, typ: .442 },
+        { p: .68, c: 'c2', who: 'staff', text: c2.reply, custAt: .725, custTyp: .70 },
+        { p: .77, c: 'c2', who: 'cust', text: c2.thanks }
+      ],
+      log: [
+        [0, `This is ${c1.name}’s phone, messaging ${b.label} on ${CH[c1.ch][2]}. Scroll to play the night.`],
+        [.045, 'Juno answered.'],
+        [.135, `${c1.name}: ${c1.card.done}.`],
+        [CALL.ring, `${b.call.name} called ${b.label}. Juno picked up, so your phone didn’t ring.`],
+        ...b.quiet.map((q, i) => [QUIET[i], `${q[1]} asked “${q[2]}” on ${CH[q[0]][2]}. Juno answered.`]),
+        [CALL.end, `Call with ${b.call.name} ended after ${mmss(CALL.secs)}. ${b.call.result}`],
+        [.36, `${c2.name} asked on ${CH[c2.ch][2]}: ${c2.topic.toLowerCase()}.`],
+        [.47, `Juno collected ${c2.details.length} details and handed it over.`, 'alert'],
+        [.51, 'Your phone woke up. First time tonight.', 'alert'],
+        [.68, `You replied as ${b.staff}. Juno stays out of this chat.`],
+        [.77, `${c2.name}: “${c2.thanks}”`],
+        [.835, 'Your phone went back to sleep.'],
+        [.92, `${b.sum.chats - 5} more chats overnight. Juno answered every one.`],
+        [.965, 'Morning summary is ready. Nothing is waiting.']
+      ],
+      marks: [
+        // [where, label, colour, size]: size is '', 'big' or 'minor' (a small tick on phones).
+        [0, `${c1.name} asks`, `var(--${c1.lane})`, ''], [.135, c1.card.done, `var(--${c1.lane})`, ''],
+        [CALL.ring, `${b.call.name} calls`, `var(--${b.call.lane})`, ''],
+        ...b.quiet.map((q, i) => [QUIET[i], `${q[1]} asks`, `var(--${q[3]})`, 'minor']),
+        [.36, `${c2.name} asks`, `var(--${c2.lane})`, ''], [.51, 'Your phone wakes', 'var(--warn)', 'big'],
+        [.68, 'You reply', '#EAF2FF', ''], [.835, 'Back to sleep', '#A9BBD8', ''], [.965, 'Morning', 'var(--support)', 'big']
+      ]
+    };
+  }
+
+  // The night in seven steps. Each starts just before its moment, so the title card leads into it.
+  const STEPS = b => [
+    [0, 'After hours', 'A customer asks at 22:41. Juno answers in seconds.'],
+    [.09, 'Done in the chat', `${b.c1.card.done}, and nobody had to wake up.`],
+    [CALL.ring - .015, 'A phone call', 'Juno picks up, so your phone doesn’t ring.'],
+    [.345, 'Needs a person', 'Juno collects the details and hands the chat to your team.'],
+    [.495, 'Your phone wakes', 'Only for the one chat that needs you.'],
+    [.665, 'You reply', 'Juno steps aside in that chat.'],
+    [.82, 'Morning', 'Juno answered the rest. Nothing is waiting.']
+  ];
+  let steps = [], lastStep = null, cardAnim = null;
+  // The card shows for 2.2 s at most: about 0.26 s in, 1.55 s to read, 0.4 s out.
+  // Once it has been readable for about a second, scrolling on fades it at once, so it never sits over the story.
+  const CARD_MS = 2200, CARD_OUT = .82, CARD_MIN = 1000, CARD_SCROLL = 90;
+  let cardShown = 0, cardY = 0;
+  function cardSkip() {
+    if (!cardAnim) return;
+    cardAnim.forEach(a => { if (a.playState === 'running' && a.currentTime < CARD_MS * CARD_OUT) a.currentTime = CARD_MS * CARD_OUT; });
+  }
+  addEventListener('scroll', () => {
+    if (cardAnim && performance.now() - cardShown > CARD_MIN && Math.abs(scrollY - cardY) > CARD_SCROLL) cardSkip();
+  }, { passive: true });
+  const pad2 = n => String(n).padStart(2, '0');
+  function buildSteps() {
+    steps = STEPS(B[key]);
+    $('#stSegs').innerHTML = steps.map((st, i) => `<button type="button" data-i="${i}" aria-label="Step ${i + 1}: ${esc(st[1])}"><i></i></button>`).join('');
+    lastStep = null;
+  }
+  function stepAt(p) { let i = 0; steps.forEach((st, j) => { if (p >= st[0]) i = j; }); return i; }
+  function renderSteps(p) {
+    const i = stepAt(p), end = i + 1 < steps.length ? steps[i + 1][0] : 1;
+    const segs = $('#stSegs').children;
+    segs[i].style.setProperty('--f', ramp(p, steps[i][0], end).toFixed(3));
+    if (i === lastStep) return;
+    [...segs].forEach((b, j) => { b.className = j < i ? 'past' : j === i ? 'now' : ''; if (j !== i) b.style.removeProperty('--f'); b.setAttribute('aria-current', j === i ? 'step' : 'false'); });
+    $('#stN').textContent = `${i + 1} / ${steps.length}`;
+    $('#stName').textContent = steps[i][1];
+    $('#stNext').textContent = i + 1 < steps.length ? `Next: ${steps[i + 1][1]}` : 'Scroll on to try it';
+    const top = $('#stTop'); top.classList.remove('fresh'); void top.offsetWidth; top.classList.add('fresh');
+    if (lastStep !== null) stepCard(i);
+    lastStep = i;
+  }
+  function stepCard(i) {
+    if (reduce) return;
+    const el = $('#scard');
+    $('#scNum').textContent = i + 1; $('#scOf').textContent = `Step ${i + 1} of ${steps.length}`;
+    $('#scTitle').textContent = steps[i][1]; $('#scSub').textContent = steps[i][2];
+    if (cardAnim) cardAnim.forEach(a => a.cancel());
+    cardAnim = [
+      el.animate([{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: CARD_OUT }, { opacity: 0 }], { duration: CARD_MS, easing: 'linear' }),
+      el.firstElementChild.animate([{ transform: 'translateY(14px) scale(.95)', easing: 'cubic-bezier(.2,.8,.2,1)' }, { transform: 'none', offset: .14 }, { transform: 'none', offset: CARD_OUT, easing: 'ease-in' }, { transform: 'translateY(-10px) scale(.98)' }], { duration: CARD_MS, easing: 'linear' })
+    ];
+    cardShown = performance.now(); cardY = scrollY;
+  }
+
+  // Juno's count: it only ever moves on the sleeping phone.
+  function handled(b, p) {
+    let n = 0;
+    if (p >= .045) n = 1; // counts from Juno's first answer, so it's never 0 once the chat has started
+    b.quiet.forEach((_, i) => { if (p >= QUIET[i]) n = 2 + i; });
+    const total = b.sum.chats - b.sum.team;
+    if (p > .86) n = Math.round(4 + (total - 4) * ramp(p, .86, .95));
+    return n;
+  }
+
+  /* ---------- state from progress ---------- */
+  function stateAt(p) {
+    const b = B[key], sc = script(b);
+    const conv = p < .36 ? 'c1' : 'c2';
+    const cust = []; let typing = null;
+    for (const m of sc.msgs) {
+      if (m.c !== conv) continue;
+      const at = m.custAt ?? m.p, typ = m.custTyp ?? m.typ;
+      if (p >= at) cust.push(m);
+      else if (typ != null && p >= typ && !typing) typing = m.who;
+    }
+    return {
+      b, sc, conv, cust, typing,
+      thread: sc.msgs.filter(m => m.c === 'c2' && p >= m.p),
+      view: p >= .955 ? 'summary' : (p >= .545 && p < .83 ? 'thread' : null),
+      log: sc.log.filter(l => p >= l[0]),
+      cardDone: p >= .135,
+      sent: p >= .68,
+      push: p >= .51 && p < .585,
+      handled: handled(b, p),
+      call: p >= CALL.ring && p < CALL.gone ? { phase: p < CALL.pick ? 'ring' : p < CALL.end ? 'live' : 'ended', n: CALL.lines.filter(t => p >= t).length } : null,
+      min: minutes(p)
+    };
+  }
+
+  /* ---------- rendering ---------- */
+  let prev = { conv: null, custN: 0, threadN: 0, key: null };
+  function renderCust(s) {
+    const b = s.b, c = b[s.conv];
+    $('#cName').textContent = `${c.name}’s phone`;
+    $('#cVia').textContent = CH[c.ch][2];
+    $('#cDot').style.background = CH[c.ch][1];
+    $('#cAvatar').textContent = b.label[0]; $('#cAvatar').style.background = b.color;
+    $('#cBiz').textContent = b.label;
+    $('#cBadge').innerHTML = badge(c.ch);
+    const fresh = prev.conv === s.conv && prev.key === key ? prev.custN : s.cust.length;
+    let html = `<span class="stamp">Today ${hhmm(s.conv === 'c1' ? 1361 : 1385)}</span>`, last = null;
+    s.cust.forEach((m, i) => {
+      const pop = i >= fresh ? ' pop' : '';
+      if (m.who === 'cust') { html += `<div class="b me${pop}">${esc(m.text)}</div>`; last = 'cust'; return; }
+      if (last !== m.who) html += `<span class="lab${pop}">${m.who === 'staff' ? `${esc(b.staff)} · ${esc(b.label)}` : 'Juno · AI assistant'}</span>`;
+      last = m.who;
+      if (m.card) html += `<div class="pcard${pop}"><span class="k">${esc(m.card.k)}</span><b>${esc(m.card.item)}</b><span>${esc(m.card.detail)}</span>${s.cardDone ? `<span class="ok">${CHECK}${esc(m.card.done)}</span>` : `<span class="pay">${esc(m.card.btn)}</span>`}</div>`;
+      else html += `<div class="b them${pop}">${esc(m.text)}</div>`;
+    });
+    if (s.typing) {
+      if (s.typing !== last) html += `<span class="lab">${s.typing === 'staff' ? `${esc(b.staff)} is typing` : 'Juno is typing'}</span>`;
+      html += '<div class="typing" aria-label="Typing"><i></i><i></i><i></i></div>';
+    }
+    const box = $('#cMsgs'); box.innerHTML = html; box.scrollTop = box.scrollHeight;
+    prev.custN = s.cust.length; prev.conv = s.conv;
+  }
+
+  const ICON = {
+    mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+    end: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-3.2 0-6.2.9-8.6 2.5-.6.4-.8 1.2-.5 1.9l1 2c.3.6 1 .9 1.7.7l2.6-.8c.6-.2 1-.8 1-1.4v-1.6c1.8-.5 3.8-.5 5.6 0v1.6c0 .6.4 1.2 1 1.4l2.6.8c.7.2 1.4-.1 1.7-.7l1-2c.3-.7.1-1.5-.5-1.9C18.2 9.9 15.2 9 12 9z"/></svg>'
+  };
+  function callSub(s, p) {
+    if (!s.call) return '';
+    if (s.call.phase === 'ring') return 'Calling…';
+    if (s.call.phase === 'ended') return `Call ended · ${mmss(CALL.secs)}`;
+    return mmss(callSecs(p));
+  }
+  function renderCall(s) {
+    const el = $('#call'), b = s.b;
+    if (!s.call) { el.classList.remove('on'); return; }
+    el.className = 'call on ' + s.call.phase;
+    const lines = callLines(b).slice(0, s.call.n);
+    el.innerHTML = `<span class="avatar" style="background:${b.color}" aria-hidden="true">${esc(b.label[0])}</span>
+      <span class="call-name">${esc(b.label)}</span><span class="call-sub" id="callSub">${callSub(s, lastP)}</span>
+      ${s.call.phase === 'ring' ? '' : `<span class="call-ai">${MARK}Answered by Juno, an AI assistant</span>`}
+      <div class="caps" aria-live="polite">${lines.map((l, i) => `<p class="${i < lines.length - 2 ? 'old' : ''}"><small>${l[0] === 'juno' ? 'Juno' : 'You'}</small>${esc(l[1])}</p>`).join('')}</div>
+      ${lines.length ? '<span class="caps-k">Live captions</span>' : ''}
+      <div class="call-keys" aria-hidden="true"><span>${ICON.mute}</span><span>${ICON.speaker}</span><span class="end">${ICON.end}</span></div>`;
+  }
+
+  function renderApp(s) {
+    const b = s.b, app = $('#app'), body = $('#appBody');
+    if (!s.view) { body.innerHTML = ''; prev.threadN = 0; return; }
+    if (s.view === 'summary') {
+      app.style.setProperty('--iy', '100%');
+      const total = b.sum.chats, max = Math.max(...Object.values(b.sum.lanes));
+      body.innerHTML = `<div class="sum"><p class="k">Last night · 22:00 to 07:30</p><h3>Good morning. Nothing is waiting.</h3>
+        <div class="tiles"><div><b>${total}</b><span>chats, plus ${b.sum.calls} calls</span></div><div><b>${total - b.sum.team}</b><span>answered by Juno</span></div>
+          <div><b>${b.sum.team}</b><span>answered by you</span></div><div><b>0</b><span>still waiting</span></div>
+          <div class="wide"><span>Done overnight</span><b>${esc(b.sum.win)}</b></div></div>
+        <div class="bars">${Object.entries(b.sum.lanes).map(([k, n]) => `<div class="bar" style="--lc:var(--${k})"><span>${LANES[k]}</span><i style="--w:${Math.round(n / max * 100)}%"></i><em>${n}</em></div>`).join('')}</div></div>`;
+      return;
+    }
+    app.style.setProperty('--iy', '30%');
+    const c2 = b.c2, fresh = prev.key === key ? prev.threadN : s.thread.length;
+    let html = `<div class="t-head">${BACK}${badge(c2.ch)}<div><b>${esc(c2.name)}</b><span class="lane" style="--lc:var(--${c2.lane})"><i></i>${LANES[c2.lane]}</span></div></div>
+      <div class="need${s.sent ? ' done' : ''}"><b>${s.sent ? `${esc(b.staff)} is answering` : 'Needs a person'}</b><p>Break point: ${esc(c2.topic)} · details collected</p>
+      <dl>${c2.details.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div><div class="msgs t-msgs">`;
+    let last = null;
+    s.thread.forEach((m, i) => {
+      const pop = i >= fresh ? ' pop' : '';
+      if (m.who !== 'cust' && m.who !== last) html += `<span class="lab r${pop}">${m.who === 'staff' ? esc(b.staff) : 'Juno'}</span>`;
+      last = m.who;
+      html += `<div class="b ${m.who}${pop}">${esc(m.text)}</div>`;
+    });
+    html += '</div><div class="t-foot">' + (s.sent
+      ? `<div class="note"><span>Juno is paused in this chat</span><span>${esc(b.staff)} answering</span></div>`
+      : `<div class="sugg"><span class="k">Suggested reply</span><p>${esc(c2.reply)}</p><button type="button" class="send hint" id="send">Send as ${esc(b.staff)}</button></div>`) + '</div>';
+    body.innerHTML = html;
+    const box = body.querySelector('.t-msgs'); box.scrollTop = box.scrollHeight;
+    prev.threadN = s.thread.length;
+  }
+
+  function renderLog(s) {
+    const lines = s.log.slice(-7);
+    $('#log').innerHTML = lines.map((l, i) => `<li class="${l[2] || ''}${i < lines.length - 3 ? ' old' : ''}"><time>${hhmm(minutes(l[0]))}</time><span>${esc(l[1])}</span></li>`).join('');
+    const last = s.log[s.log.length - 1];
+    const st = $('#status');
+    st.className = 'status' + (last && last[2] ? ' ' + last[2] : '');
+    st.innerHTML = last ? `<time>${hhmm(minutes(last[0]))}</time><span>${esc(last[1])}</span>` : '';
+  }
+
+  function renderPush(s) {
+    const b = s.b, c2 = b.c2, push = $('#push');
+    push.innerHTML = `${MARK}<small><span>Nightdesk · ${esc(b.label)}</span><span>now</span></small><b><span>Needs you:</span> ${esc(c2.name)}, ${esc(c2.topic.toLowerCase())}. Juno collected the details.</b>`;
+    push.classList.toggle('show', s.push);
+    push.tabIndex = s.push ? 0 : -1; push.setAttribute('aria-hidden', String(!s.push));
+  }
+
+  function buildRail(s) {
+    const t = $('#track');
+    t.querySelectorAll('.mk').forEach(n => n.remove());
+    s.sc.marks.forEach(([p, label, col, size]) => {
+      const m = document.createElement('button');
+      m.type = 'button'; m.className = 'mk' + (size ? ' ' + size : '');
+      m.style.left = (p * 100) + '%'; m.style.setProperty('--mc', col);
+      m.dataset.p = p;
+      m.setAttribute('aria-label', `${hhmm(minutes(p))} ${label}`); m.title = `${hhmm(minutes(p))} · ${label}`;
+      t.appendChild(m);
+    });
+  }
+
+  /* ---------- before the first night: the setup, as the real dashboard shows it ---------- */
+  const SETUP = b => [
+    ['Connect the AI', 'OpenRouter key added, Claude Haiku 5.5 chosen',
+      'Juno needs an AI model to write real answers. Small, fast models reply in a second or two and cost a fraction of a cent per reply.'],
+    ['Teach Juno your business', `${b.setup.info}, plus 8 past chats your team answered`,
+      'AI assistants make things up when they don’t have the facts. Juno answers only from your own info, so a gap turns into a hand-over instead of a guess.'],
+    ['Decide what goes to a person', b.setup.person,
+      'Where an AI mistake costs most, a person takes over. Juno can collect the details first, so your team starts with everything they need.'],
+    ['Keep replies safe and steady', 'Fact-check and safety check on, low creativity, a limit of 8 replies per chat',
+      'Every reply is checked before it’s sent: a price or offer that isn’t in your info is held back, and Juno never asks for card details or passwords.'],
+    ['Test it', 'Practice test: 12 of 12 passed, nothing sent',
+      'Juno answers your real situations plus questions that try to trip it up: asking for a person, a made-up price, a refund complaint. Run it again after any change.'],
+    ['Reach your customers', 'LINE, WhatsApp, Instagram and Messenger connected',
+      'Juno answers where your customers already write. You can start with the website chat and add apps later.']
+  ];
+  let suDone = 0, suTimer = null, suLive = false, suSeen = false;
+  function renderSetup() {
+    const b = B[key], list = SETUP(b);
+    const open = [...$$('#suSteps details')].map(d => d.open); // keep "why" panels open while steps tick
+    $('#suBiz').textContent = b.label;
+    $('#suAvatar').textContent = b.label[0]; $('#suAvatar').style.background = b.color;
+    $('#suIntro').textContent = `A new business starts with Juno switched off, so customers reach ${b.staff} and the team. ${b.label} worked through six steps first.`;
+    $('#suSteps').innerHTML = list.map(([name, did, why], i) => `<li><details class="su-step${i < suDone ? ' done' : ''}"${open[i] ? ' open' : ''}>
+      <summary><span class="su-n"><span>${i + 1}</span>${CHECK}</span><b>${esc(name)}</b><span class="su-why-l">Why this matters</span><span class="su-did">${i < suDone ? esc(did) : 'To do'}</span></summary>
+      <p class="su-why"><b>Why this matters</b>${esc(why)}</p></details></li>`).join('');
+    $('#suN').textContent = `${suDone} of 6`;
+    $('#suCard').style.setProperty('--n', suDone);
+    $('#suCard').classList.toggle('live', suLive);
+    $('#suPill').lastElementChild.textContent = suLive ? 'Live' : 'Not live';
+    $('#suGo').innerHTML = suLive
+      ? `<p><b>Juno is live.</b> It answers ${esc(b.label)}’s customers from tonight.</p><button type="button" class="again" id="suAgain">Start over</button>`
+      : suDone < 6
+        ? `<p><b>Not live yet.</b> Customers reach your team until the steps are done.</p><button type="button" disabled>Go live</button>`
+        : `<p><b>Ready.</b> Every step is done and the practice test passed.</p><button type="button" id="suLiveBtn">Go live</button>`;
+  }
+  // The steps tick off one by one the first time the card comes into view.
+  function playSetup() {
+    clearTimeout(suTimer);
+    if (reduce) { suDone = 6; renderSetup(); return; }
+    const tick = () => { if (suDone >= 6) return; suDone++; renderSetup(); if (suDone < 6) suTimer = setTimeout(tick, 650); };
+    suTimer = setTimeout(tick, 350);
+  }
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !suSeen) { suSeen = true; playSetup(); } }), { threshold: .45 }).observe($('#suCard'));
+  $('#suGo').addEventListener('click', e => {
+    if (e.target.closest('#suLiveBtn')) { suLive = true; renderSetup(); }
+    if (e.target.closest('#suAgain')) { suLive = false; suDone = 0; renderSetup(); playSetup(); }
+  });
+
+  function renderStatic() {
+    // "Watch a day in the inbox" opens the same business in the inbox demo.
+    const dl = document.getElementById('dashLink'); if (dl) dl.href = '../demo/?biz=' + key + '#demo';
+    const b = B[key];
+    $('#ws').innerHTML = Object.entries(B).map(([k, x]) => `<button type="button" data-k="${k}" aria-pressed="${k === key}"><span class="long">${esc(x.label)}</span><span class="short">${esc(x.short)}</span></button>`).join('');
+    $('#askTitle').textContent = `Now ask ${b.label} something.`;
+    $('#askIntro').textContent = `Juno answers from this sample business’s answers, the same way it did all night. Anything it shouldn’t answer goes to ${b.staff}.`;
+    $('#aBiz').textContent = b.label;
+    $('#aAvatar').textContent = b.label[0]; $('#aAvatar').style.background = b.color;
+    $('#aChips').innerHTML = b.chips.map(c => `<button type="button">${esc(c)}</button>`).join('');
+    $('#aMsgs').innerHTML = `<span class="lab">Juno · AI assistant</span><div class="b them">Hi! I’m Juno for ${esc(b.label)}. Ask me anything a customer would.</div>`;
+    suLive = false; renderSetup();
+  }
+
+  /* ---------- the frame loop: read the engine's progress, draw the night ---------- */
+  const act = $('#night'), own = $('#own'), root = document.documentElement;
+  // The lock screen and the stand both say how many chats Juno answered; the count fills in each frame.
+  const QUIET_LINE = 'Juno answered <em class="hc">0</em> <span class="hcw">chats</span> quietly';
+  document.querySelectorAll('.quiet-line').forEach(n => { n.innerHTML = QUIET_LINE; });
+  let lastP = -1, sig = '', lastOnCall = null;
+  function frame() {
+    const p = clamp(parseFloat(act.style.getPropertyValue('--sc-p')) || 0);
+    if (p !== lastP) {
+      lastP = p;
+      const s = stateAt(p);
+      // the signature move: wake, iris, and (on phones) the strip growing into the screen
+      const wake = Math.max(ramp(p, .49, .53) * (1 - ramp(p, .81, .85)), ramp(p, .945, .975));
+      const iris = Math.max(ramp(p, .555, .6) * (1 - ramp(p, .79, .825)), ramp(p, .955, .99));
+      const open = Math.max(ramp(p, .52, .565) * (1 - ramp(p, .8, .84)), ramp(p, .945, .975));
+      root.style.setProperty('--wake', wake.toFixed(3));
+      root.style.setProperty('--iris', iris.toFixed(3));
+      root.style.setProperty('--open', open.toFixed(3));
+      $('#app').classList.toggle('on', iris > 0.001);
+      own.classList.toggle('up', open > 0.001);
+      $('#track').style.setProperty('--rp', p.toFixed(4));
+      renderSteps(p);
+      const t = hhmm(s.min), day = dayOf(s.min);
+      $$('.sb-time').forEach(n => { n.textContent = t; });
+      $('#lTime').textContent = t; $('#lDay').textContent = day;
+      $('#rTime').textContent = t; $('#rDay').textContent = day === 'Tuesday' ? 'Tuesday night' : 'Wednesday morning';
+      $('#sTime').textContent = t;
+      const onCall = !!s.call && s.call.phase !== 'ended';
+      if (onCall !== lastOnCall) {
+        lastOnCall = onCall;
+        $('#sSub').innerHTML = onCall ? `Juno is on a call with ${esc(s.b.call.name)}` : QUIET_LINE;
+      }
+      $$('.hc').forEach(n => { n.textContent = s.handled; });
+      $$('.hcw').forEach(n => { n.textContent = s.handled === 1 ? 'chat' : 'chats'; });
+      const cs = $('#callSub'); if (cs) cs.textContent = callSub(s, p);
+      const awake = wake > .5;
+      $('#oState').textContent = awake ? 'awake' : 'asleep';
+      $('#oDot').style.background = awake ? 'var(--warn)' : 'var(--sc-ink-soft)';
+      $('#stand').classList.toggle('ring', s.push || (awake && s.view === 'thread'));
+      $('#sTitle').textContent = s.push ? `Needs you: ${s.b.c2.name}` : awake ? (s.view === 'summary' || p > .9 ? 'Your phone: good morning' : 'Your phone is awake') : 'Your phone is asleep';
+      $$('#track .mk').forEach(m => m.classList.toggle('past', p >= +m.dataset.p));
+      const nsig = [key, s.conv, s.cust.length, s.typing, s.cardDone, s.thread.length, s.view, s.sent, s.push, s.log.length, s.call ? s.call.phase + s.call.n : '-'].join('|');
+      if (nsig !== sig) {
+        sig = nsig;
+        renderCust(s); renderCall(s); renderApp(s); renderLog(s); renderPush(s);
+        prev.key = key;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function scrollToP(p) {
+    const top = act.getBoundingClientRect().top + scrollY;
+    const travel = act.offsetHeight - innerHeight;
+    scrollTo({ top: Math.round(top + p * travel) + 2, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  /* ---------- controls ---------- */
+  function setBiz(k) {
+    key = k; prev = { conv: null, custN: 0, threadN: 0, key: null }; sig = ''; lastP = -1; lastOnCall = null;
+    renderStatic(); buildRail(stateAt(0)); buildSteps();
+  }
+  $('#ws').addEventListener('click', e => { const k = e.target.closest('[data-k]')?.dataset.k; if (k && k !== key) setBiz(k); });
+  $('#track').addEventListener('click', e => { const m = e.target.closest('.mk'); if (m) scrollToP(+m.dataset.p + .004); });
+  $('#stSegs').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) scrollToP(steps[+b.dataset.i][0] + .018); });
+  document.addEventListener('click', e => {
+    if (e.target.closest('#send')) scrollToP(.69);
+    else if (e.target.closest('#push')) scrollToP(.6);
+    else if (e.target.closest('#stand')) scrollToP(lastP < .51 ? .52 : .965);
+  });
+
+  // The close: a real input. Juno answers from the sample business's answers, or hands over.
+  function answer(q) {
+    const t = q.toLowerCase();
+    for (const [words, a] of B[key].faq) if (words.some(w => t.includes(w))) return a;
+    return null;
+  }
+  function ask(q) {
+    q = q.trim().slice(0, 200); if (!q) return;
+    const b = B[key], box = $('#aMsgs');
+    box.insertAdjacentHTML('beforeend', `<div class="b me pop">${esc(q)}</div><span class="lab pop" data-t>Juno is typing</span><div class="typing pop" data-t aria-label="Typing"><i></i><i></i><i></i></div>`);
+    box.scrollTop = box.scrollHeight;
+    setTimeout(() => {
+      box.querySelectorAll('[data-t]').forEach(n => n.remove());
+      const a = answer(q);
+      box.insertAdjacentHTML('beforeend', `<span class="lab pop">Juno · AI assistant</span>` + (typeof a === 'string'
+        ? `<div class="b them pop">${esc(a)}</div>`
+        : `<div class="b them pop">${esc(a ? a.hand : `Good question. I’ve passed it to ${b.staff}, who’ll reply here soon.`)}</div><span class="handed pop">Handed to ${esc(b.staff)}</span>`));
+      box.scrollTop = box.scrollHeight;
+    }, reduce ? 150 : 900);
+  }
+  $('#aForm').addEventListener('submit', e => { e.preventDefault(); const i = $('#aIn'); ask(i.value); i.value = ''; });
+  $('#aChips').addEventListener('click', e => { const c = e.target.closest('button'); if (c) ask(c.textContent); });
+
+  setBiz('shop');
+  ScrollCraft.mount(document.body);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

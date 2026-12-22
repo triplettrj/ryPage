@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nightdesk · Every customer chat, in the right lane</title>
+<meta name="description" content="Nightdesk puts every customer chat from LINE, WhatsApp, Instagram, Messenger, TikTok and your website in one inbox, sorted into four lanes. Juno, the AI assistant, answers the easy ones in seconds and hands the rest to your team.">
+<meta name="theme-color" content="#0A163B">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><rect x='2' y='3' width='16' height='4' rx='2' fill='%231E6BFF'/><rect x='6' y='9' width='18' height='4' rx='2' fill='%2300A3C4'/><rect x='2' y='15' width='13' height='4' rx='2' fill='%236A5CFF'/><rect x='9' y='21' width='15' height='4' rx='2' fill='%2312B886'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,700&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+html{scroll-behavior:smooth}body{margin:0;background:#FFFFFF}
+[hidden]{display:none !important}
+:focus-visible{outline:2px solid #1E6BFF;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:#1550CC}a:hover{color:#0B3B8C}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box;position:relative}
+.rails{background:linear-gradient(#E6ECF5,#E6ECF5) left top/1px 100% no-repeat,linear-gradient(#E6ECF5,#E6ECF5) right top/1px 100% no-repeat,repeating-linear-gradient(to bottom,#E6ECF5 0 4px,transparent 4px 10px) center top/1px 100% no-repeat}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em;font-weight:400}
+.num{font-variant-numeric:tabular-nums}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box;transition:background .15s ease,transform .15s ease,box-shadow .15s ease}
+.btn:active{transform:translateY(1px)}
+.btn .ar{transition:transform .15s ease}.btn:hover .ar{transform:translateX(3px)}
+.btn.p{background:#1E6BFF;color:#FFFFFF}.btn.p:hover{background:#1557D6;color:#FFFFFF}
+.btn.s{background:#FFFFFF;color:#0B1F3A;box-shadow:inset 0 0 0 1px #C9D6EA}.btn.s:hover{background:#F2F6FD;color:#0B1F3A}
+.btn.w{background:#FFFFFF;color:#0B1F3A}.btn.w:hover{background:#EAF1FB;color:#0B1F3A}
+.btn.g{background:rgba(255,255,255,.16);color:#FFFFFF}.btn.g:hover{background:rgba(255,255,255,.26);color:#FFFFFF}
+.btn.t{padding:0 6px;color:#FFFFFF}.btn.t:hover{color:#FFFFFF}
+.navi{background:none;border:0;cursor:pointer;font:500 15px Inter,system-ui,sans-serif;color:#FFFFFF;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+.navi:hover,.navi[aria-expanded="true"]{background:rgba(255,255,255,.14);color:#FFFFFF}
+.drop{position:absolute;top:60px;background:#FFFFFF;border-radius:12px;box-shadow:0 50px 100px -20px rgba(30,60,130,.28),0 30px 60px -30px rgba(0,0,0,.32);transition:left .26s cubic-bezier(.2,.8,.2,1),width .26s cubic-bezier(.2,.8,.2,1),height .26s cubic-bezier(.2,.8,.2,1),opacity .18s ease,transform .18s ease;transform-origin:50% 0;z-index:20}
+.nub{position:absolute;top:-6px;width:12px;height:12px;background:#FFFFFF;transform:rotate(45deg);border-radius:2px;transition:left .26s cubic-bezier(.2,.8,.2,1)}
+.mi{display:grid;grid-template-columns:36px 1fr;gap:2px 12px;align-items:center;padding:10px;border-radius:10px;text-decoration:none;color:#0B1F3A}
+.mi:hover{background:#F2F6FD;color:#0B1F3A}
+.mi i{grid-row:span 2;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#FFFFFF}
+.mi b{font-size:14.5px;font-weight:600}.mi span{font-size:13px;color:#4A5D7A}
+.pane{position:absolute;top:0;left:0;padding:14px;box-sizing:border-box;animation:fadeIn .22s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.lift{animation:lift 1.5s .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lift{0%{transform:translate(0,40px) rotateY(0) rotateX(0);opacity:0}35%{opacity:1}60%{transform:translate(-26px,-36px) rotateY(-200deg) rotateX(8deg)}100%{transform:translate(-26px,-36px) rotateY(-360deg) rotateX(0)}}
+.float{animation:float 6s 2.2s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.span2{grid-column:span 2}
+.card{background:#FFFFFF;border:1px solid #E1E8F2;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s ease,transform .2s ease}
+.card:hover{box-shadow:0 30px 60px -20px rgba(30,60,130,.22);transform:translateY(-2px)}
+.stage{flex:1;position:relative;background:#EEF3FB;margin:0 14px 14px;border-radius:10px;overflow:hidden;min-height:300px;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.b{max-width:80%;padding:8px 12px;border-radius:16px;font-size:13.5px;line-height:1.4}
+.b.in{align-self:flex-start;background:#FFFFFF;border:1px solid #DCE5F2;border-bottom-left-radius:5px}
+.b.out{align-self:flex-end;background:#1E6BFF;color:#FFFFFF;border-bottom-right-radius:5px}
+.lab{font-size:11px;color:#5E7090;margin:2px 4px -2px}
+.lab.r{align-self:flex-end}
+.chip{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:#33475F}
+.ch{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;color:#FFFFFF;font-weight:700;font-size:12px;flex:none}
+.stat b{display:block;font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:300;font-size:56px;line-height:1;letter-spacing:-0.035em;color:#FFFFFF;font-variant-numeric:tabular-nums}
+.row:hover{background:#F6F9FE}
+.lanetag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px}
+.hwave{display:inline-flex;gap:2px;align-items:center;height:11px}.hwave i{width:2px;height:35%;border-radius:1px;background:currentColor;animation:hwave 1s ease-in-out infinite}.hwave i:nth-child(2){animation-delay:.2s}.hwave i:nth-child(3){animation-delay:.4s}@keyframes hwave{50%{height:100%}}
+
+/* Scroll reveal: fade and rise as each block enters the window (uses translate, so hover transforms still work) */
+@keyframes rv{from{opacity:0;translate:0 32px}to{opacity:1;translate:0 0}}
+@supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){.rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 60%}.rv.l1{animation-range:entry 12% entry 72%}.rv.l2{animation-range:entry 24% entry 84%}}}
+/* Sale chat that plays itself out on a 12 s loop */
+.cs{animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:ease}
+@keyframes c1{0%,2%{opacity:0;translate:0 8px}5%,89%{opacity:1;translate:0 0}93%,100%{opacity:0;translate:0 0}}
+@keyframes c2{0%,21%{opacity:0;translate:0 8px}24%,89%{opacity:1;translate:0 0}93%,100%{opacity:0;translate:0 0}}
+@keyframes c3{0%,33%{opacity:0;translate:0 8px}36%,89%{opacity:1;translate:0 0}93%,100%{opacity:0;translate:0 0}}
+@keyframes c4{0%,51%{opacity:0;translate:0 10px;scale:.96}55%,89%{opacity:1;translate:0 0;scale:1}93%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes c5{0%,62%{background:#EEF3FB;color:#5E7090}65%,100%{background:#DDF6EC;color:#0B6B4C}}
+@keyframes t1{0%,7%{opacity:0}9%,19%{opacity:1}21%,100%{opacity:0}}
+@keyframes t2{0%,41%{opacity:0}43%,49%{opacity:1}51%,100%{opacity:0}}
+.c1{animation-name:c1}.c2{animation-name:c2}.c3{animation-name:c3}.c4{animation-name:c4}.c5{animation-name:c5}.t1{animation-name:t1}.t2{animation-name:t2}
+.typing{position:absolute;right:0;top:0;opacity:0;display:inline-flex;gap:4px;align-items:center;padding:10px 12px;border-radius:16px;border-bottom-right-radius:5px;background:#1E6BFF}
+.typing i{width:6px;height:6px;border-radius:50%;background:#FFFFFF;animation:tdot .9s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.55}30%{transform:translateY(-4px);opacity:1}}
+/* Dots flowing down each channel line into the one inbox */
+.flow{position:absolute;left:50%;top:0;margin-left:-720px;width:1440px;height:520px;pointer-events:none}
+.fd{position:absolute;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;offset-anchor:50% 50%;offset-rotate:0deg;animation:fd linear infinite}
+@keyframes fd{0%{offset-distance:0%;opacity:0}8%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.hubring{position:absolute;left:980px;top:300px;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1px solid #5B96FF;animation:hub 2.4s ease-out infinite}
+.hubring.h2{animation-delay:1.2s}
+@keyframes hub{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@media (max-width:860px){.bento{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}.hero-ui{display:none !important}.hero-grid{grid-template-columns:minmax(0,1fr) !important}.stats{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.navlinks{display:none !important}.hero-h{font-size:40px !important}.hide-sm{display:none !important}.hero-pad{padding:40px 0 170px !important}h2.d{font-size:30px !important}.stat b{font-size:40px}.two{grid-template-columns:minmax(0,1fr) !important}.band{height:700px !important;clip-path:polygon(0 0,100% 0,100% 88%,0 100%) !important}}
+@media (prefers-reduced-motion:reduce){.lift,.float,.pane,.cs,.typing i,.hwave i{animation:none}.flow{display:none}.drop,.nub{transition:none}}
+.chhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px 40px;margin-bottom:44px}
+.chs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cht{background:#FFFFFF;border:1px solid #E1E8F2;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:16px;transition:box-shadow .2s ease,transform .2s ease}
+.cht:hover{box-shadow:0 24px 48px -22px rgba(30,60,130,.25);transform:translateY(-2px)}
+.cht header{display:flex;align-items:center;gap:10px}.cht header .ch{width:30px;height:30px;border-radius:9px;font-size:14px}
+.cht header b{display:block;font-size:15px;color:#0B1F3A}.cht header span:not(.ch){display:block;font-size:13px;color:#5E7090}
+.chb{margin:auto 0 0;align-self:flex-start;max-width:100%;padding:9px 12px;background:#F2F5FA;border-radius:4px 14px 14px 14px;font-size:14px;line-height:1.35;color:#1B2B45}
+.chb.call{display:inline-flex;align-items:center;gap:7px;background:#FFF1E8;color:#8A3606;border-radius:14px}
+.cht.end{background:#0B1F3A;border-color:#0B1F3A;color:#C9D6EC;text-decoration:none;gap:8px}.cht.end b{font:500 19px/1.2 "Bricolage Grotesque",Inter,sans-serif;color:#FFFFFF}.cht.end span{font-size:14px;line-height:1.45}.cht.end em{margin-top:auto;padding-top:10px;font-style:normal;font-weight:600;font-size:14px;color:#7FB0FF}
+@media (max-width:1000px){.chs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.chs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -32px;padding:4px 32px 12px;scroll-padding:0 32px;scrollbar-width:none}.chs::-webkit-scrollbar{display:none}.cht{scroll-snap-align:start}.chs{align-items:start}.chb{margin-top:0}.cht:hover{transform:none}.chhead{margin-bottom:28px}}
+.faq details{border-bottom:1px solid #E1E8F2}.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 8px;font-weight:600;font-size:17px;color:#0B1F3A}.faq summary::-webkit-details-marker{display:none}.faq summary:hover{color:#1550CC}.faq summary:focus-visible{outline:2px solid #1E6BFF;outline-offset:2px;border-radius:6px}.faq .pm{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #C9D6EC;display:grid;place-items:center;transition:transform .2s ease}.faq details[open] .pm{transform:rotate(45deg)}.faq details p{margin:-6px 8px 20px;max-width:620px;color:#4A5D7A}
+@media (prefers-reduced-motion:reduce){.faq .pm{transition:none}}
+/* Flow picture: chat apps → Juno → your team's inboxes */
+.fl-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 32px;padding:24px 26px 20px}
+.fl-head>div:first-child{max-width:560px}
+.fl-stats{display:flex;gap:8px;flex-wrap:wrap;font-size:13.5px;color:#4A5D7A}
+.fl-stats span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#F2F6FD}
+.fl-stats i{width:7px;height:7px;border-radius:50%}
+.fl-stats b{color:#0B1F3A;font-weight:600;min-width:2ch;display:inline-block}
+.fl-stats b.bump{animation:flBump .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes flBump{0%{transform:translateY(5px);opacity:.2}100%{transform:none;opacity:1}}
+.fl-stage{margin:0 14px 14px;border-radius:10px;overflow:hidden;position:relative;padding:18px 20px 20px;
+  background:radial-gradient(90% 70% at 50% 42%,#173A86 0%,#0D2257 45%,#081537 100%);}
+.fl-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px) 0 0/22px 22px;
+  -webkit-mask:radial-gradient(80% 70% at 50% 45%,#000 30%,transparent 100%);mask:radial-gradient(80% 70% at 50% 45%,#000 30%,transparent 100%);pointer-events:none}
+#flowSvg{position:relative;display:block;width:100%;height:auto;overflow:visible;font-family:Inter,system-ui,sans-serif}
+#flowSvg .lbl{fill:rgba(234,242,255,.72);font-size:14px}
+#flowSvg .colh{fill:rgba(201,214,236,.5);font-size:11px;font-weight:600;letter-spacing:.09em}
+#flowSvg .trk{fill:none;stroke:rgba(255,255,255,.1);stroke-width:1.5}
+#flowSvg .amb{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1.5;stroke-dasharray:1 11;stroke-linecap:round;animation:flAmb 2.4s linear infinite}
+#flowSvg .amb.o{stroke-width:2}
+@keyframes flAmb{to{stroke-dashoffset:-48}}
+/* One message at a time: whatever isn't part of the current step dims. */
+#flowSvg .a,#flowSvg .k,#flowSvg .lane{transition:opacity .35s ease}
+#flowSvg[data-app] .a{opacity:.22}
+#flowSvg[data-app="line"] .a-line,#flowSvg[data-app="wa"] .a-wa,#flowSvg[data-app="ig"] .a-ig,#flowSvg[data-app="fb"] .a-fb,#flowSvg[data-app="tt"] .a-tt,#flowSvg[data-app="web"] .a-web{opacity:1}
+#flowSvg[data-lane] .k{opacity:.16}
+#flowSvg[data-lane] .lane{opacity:.32}
+#flowSvg[data-lane="sales"] .k-sales,#flowSvg[data-lane="booking"] .k-booking,#flowSvg[data-lane="inquiry"] .k-inquiry,#flowSvg[data-lane="support"] .k-support{opacity:1}
+/* The four steps of a message, above the picture */
+.fl-steps{padding:0 26px 16px}
+.fl-steps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fl-steps li{padding:8px 10px;border-radius:10px;font-size:13.5px;color:#66799A;transition:background .25s,color .25s}
+.fl-steps .row{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.fl-steps .n{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid #D8E3F2;display:inline-grid;place-items:center;font-size:11px;font-weight:600;transition:background .25s,border-color .25s,color .25s}
+.fl-steps .sh{display:none}
+.fl-steps li.on{background:rgba(30,107,255,.08);color:#1E6BFF;font-weight:600}
+.fl-steps li.on .n{background:#1E6BFF;border-color:#1E6BFF;color:#fff;animation:flPop .45s cubic-bezier(.2,.9,.3,1.4)}
+.fl-steps li.done{color:#4A5D7A}
+.fl-steps li.done .n{border-color:transparent;background:rgba(30,107,255,.12);font-size:0}
+.fl-steps li.done .n::before{content:"";width:9px;height:5px;border:solid #1E6BFF;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+@keyframes flPop{from{transform:scale(.6)}to{transform:none}}
+.fl-steps i{display:block;height:3px;border-radius:3px;background:#E3EBF6;margin-top:8px;overflow:hidden;transition:height .2s}
+.fl-steps li.on i{height:5px}
+.fl-steps u{display:block;height:100%;width:0;background:#1E6BFF}
+.fl-steps li.done u{width:100%}
+.fl-cap{display:flex;align-items:baseline;gap:10px;margin:12px 2px 0;font-size:15px;line-height:1.45;color:#0B1F3A;min-height:2.9em}
+.fl-cap .c-n{flex:none;font-size:12px;font-weight:700;color:#1E6BFF;background:rgba(30,107,255,.1);border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums}
+.fl-cap .m{color:#4A5D7A}
+@media (hover:none){.fl-hover{display:none}}
+.fl-cap.fresh #flCap{animation:flCapIn .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes flCapIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#flowSvg .halo{transform-box:fill-box;transform-origin:center;animation:flBreathe 4.5s ease-in-out infinite}
+@keyframes flBreathe{50%{transform:scale(1.14);opacity:.75}}
+#flowSvg .orbit{fill:none;stroke:rgba(255,255,255,.3);stroke-width:1.2;stroke-dasharray:2 7;transform-box:fill-box;transform-origin:center;animation:flSpin 24s linear infinite}
+@keyframes flSpin{to{transform:rotate(360deg)}}
+#flowSvg .fx{transform-box:fill-box;transform-origin:center}
+.fl-log{list-style:none;margin:14px auto 0;padding:0;max-width:760px;display:grid;gap:6px;position:relative;min-height:126px}
+.fl-log li{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;
+  background:rgba(255,255,255,.055);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);color:#DCE6F7;font-size:13px;transition:opacity .5s ease}
+.fl-log li:nth-child(2){opacity:.6}.fl-log li:nth-child(3){opacity:.32}
+.fl-log li.in{animation:flRow .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes flRow{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+.fl-log .ch{width:22px;height:22px;border-radius:6px;font-size:11px}
+.fl-log .q{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#AFC0DC}
+.fl-log .q b{color:#FFFFFF;font-weight:600;margin-right:6px}
+.fl-log .ln{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.fl-log .out{font-size:12.5px;white-space:nowrap;color:#AFC0DC}
+.fl-log .out.team{color:#F6C978}
+/* Desktop: the step strip, its caption and the whole picture fit in one window. */
+@media (min-width:861px){
+  .fl-head{flex-wrap:nowrap}
+  .fl-head>div:first-child{flex:1 1 auto;max-width:620px}
+  .fl-stats{flex:none;flex-wrap:nowrap}
+  #flowSvg{max-height:max(270px,calc(100svh - 190px))}
+}
+@media (max-width:720px){
+  .fl-steps{padding:0 12px 12px}
+  .fl-steps ol{gap:4px}
+  .fl-steps li{padding:7px 6px;font-size:12.5px}
+  .fl-steps .row{flex-direction:column;align-items:flex-start;gap:5px}
+  .fl-steps .lg{display:none}.fl-steps .sh{display:inline}
+  .fl-cap{font-size:14px;min-height:4.4em}
+  .fl-stage{padding:14px 10px 14px;margin:0 10px 10px}
+  .fl-log{min-height:0}.fl-log li:nth-child(3){display:none}
+  .fl-log li{grid-template-columns:22px minmax(0,1fr);gap:2px 10px;font-size:12.5px}
+  .fl-log .ch{grid-row:span 2}
+  .fl-log .ln{display:none}
+  .fl-log .out{grid-column:2;font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){#flowSvg .amb,#flowSvg .halo,#flowSvg .orbit,.fl-log li.in,.fl-stats b.bump,.fl-steps li.on .n,.fl-cap.fresh #flCap{animation:none}}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; background: #FFFFFF; color: #0B1F3A; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.55; overflow-x: clip">
+
+  <!-- Hero: an angled band with Nightdesk's own moving gradient: night navy into slow, wavy ribbons of the lane colours -->
+  <header style="position: relative">
+    <div class="band" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 760px; clip-path: polygon(0 0, 100% 0, 100% 70%, 0 100%); background: linear-gradient(110deg, #0A163B 0%, #1E3FA8 45%, #6A5CFF 75%, #00A3C4 100%)">
+      <canvas id="heroGl" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+    </div>
+
+    <div class="wrap" style="position: relative; z-index: 2">
+      <div id="navArea" style="position: relative">
+        <nav aria-label="Main" style="display: flex; align-items: center; gap: 20px; padding: 16px 0">
+          <a href="./" aria-label="Nightdesk home" style="display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: #FFFFFF; margin-right: 8px">
+            <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#FFFFFF"></rect><rect x="6" y="9" width="18" height="4" rx="2" fill="#7FE3F5"></rect><rect x="2" y="15" width="13" height="4" rx="2" fill="#B9B2FF"></rect><rect x="9" y="21" width="15" height="4" rx="2" fill="#7EE8C6"></rect></svg>
+            <span class="d" style="font-weight: 600; font-size: 20px">Nightdesk</span>
+          </a>
+          <div class="navlinks" style="display: flex; gap: 2px">
+            <button type="button" class="navi" aria-expanded="false" aria-controls="ndMenu" data-menu="product">Product
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+            <button type="button" class="navi" aria-expanded="false" aria-controls="ndMenu" data-menu="channels">Channels
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+            <a class="navi" href="#pricing" data-close>Pricing</a>
+            <button type="button" class="navi" aria-expanded="false" aria-controls="ndMenu" data-menu="demo">Demo
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          </div>
+          <div style="margin-left: auto; display: flex; gap: 6px; align-items: center">
+            <a class="btn g" href="#contact">Talk to us <span class="ar" aria-hidden="true">›</span></a>
+          </div>
+        </nav>
+
+        <!-- One dropdown that morphs between menus: it slides and resizes instead of closing and reopening -->
+        <div id="ndMenu" class="drop" style="left: 0; width: 560px; height: 232px; opacity: 0; visibility: hidden; transform: translateY(-6px)">
+          <span class="nub" style="left: 40px" aria-hidden="true"></span>
+          <div style="position: absolute; inset: 0; overflow: hidden; border-radius: 12px">
+            <div class="pane" data-pane="product" hidden style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; align-content: start">
+                <a class="mi" href="#product"><i style="background: #1E6BFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12h-5l-3 3-3-3H4z"></path></svg></i><b>Inbox and lanes</b><span>Every app, sorted four ways</span></a>
+                <a class="mi" href="#sale"><i style="background: #6A5CFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"></path></svg></i><b>Juno assistant</b><span>Answers and takes the sale</span></a>
+                <a class="mi" href="#handover"><i style="background: #B86A00"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8l4 4-4 4M3 12h18"></path></svg></i><b>Hand-over</b><span>Collects details, wakes your team</span></a>
+                <a class="mi" href="#summary"><i style="background: #0E8A6A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path></svg></i><b>Morning summary</b><span>What came in, what is left</span></a>
+                <a class="mi" href="#calls"><i style="background: #C24A0A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></i><b>Phone calls</b><span>Juno answers by voice · coming soon</span></a>
+                <a class="mi" href="#faq"><i style="background: #0B1F3A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"></path></svg></i><b>Questions</b><span>Short answers for owners</span></a>
+              </div>
+            <div class="pane" data-pane="demo" hidden style="display: grid; gap: 2px; align-content: start">
+                <a class="mi" href="mobile/"><i style="background: #1E3FA8"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></i><b>Watch one night</b><span>Scroll through a night of chats and calls</span></a>
+                <a class="mi" href="demo/#demo"><i style="background: #0B1F3A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M9 4v14"></path></svg></i><b>Watch a day in the inbox</b><span>Click through nine short chapters</span></a>
+              </div>
+            <div class="pane" data-pane="channels" hidden style="display: flex; flex-direction: column; gap: 4px">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px">
+                  <a class="mi" href="#channels" style="grid-template-columns: 24px 1fr"><span class="ch" style="background: #06A847">L</span><b>LINE</b></a>
+                  <a class="mi" href="#channels" style="grid-template-columns: 24px 1fr"><span class="ch" style="background: #169C4A">W</span><b>WhatsApp</b></a>
+                  <a class="mi" href="#channels" style="grid-template-columns: 24px 1fr"><span class="ch" style="background: #C1306C">I</span><b>Instagram</b></a>
+                  <a class="mi" href="#channels" style="grid-template-columns: 24px 1fr"><span class="ch" style="background: #0A6FE0">M</span><b>Messenger</b></a>
+                  <a class="mi" href="#channels" style="grid-template-columns: 24px 1fr"><span class="ch" style="background: #111111">T</span><b>TikTok</b></a>
+                  <a class="mi" href="#channels" style="grid-template-columns: 24px 1fr"><span class="ch" style="background: #1E6BFF">W</span><b>Website chat</b></a>
+                </div>
+                <a href="#contact" style="margin: 6px 10px 0; padding-top: 10px; border-top: 1px solid #E6ECF5; font-size: 13.5px; font-weight: 600; text-decoration: none">We connect them for you ›</a>
+              </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-grid" style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start">
+        <div class="hero-pad" style="padding: 96px 0 200px">
+          <p style="margin: 0 0 18px; font-size: 14px; font-weight: 600; color: #C9D8F2">Customer chat for any business</p>
+          <h1 class="d hero-h" style="margin: 0; font-size: 56px; line-height: 1.05; font-weight: 300; letter-spacing: -0.035em; color: #FFFFFF">Every customer chat, in the right lane. <span style="color: #AFC3EC">Juno, your AI assistant, answers the easy ones and hands the rest to your team.</span></h1>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; align-items: center">
+            <a class="btn w" href="#contact">Talk to us <span class="ar" aria-hidden="true">›</span></a>
+            <a class="btn t" href="mobile/">Watch one night <span class="ar" aria-hidden="true">›</span></a>
+          </div>
+        </div>
+
+        <!-- Product UI floating across the band's angled edge -->
+        <div class="hero-ui" aria-hidden="true" style="position: relative; height: 640px; perspective: 1400px">
+          <div class="float" style="position: absolute; top: 96px; left: 20px; right: 0">
+            <div style="background: #FFFFFF; border-radius: 12px; box-shadow: 0 50px 100px -20px rgba(30,60,130,.35), 0 30px 60px -30px rgba(0,0,0,.4); overflow: hidden">
+              <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #E6ECF5">
+                <b style="font-size: 14px">Inbox</b>
+                <span class="lanetag" style="background: #E6EFFF; color: #1550CC">All</span>
+                <span class="lanetag" style="background: #F2F6FD; color: #4A5D7A">Needs a person · 1</span>
+                <span class="num" style="margin-left: auto; font-size: 12px; color: #5E7090">22:47</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 210px 1fr">
+                <div style="border-right: 1px solid #E6ECF5">
+                  <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; border-left: 3px solid #12B886"><span class="ch" style="background: #C24A0A; grid-row: span 2"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></span><b style="font-size: 13px">Arun <span class="lanetag" style="background: #DDF6EC; color: #0B6B4C">Support</span></b><span style="font-size: 12px; color: #B5470A; font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap"><span class="hwave"><i></i><i></i><i></i></span>Juno on a call · <span class="num" id="heroCall">0:42</span></span></div>
+                  <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; background: #F2F6FD; border-left: 3px solid #1E6BFF"><span class="ch" style="background: #06A847; grid-row: span 2">L</span><b style="font-size: 13px">Nicha <span class="lanetag" style="background: #E6EFFF; color: #1550CC">Sales</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Paid ฿2,400</span></div>
+                  <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; border-left: 3px solid #00A3C4"><span class="ch" style="background: #C1306C; grid-row: span 2">I</span><b style="font-size: 13px">Emma <span class="lanetag" style="background: #DDF5FA; color: #00657A">Inquiry</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Do you ship to Chiang Mai?</span></div>
+                  <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; border-left: 3px solid #12B886"><span class="ch" style="background: #169C4A; grid-row: span 2">W</span><b style="font-size: 13px">Somchai <span class="lanetag" style="background: #DDF6EC; color: #0B6B4C">Support</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Where is my order #4810?</span></div>
+                  <div style="display: grid; grid-template-columns: 24px 1fr; gap: 2px 10px; padding: 12px 14px; border-left: 3px solid #B86A00"><span class="ch" style="background: #169C4A; grid-row: span 2">W</span><b style="font-size: 13px">Kenji <span class="lanetag" style="background: #FFF1D6; color: #7A4F00">Needs you</span></b><span style="font-size: 12px; color: #4A5D7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">10 tables for our café</span></div>
+                </div>
+                <div style="padding: 14px; display: flex; flex-direction: column; gap: 6px; background: #F7FAFE; min-height: 300px">
+                  <div class="b in">Is the oak side table still in stock? Could it arrive before Saturday?</div>
+                  <span class="lab r">Juno</span>
+                  <div class="b out">Yes, 3 left in natural oak. Order tonight and it arrives Friday.</div>
+                  <div class="b in">Yes please!</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- The order card lifts out of the chat and turns once, then settles -->
+          <div class="lift" style="position: absolute; right: -14px; top: 352px; width: 230px; transform-style: preserve-3d">
+            <div class="float" style="background: #FFFFFF; border-radius: 12px; padding: 14px 16px; box-shadow: 0 50px 100px -20px rgba(30,60,130,.4), 0 30px 60px -30px rgba(0,0,0,.45); backface-visibility: visible">
+              <div style="font-size: 11px; font-weight: 600; color: #5E7090">Order #48231</div>
+              <div style="font-weight: 600; font-size: 15px; margin-top: 2px">Oak side table</div>
+              <div class="num" style="font-size: 12.5px; color: #4A5D7A">1 × ฿2,400 · arrives Friday</div>
+              <div style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; padding: 8px; background: #DDF6EC; color: #0B6B4C; font-weight: 600; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Paid in chat</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Channels: where messages come from, with a real message from each -->
+  <section id="channels" aria-labelledby="channelsH" style="border-bottom: 1px solid #E6ECF5; scroll-margin-top: 24px">
+    <div class="wrap rails" style="padding-top: 88px; padding-bottom: 88px">
+      <div class="chhead">
+        <h2 id="channelsH" class="d rv" style="margin: 0; max-width: 640px; font-size: 42px; line-height: 1.1; font-weight: 400">Customers stay in the app they like. <span style="color: #5E7090">You answer all of them from one place.</span></h2>
+        <p class="rv l1" style="margin: 0; max-width: 340px; color: #4A5D7A">No new app for your customers to download. We connect your existing accounts, and Juno replies in the same chat they started.</p>
+      </div>
+      <div class="chs">
+        <article class="cht rv "><header><span class="ch" style="background: #06A847">L</span><div><b>LINE</b><span>Official Account chats</span></div></header><p class="chb">Is size M back in stock?</p></article>
+        <article class="cht rv l1"><header><span class="ch" style="background: #169C4A">W</span><div><b>WhatsApp</b><span>Your business number</span></div></header><p class="chb">Can I move my delivery to Saturday?</p></article>
+        <article class="cht rv l2"><header><span class="ch" style="background: #C1306C">I</span><div><b>Instagram</b><span>DMs and story replies</span></div></header><p class="chb">How much is the bag in your last post?</p></article>
+        <article class="cht rv "><header><span class="ch" style="background: #0A6FE0">M</span><div><b>Messenger</b><span>Page inbox and ad chats</span></div></header><p class="chb">Saw your ad. Do you deliver to Phuket?</p></article>
+        <article class="cht rv "><header><span class="ch" style="background: #111111">T</span><div><b>TikTok</b><span>Profile messages</span></div></header><p class="chb">Is this the same one from the video?</p></article>
+        <article class="cht rv l1"><header><span class="ch" style="background: #1E6BFF">W</span><div><b>Website chat</b><span>A chat bubble on your site</span></div></header><p class="chb">Table for 4 at 7pm tonight?</p></article>
+        <article class="cht rv l1"><header><span class="ch" style="background: #C24A0A">P</span><div><b>Phone calls</b><span>Juno picks up · coming soon</span></div></header><p class="chb call"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>2:14 call · cleaning booked for Tuesday</p></article>
+        <a class="cht end rv l2" href="#flow"><b>All of them land in one inbox</b><span>Sorted into Sales, Booking, Inquiry and Support. Replies go back through the app the customer used.</span><em>See the lanes <span aria-hidden="true">›</span></em></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bento: each card is a real slice of the product -->
+  <section id="product" style="padding: 0; background: #F6F9FC">
+    <div class="wrap rails" style="padding-top: 104px; padding-bottom: 104px">
+      <h2 class="d rv" style="margin: 0 0 48px; max-width: 820px; font-size: 42px; line-height: 1.1; font-weight: 400">What happens when a message lands. <span style="color: #5E7090">Juno sorts it into a lane, answers what it can around the clock, and hands the rest to your team.</span></h2>
+
+      <!-- Flow: every chat app → Juno (the one AI) → your team's inboxes. Built by the script "Flow picture" below. -->
+      <article id="flow" class="card rv" style="margin-bottom: 16px; scroll-margin-top: 24px">
+        <div class="fl-head">
+          <div>
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">One assistant, one inbox, four lanes</h3>
+            <p style="margin: 6px 0 0; color: #4A5D7A">A sample night, one message at a time. Juno reads every message, sorts it, replies to most of them, and passes the rest to the person who owns that lane. <span class="fl-hover">Hover to pause.</span></p>
+          </div>
+          <div class="fl-stats num" aria-hidden="true">
+            <span><i style="background: #1E6BFF"></i>Juno answered <b id="flBot">30</b></span>
+            <span><i style="background: #F2B14C"></i>Your team took <b id="flTeam">12</b></span>
+          </div>
+        </div>
+        <div class="fl-steps" aria-hidden="true">
+          <ol id="flSteps">
+            <li><span class="row"><span class="n">1</span><span class="lg">Message arrives</span><span class="sh">Arrives</span></span><i><u></u></i></li>
+            <li><span class="row"><span class="n">2</span><span class="lg">Juno reads it</span><span class="sh">Juno reads</span></span><i><u></u></i></li>
+            <li><span class="row"><span class="n">3</span><span class="lg">Sorted into a lane</span><span class="sh">Sorted</span></span><i><u></u></i></li>
+            <li><span class="row"><span class="n">4</span><span class="lg">Answered or handed over</span><span class="sh">Answered</span></span><i><u></u></i></li>
+          </ol>
+          <p class="fl-cap" id="flCapBox"><span class="c-n" id="flCapN">1 / 4</span><span id="flCap">A message arrives, Juno reads it and sorts it into a lane, then answers it or hands it to the right person.</span></p>
+        </div>
+        <div class="fl-stage">
+          <svg id="flowSvg" role="img" aria-label="Messages from LINE, WhatsApp, Instagram, Messenger, TikTok and your website all go to Juno, one AI assistant. Juno sorts each chat into one of your team's inboxes: Sales, Booking, Inquiry or Support. Juno replies to most chats itself and passes the rest to the people who own that inbox."></svg>
+          <ol class="fl-log" id="flLog" aria-hidden="true"></ol>
+        </div>
+      </article>
+
+      <div class="bento">
+        <article id="sale" style="scroll-margin-top: 24px" class="card span2 rv">
+          <div style="padding: 24px 26px 20px">
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Juno answers in seconds, and takes the sale</h3>
+            <p style="margin: 6px 0 0; color: #4A5D7A; max-width: 560px">It answers from your own products, prices and past chats, sends the order or booking, and the customer pays without leaving the conversation.</p>
+          </div>
+          <div class="stage">
+            <svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 700 340" preserveAspectRatio="none" style="position: absolute; inset: 0"><path d="M -20 300 C 180 300, 260 180, 720 190" fill="none" stroke="#1E6BFF" stroke-opacity=".10" stroke-width="40"></path></svg>
+            <div style="position: relative; width: 340px; background: #F7FAFE; border: 1px solid #DCE5F2; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 50px 100px -20px rgba(30,60,130,.25), 0 30px 60px -30px rgba(0,0,0,.3)">
+              <div style="display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #E1E8F2; margin-bottom: 4px"><span class="ch" style="background: #06A847">L</span><b style="font-size: 14px">Nicha</b><span style="margin-left: auto; font-size: 11.5px; color: #5E7090">22:41</span></div>
+              <div class="b in cs c1">Is the oak side table still in stock? Could it arrive before Saturday?</div>
+              <span class="lab r cs c2">Juno</span>
+              <div style="align-self: flex-end; position: relative; max-width: 80%; display: flex; justify-content: flex-end">
+                <span class="typing cs t1" aria-hidden="true"><i></i><i></i><i></i></span>
+                <div class="b out cs c2" style="max-width: 100%">Yes, 3 left in natural oak. Order tonight and it arrives Friday. Shall I set one aside?</div>
+              </div>
+              <div class="b in cs c3">Yes please!</div>
+              <div style="align-self: flex-end; position: relative; width: 78%; display: flex; justify-content: flex-end"><span class="typing cs t2" aria-hidden="true"><i></i><i></i><i></i></span></div>
+              <div class="cs c4" style="align-self: flex-end; width: 78%; background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 14px; padding: 10px 12px">
+                <div style="font-size: 11px; font-weight: 600; color: #5E7090">Order</div>
+                <div style="font-weight: 600; font-size: 14px">Oak side table</div>
+                <div class="cs c5" style="margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 9px; padding: 7px; background: #DDF6EC; color: #0B6B4C; font-weight: 600; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Paid ฿2,400</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article id="lanes" style="scroll-margin-top: 24px" class="card rv">
+          <div style="padding: 24px 26px 20px">
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Four lanes. Nothing falls through.</h3>
+            <p style="margin: 6px 0 0; color: #4A5D7A">Every chat is sorted as it arrives, so the right person sees it first.</p>
+          </div>
+          <div class="stage">
+            <div class="num" style="width: 100%; max-width: 300px; background: #0B1F3A; color: #EAF2FF; border-radius: 12px; padding: 16px; display: grid; gap: 12px; box-shadow: 0 30px 60px -20px rgba(30,60,130,.45)">
+              <div style="font-size: 12px; font-weight: 600; color: #A9BBD8">Last night · sample shop</div>
+              <div style="display: grid; grid-template-columns: 68px 1fr 22px; align-items: center; gap: 10px; font-size: 13px"><span>Sales</span><span style="height: 8px; border-radius: 5px; background: #1D3357"><span style="display: block; height: 8px; width: 100%; border-radius: 5px; background: #1E6BFF"></span></span><span style="text-align: right; color: #A9BBD8">9</span></div>
+              <div style="display: grid; grid-template-columns: 68px 1fr 22px; align-items: center; gap: 10px; font-size: 13px"><span>Inquiry</span><span style="height: 8px; border-radius: 5px; background: #1D3357"><span style="display: block; height: 8px; width: 89%; border-radius: 5px; background: #6A5CFF"></span></span><span style="text-align: right; color: #A9BBD8">8</span></div>
+              <div style="display: grid; grid-template-columns: 68px 1fr 22px; align-items: center; gap: 10px; font-size: 13px"><span>Support</span><span style="height: 8px; border-radius: 5px; background: #1D3357"><span style="display: block; height: 8px; width: 56%; border-radius: 5px; background: #12B886"></span></span><span style="text-align: right; color: #A9BBD8">5</span></div>
+              <div style="display: grid; grid-template-columns: 68px 1fr 22px; align-items: center; gap: 10px; font-size: 13px"><span>Booking</span><span style="height: 8px; border-radius: 5px; background: #1D3357"><span style="display: block; height: 8px; width: 12%; border-radius: 5px; background: #00A3C4"></span></span><span style="text-align: right; color: #A9BBD8">1</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article id="handover" style="scroll-margin-top: 24px" class="card rv">
+          <div style="padding: 24px 26px 20px">
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Hands over at the right moment</h3>
+            <p style="margin: 6px 0 0; color: #4A5D7A">When a chat needs a person, Juno collects the details first and wakes you once.</p>
+          </div>
+          <div class="stage">
+            <div style="width: 100%; max-width: 300px; background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(30,60,130,.25)">
+              <div style="padding: 12px 14px; background: #FFF1D6; color: #7A4F00">
+                <b style="display: block; font-size: 13.5px">Needs a person · Kenji</b>
+                <div style="display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin-top: 6px; font-size: 12.5px"><span>Quantity</span><b style="color: #0B1F3A">10 oak tables</b><span>Needed by</span><b style="color: #0B1F3A">the 20th</b><span>Deliver to</span><b style="color: #0B1F3A">Chiang Mai</b></div>
+              </div>
+              <div style="padding: 12px 14px">
+                <div style="font-size: 11.5px; font-weight: 600; color: #1550CC">Suggested reply</div>
+                <p style="margin: 3px 0 10px; font-size: 13px; line-height: 1.4">For 10 tables it’s ฿2,150 each with free delivery, there by the 18th.</p>
+                <span class="btn p" aria-hidden="true" style="width: 100%; justify-content: center; min-height: 40px; font-size: 14px">Send as Mai</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article id="calls" style="scroll-margin-top: 24px" class="card rv l1">
+          <div style="padding: 24px 26px 20px">
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Picks up the phone too <span class="lanetag" style="background: #FFE8DA; color: #8F3A08; font-family: Inter, system-ui, sans-serif; vertical-align: middle">Coming soon</span></h3>
+            <p style="margin: 6px 0 0; color: #4A5D7A">Juno answers calls, says it’s an AI, and books a call-back when you’re needed.</p>
+          </div>
+          <div class="stage">
+            <div style="width: 100%; max-width: 300px; background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 30px 60px -20px rgba(30,60,130,.25)">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px"><span class="ch" style="background: #C24A0A">P</span><b style="font-size: 14px">Arthit</b><span style="margin-left: auto; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #DDF6EC; color: #0B6B4C">Live call</span></div>
+              <div class="b out" style="max-width: 90%">Hi, you’ve reached Linen &amp; Oak. I’m Juno, the AI assistant.</div>
+              <span class="lab">Caller</span>
+              <div class="b in" style="max-width: 90%">Can it arrive before Saturday? I’m in Bangkok.</div>
+            </div>
+          </div>
+        </article>
+
+        <article id="summary" style="scroll-margin-top: 24px" class="card rv l2">
+          <div style="padding: 24px 26px 20px">
+            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Good morning. Nothing is waiting.</h3>
+            <p style="margin: 6px 0 0; color: #4A5D7A">One summary of the night: what came in, what Juno did, what’s left.</p>
+          </div>
+          <div class="stage">
+            <div style="width: 100%; max-width: 300px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <div style="background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 12px; padding: 10px 12px"><b class="d" style="display: block; font-size: 28px; line-height: 1.05">23</b><span style="font-size: 12px; color: #4A5D7A">chats came in</span></div>
+              <div style="background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 12px; padding: 10px 12px"><b class="d" style="display: block; font-size: 28px; line-height: 1.05">22</b><span style="font-size: 12px; color: #4A5D7A">answered by Juno</span></div>
+              <div style="grid-column: 1 / -1; background: #DDF6EC; border-radius: 12px; padding: 10px 12px"><span style="font-size: 12px; color: #0B6B4C">Done overnight</span><b style="display: block; font-size: 17px">3 orders · ฿7,200</b></div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p style="margin: 18px 0 0; font-size: 13px; color: #5E7090">Product screens show a sample business.</p>
+    </div>
+  </section>
+
+  <!-- Dark band: every channel converging into one inbox -->
+  <section style="position: relative; overflow: hidden; background: #081428; color: #EAF2FF">
+    <svg aria-hidden="true" width="1440" height="520" viewBox="0 0 1440 520" style="position: absolute; left: 50%; top: 0; margin-left: -720px; display: block">
+      <g fill="none" stroke-width="1.2">
+        <path d="M 0 40 C 400 40, 600 300, 980 300" stroke="#1E6BFF" stroke-opacity=".5"></path>
+        <path d="M 0 90 C 420 90, 620 300, 980 300" stroke="#00A3C4" stroke-opacity=".45"></path>
+        <path d="M 0 140 C 440 140, 640 300, 980 300" stroke="#6A5CFF" stroke-opacity=".5"></path>
+        <path d="M 0 190 C 460 190, 660 300, 980 300" stroke="#12B886" stroke-opacity=".45"></path>
+        <path d="M 0 240 C 480 240, 680 300, 980 300" stroke="#1E6BFF" stroke-opacity=".4"></path>
+        <path d="M 0 290 C 500 290, 700 300, 980 300" stroke="#5B96FF" stroke-opacity=".6"></path>
+        <path d="M 0 340 C 480 340, 680 300, 980 300" stroke="#00A3C4" stroke-opacity=".4"></path>
+        <path d="M 0 390 C 460 390, 660 300, 980 300" stroke="#6A5CFF" stroke-opacity=".45"></path>
+        <path d="M 0 440 C 440 440, 640 300, 980 300" stroke="#12B886" stroke-opacity=".4"></path>
+        <path d="M 0 490 C 420 490, 620 300, 980 300" stroke="#1E6BFF" stroke-opacity=".35"></path>
+      </g>
+      <circle cx="980" cy="300" r="7" fill="#EAF2FF"></circle>
+      <circle cx="980" cy="300" r="22" fill="none" stroke="#5B96FF" stroke-opacity=".5"></circle>
+    </svg>
+    <div class="flow" aria-hidden="true">
+      <span class="fd" style="offset-path: path('M 0 40 C 400 40, 600 300, 980 300'); background: #5B96FF; box-shadow: 0 0 10px 2px #5B96FF; animation-duration: 4.6s; animation-delay: -0.0s;"></span>
+      <span class="fd" style="offset-path: path('M 0 40 C 400 40, 600 300, 980 300'); background: #5B96FF; box-shadow: 0 0 10px 2px #5B96FF; animation-duration: 4.6s; animation-delay: -2.3s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 90 C 420 90, 620 300, 980 300'); background: #2FD3EE; box-shadow: 0 0 10px 2px #2FD3EE; animation-duration: 5.4s; animation-delay: -0.73s;"></span>
+      <span class="fd" style="offset-path: path('M 0 90 C 420 90, 620 300, 980 300'); background: #2FD3EE; box-shadow: 0 0 10px 2px #2FD3EE; animation-duration: 5.4s; animation-delay: -3.43s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 140 C 440 140, 640 300, 980 300'); background: #9D93FF; box-shadow: 0 0 10px 2px #9D93FF; animation-duration: 4.2s; animation-delay: -1.46s;"></span>
+      <span class="fd" style="offset-path: path('M 0 140 C 440 140, 640 300, 980 300'); background: #9D93FF; box-shadow: 0 0 10px 2px #9D93FF; animation-duration: 4.2s; animation-delay: -3.56s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 190 C 460 190, 660 300, 980 300'); background: #3DDBA8; box-shadow: 0 0 10px 2px #3DDBA8; animation-duration: 5.0s; animation-delay: -2.19s;"></span>
+      <span class="fd" style="offset-path: path('M 0 190 C 460 190, 660 300, 980 300'); background: #3DDBA8; box-shadow: 0 0 10px 2px #3DDBA8; animation-duration: 5.0s; animation-delay: -4.69s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 240 C 480 240, 680 300, 980 300'); background: #5B96FF; box-shadow: 0 0 10px 2px #5B96FF; animation-duration: 4.8s; animation-delay: -2.92s;"></span>
+      <span class="fd" style="offset-path: path('M 0 240 C 480 240, 680 300, 980 300'); background: #5B96FF; box-shadow: 0 0 10px 2px #5B96FF; animation-duration: 4.8s; animation-delay: -0.52s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 290 C 500 290, 700 300, 980 300'); background: #BFD4FF; box-shadow: 0 0 10px 2px #BFD4FF; animation-duration: 4.0s; animation-delay: -3.65s;"></span>
+      <span class="fd" style="offset-path: path('M 0 290 C 500 290, 700 300, 980 300'); background: #BFD4FF; box-shadow: 0 0 10px 2px #BFD4FF; animation-duration: 4.0s; animation-delay: -1.65s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 340 C 480 340, 680 300, 980 300'); background: #2FD3EE; box-shadow: 0 0 10px 2px #2FD3EE; animation-duration: 5.2s; animation-delay: -4.38s;"></span>
+      <span class="fd" style="offset-path: path('M 0 340 C 480 340, 680 300, 980 300'); background: #2FD3EE; box-shadow: 0 0 10px 2px #2FD3EE; animation-duration: 5.2s; animation-delay: -1.78s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 390 C 460 390, 660 300, 980 300'); background: #9D93FF; box-shadow: 0 0 10px 2px #9D93FF; animation-duration: 4.4s; animation-delay: -0.71s;"></span>
+      <span class="fd" style="offset-path: path('M 0 390 C 460 390, 660 300, 980 300'); background: #9D93FF; box-shadow: 0 0 10px 2px #9D93FF; animation-duration: 4.4s; animation-delay: -2.91s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 440 C 440 440, 640 300, 980 300'); background: #3DDBA8; box-shadow: 0 0 10px 2px #3DDBA8; animation-duration: 5.6s; animation-delay: -0.24s;"></span>
+      <span class="fd" style="offset-path: path('M 0 440 C 440 440, 640 300, 980 300'); background: #3DDBA8; box-shadow: 0 0 10px 2px #3DDBA8; animation-duration: 5.6s; animation-delay: -3.04s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="fd" style="offset-path: path('M 0 490 C 420 490, 620 300, 980 300'); background: #5B96FF; box-shadow: 0 0 10px 2px #5B96FF; animation-duration: 4.9s; animation-delay: -1.67s;"></span>
+      <span class="fd" style="offset-path: path('M 0 490 C 420 490, 620 300, 980 300'); background: #5B96FF; box-shadow: 0 0 10px 2px #5B96FF; animation-duration: 4.9s; animation-delay: -4.12s; width: 4px; height: 4px; margin: -2px 0 0 -2px;"></span>
+      <span class="hubring"></span>
+      <span class="hubring h2"></span>
+    </div>
+    <div class="wrap" style="position: relative; padding-top: 112px; padding-bottom: 96px">
+      <h2 class="d rv" style="margin: 0; max-width: 620px; font-size: 46px; line-height: 1.06; font-weight: 300; color: #FFFFFF">Built for the hours you’re not there. <span style="color: #A9BBD8">Every app, every lane, one inbox that never sleeps.</span></h2>
+      <div class="stats" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 150px; padding-top: 28px; border-top: 1px solid #22375C">
+        <div class="stat rv"><b>8 sec</b><span style="color: #A9BBD8; font-size: 14px">typical first reply</span></div>
+        <div class="stat rv l1"><b>24/7</b><span style="color: #A9BBD8; font-size: 14px">including holidays</span></div>
+        <div class="stat rv l2"><b>6 apps</b><span style="color: #A9BBD8; font-size: 14px">in one inbox, calls coming soon</span></div>
+        <div class="stat rv l2"><b>4 lanes</b><span style="color: #A9BBD8; font-size: 14px">sales, booking, inquiry, support</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Story list: sample businesses, each a demo -->
+  <section>
+    <div class="wrap rails" style="padding-top: 104px; padding-bottom: 104px">
+      <div class="two" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: start">
+        <h2 class="d rv" style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 400">See it with your kind of business. <span style="color: #5E7090">Same Juno, its own answers.</span></h2>
+        <div style="border-top: 1px solid #E1E8F2">
+          <a class="row rv" href="demo/?biz=shop#demo" style="display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 16px; padding: 18px 8px; border-bottom: 1px solid #E1E8F2; color: #0B1F3A; text-decoration: none">
+            <span class="d" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #8A5A2B; color: #FFFFFF; font-weight: 700; font-size: 18px">L</span>
+            <span><b>Linen &amp; Oak</b> <span style="color: #4A5D7A">takes orders and payments overnight, and passes bulk quotes to sales.</span></span>
+            <span style="font-weight: 600; color: #1550CC; white-space: nowrap">Try it →</span>
+          </a>
+          <a class="row rv l1" href="demo/?biz=cafe#demo" style="display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 16px; padding: 18px 8px; border-bottom: 1px solid #E1E8F2; color: #0B1F3A; text-decoration: none">
+            <span class="d" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #B4532A; color: #FFFFFF; font-weight: 700; font-size: 18px">M</span>
+            <span><b>Moon Bean Café</b> <span style="color: #4A5D7A">books tables with a deposit, and sends cake orders to the kitchen.</span></span>
+            <span style="font-weight: 600; color: #1550CC; white-space: nowrap">Try it →</span>
+          </a>
+          <a class="row rv l2" href="demo/?biz=clinic#demo" style="display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 16px; padding: 18px 8px; border-bottom: 1px solid #E1E8F2; color: #0B1F3A; text-decoration: none">
+            <span class="d" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #0E7A7A; color: #FFFFFF; font-weight: 700; font-size: 18px">S</span>
+            <span><b>Smile Dental</b> <span style="color: #4A5D7A">books cleanings, and keeps pain questions with the dentist.</span></span>
+            <span style="font-weight: 600; color: #1550CC; white-space: nowrap">Try it →</span>
+          </a>
+          <a class="row rv l2" href="demo/?biz=hotel#demo" style="display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 16px; padding: 18px 8px; border-bottom: 1px solid #E1E8F2; color: #0B1F3A; text-decoration: none">
+            <span class="d" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #3F6B4E; color: #FFFFFF; font-weight: 700; font-size: 18px">M</span>
+            <span><b>Mist Hill Lodge</b> <span style="color: #4A5D7A">answers room questions at 3am, and passes booking requests to the front desk.</span></span>
+            <span style="font-weight: 600; color: #1550CC; white-space: nowrap">Try it →</span>
+          </a>
+          <p style="margin: 12px 8px 0; font-size: 13px; color: #5E7090">Sample businesses, with sample chats.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="border-top: 1px solid #E6ECF5; scroll-margin-top: 24px">
+    <div class="wrap rails" style="padding-top: 104px; padding-bottom: 104px">
+      <div class="two" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: start">
+        <h2 class="d rv" style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 400">Questions owners ask. <span style="color: #5E7090">Short answers, before you write to us.</span></h2>
+        <div class="faq" style="border-top: 1px solid #E1E8F2">
+          <details class="rv"><summary>Do my customers need to download anything? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>No. They keep messaging you on LINE, WhatsApp, Messenger, Instagram, Telegram or TikTok. Their messages land in your Nightdesk inbox, and replies go back through the same app.</p></details>
+          <details class="rv"><summary>What do I need to get started? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>The business accounts you already have, such as a LINE Official Account, a WhatsApp Business number or a Facebook Page. We connect them, load your products, prices and policies, and set things up with your team.</p></details>
+          <details class="rv"><summary>What if Juno doesn’t know the answer? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>It passes the chat to your team and tells the customer someone will reply shortly. It does the same for complaints, refunds, large orders, or when a customer asks for a person. You decide what Juno answers itself and what it leaves to you.</p></details>
+          <details class="rv"><summary>Can my team still reply themselves? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>Yes. Anyone on your team can take over a chat at any time. You can also switch Juno’s replies off and use Nightdesk as one shared inbox.</p></details>
+          <details class="rv"><summary>Which languages does Juno reply in? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>The customer’s own. A message in Thai gets a reply in Thai, and one in English gets a reply in English.</p></details>
+          <details class="rv"><summary>Who can see our customers’ chats? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>Your chats are kept in your own Nightdesk workspace, and only the people you invite to your team can sign in and read them. To write a reply, Juno sends the conversation to an outside AI service. Our <a href="privacy/" style="color: #1550CC; font-weight: 600; text-decoration: none">privacy policy</a> has the details, including your rights under the PDPA.</p></details>
+          <details class="rv"><summary>Does Nightdesk work for hotels? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>Yes, for guesthouses and small independent hotels. Juno answers questions about rooms, prices, check-in and transfers, asks for dates and guest numbers, and passes each booking request to your front desk to confirm. It doesn’t connect to your property system or check live room availability.</p></details>
+          <details class="rv"><summary>How much does it cost? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>It depends on which chat apps you connect and how many chats come in. <a href="#pricing" style="color: #1550CC; font-weight: 600; text-decoration: none">Ask for pricing</a> and we’ll send you a quote.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Close -->
+  <section id="contact" style="border-top: 1px solid #E6ECF5; background: #F6F9FE">
+    <div class="wrap rails" style="padding-top: 96px; padding-bottom: 96px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px">
+      <h2 class="d rv" style="margin: 0; max-width: 640px; font-size: 50px; line-height: 1.04; font-weight: 300">Bring every chat into one place. <span style="color: #5E7090">Start with the apps your customers already use.</span></h2>
+      <div style="display: grid; gap: 14px; justify-items: start">
+        <p style="margin: 0; max-width: 380px; color: #4A5D7A">Shops, restaurants, clinics, guesthouses, small hotels and services. We set it up with your team, load your products, prices and policies, and connect your chat apps in about a week.</p>
+        <p id="pricing" style="scroll-margin-top: 140px; margin: 0; max-width: 380px; padding: 14px 16px; border: 1px solid #DCE5F2; border-radius: 10px; background: #FFFFFF; color: #4A5D7A; font-size: 15px"><b style="color: #0B1F3A">Pricing</b> depends on which chat apps you connect and how many chats come in. Tell us about your business and we'll send you a quote. <a href="mailto:triplettrj@gmail.com?subject=Nightdesk%20pricing&amp;body=Business%20name%3A%0AWhat%20you%20do%3A%0AChat%20apps%20you%20use%3A%0ARoughly%20how%20many%20chats%20a%20day%3A%0A" style="color: #1550CC; font-weight: 600; text-decoration: none; white-space: nowrap">Ask for pricing ›</a></p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px">
+          <a class="btn p" href="mailto:triplettrj@gmail.com?subject=Nightdesk">Talk to us <span class="ar" aria-hidden="true">›</span></a>
+          <a class="btn s" href="demo/#demo">Watch a day in the inbox</a>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: #4A5D7A">Or write to <span id="mail" style="color: #0B1F3A; font-weight: 600">triplettrj@gmail.com</span> <button type="button" id="copyMail" style="font: 600 13px Inter, system-ui, sans-serif; color: #1550CC; background: none; border: 0; padding: 6px 4px; cursor: pointer">Copy</button></p>
+      </div>
+    </div>
+  </section>
+  <footer class="wrap" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding-top: 28px; padding-bottom: 36px; font-size: 13px; color: #4A5D7A">
+    <span class="d" style="font-weight: 700; font-size: 16px; color: #0B1F3A">Nightdesk</span>
+    <span>Customer chat for any business</span>
+    <a href="mobile/" style="color: #4A5D7A">Watch one night</a>
+    <a href="demo/#demo" style="color: #4A5D7A">Watch a day in the inbox</a>
+    <a href="#pricing" style="color: #4A5D7A">Pricing</a>
+    <a href="#faq" style="color: #4A5D7A">FAQ</a>
+    <a href="#contact" style="color: #4A5D7A">Contact</a>
+    <a href="privacy/" style="color: #4A5D7A">Privacy</a>
+    <a href="terms/" style="color: #4A5D7A">Terms</a>
+    <span style="margin-left: auto">© 2026 Nightdesk</span>
+  </footer>
+</div>
+<script>
+/* Hero gradient: Nightdesk's own WebGL shader in the lane colours (simplex noise by Ian McEwan / Ashima Arts, MIT). */
+(function () {
+  var canvas = document.getElementById('heroGl');
+  var gl = canvas && canvas.getContext('webgl', { antialias: false });
+  if (!gl) return; // the band keeps its CSS gradient
+  var FS = [
+    'precision mediump float;uniform vec2 r;uniform float t;',
+    'vec3 m289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 m289(vec4 x){return x-floor(x*(1./289.))*289.;}',
+    'vec4 pm(vec4 x){return m289(((x*34.)+1.)*x);}vec4 ti(vec4 r){return 1.79284291400159-.85373472095314*r;}',
+    'float sn(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);',
+    'vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;',
+    'i=m289(i);vec4 p=pm(pm(pm(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));',
+    'float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);',
+    'vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);',
+    'vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;',
+    'vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 nm=ti(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));',
+    'p0*=nm.x;p1*=nm.y;p2*=nm.z;p3*=nm.w;vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;',
+    'return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}',
+    // Long ribbons of colour tilted about 14 degrees, bent by slow layered waves, with a sheen on each crest.
+    'void main(){vec2 uv=gl_FragCoord.xy/r;vec2 p=vec2(uv.x*r.x/r.y,uv.y);',
+    'vec2 q=mat2(.970,.242,-.242,.970)*p;',
+    'float k1=q.x*1.5+t*.42,k2=q.x*2.7-t*.31+1.3,k3=q.x*.8+t*.19+4.;',
+    'float h=sin(k1)*.16+sin(k2)*.07+sin(k3)*.12+sn(vec3(q*vec2(.5,1.1),t*.045))*.2;',
+    'float dh=cos(k1)*.24+cos(k2)*.19+cos(k3)*.1;',
+    'float y=q.y+h;',
+    'float f1=sn(vec3(q.x*.45,y*1.5,t*.04));',
+    'float f2=sn(vec3(q.x*.6+7.,y*1.9,t*.035+5.));',
+    'float f3=sn(vec3(q.x*.35-3.,y*1.2,t*.03+9.));',
+    'vec3 navy=vec3(.039,.086,.231);vec3 cob=vec3(.118,.42,1.);vec3 vio=vec3(.416,.36,1.);vec3 cy=vec3(0.,.64,.77);vec3 gr=vec3(.07,.72,.53);vec3 sky=vec3(.62,.78,1.);',
+    // b runs from night navy (top left, behind the headline) to light sky (bottom right); the waves bend every band.
+    'float b=.62*uv.x-.62*(y-.5)+.36+f1*.16+f2*.07;',
+    'vec3 c=navy;',
+    'c=mix(c,vio,smoothstep(.12,.32,b));',
+    'c=mix(c,cob,smoothstep(.3,.5,b));',
+    'c=mix(c,cy,smoothstep(.55,.72,b+f3*.06));',
+    'c=mix(c,gr,smoothstep(.74,.9,b));',
+    'c=mix(c,sky,smoothstep(.9,1.08,b)*.85);',
+    'float sheen=smoothstep(-.1,1.,dh*.9+.45);',
+    'c*=.86+.2*sheen;',
+    'c+=sky*pow(sheen,4.)*.2*smoothstep(.35,1.,uv.x);',
+    'c=mix(c,navy,(1.-smoothstep(.12,.66,uv.x))*.72);',
+    // On tall (phone) screens the headline spans the full width, so darken where the text sits instead.
+    'c=mix(c,navy,(1.-smoothstep(.6,1.2,r.x/r.y))*.62*smoothstep(.28,.75,uv.y));',
+    'c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;',
+    'gl_FragColor=vec4(c,1.);}'
+  ].join('\n');
+  function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
+  var v = sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'), f = sh(gl.FRAGMENT_SHADER, FS);
+  if (!v || !f) return;
+  var pr = gl.createProgram(); gl.attachShader(pr, v); gl.attachShader(pr, f); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var t0 = performance.now(), raf = 0, visible = true;
+  function draw(now) {
+    raf = 0;
+    var d = Math.min(window.devicePixelRatio || 1, 1.5);
+    var w = Math.max(1, Math.round(canvas.clientWidth * d)), h = Math.max(1, Math.round(canvas.clientHeight * d));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+    gl.uniform2f(uR, w, h); gl.uniform1f(uT, 12 + (now - t0) / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!reduce && visible && !document.hidden) raf = requestAnimationFrame(draw);
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(draw); }
+  kick();
+  // Pause while the hero is off screen or the tab is hidden.
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) kick(); }).observe(canvas);
+  document.addEventListener('visibilitychange', kick);
+  window.addEventListener('resize', kick);
+})();
+
+/* One dropdown that slides and resizes between menus. */
+(function () {
+  var area = document.getElementById('navArea'), drop = document.getElementById('ndMenu');
+  if (!area || !drop) return;
+  var nub = drop.querySelector('.nub'), SIZES = { product: [600, 232], channels: [380, 210], demo: [340, 148] }, cur = null, closeT = 0;
+  var btns = area.querySelectorAll('[data-menu]');
+  function open(menu, btn) {
+    clearTimeout(closeT);
+    var nr = area.getBoundingClientRect(), r = btn.getBoundingClientRect(), w = SIZES[menu][0];
+    var mid = r.left - nr.left + r.width / 2, left = Math.max(0, Math.min(mid - w / 2, nr.width - w));
+    var first = !cur;
+    if (first) drop.style.transition = 'opacity .18s ease, transform .18s ease'; // first open: appear in place, no slide
+    // Size the box to what the menu holds, so wrapped lines and larger text never get cut off.
+    var pane = drop.querySelector('[data-pane="' + menu + '"]'), wasHidden = pane.hidden;
+    pane.style.width = w + 'px'; pane.hidden = false;
+    var h = Math.max(pane.offsetHeight, 60) || SIZES[menu][1];
+    pane.hidden = wasHidden;
+    drop.style.left = left + 'px'; drop.style.width = w + 'px'; drop.style.height = h + 'px';
+    nub.style.left = (mid - left - 6) + 'px';
+    drop.style.opacity = 1; drop.style.visibility = 'visible'; drop.style.transform = 'none';
+    if (first) { void drop.offsetWidth; drop.style.transition = ''; }
+    drop.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== menu; });
+    btns.forEach(function (b) { b.setAttribute('aria-expanded', String(b === btn)); });
+    cur = menu;
+  }
+  function close() {
+    if (!cur) return;
+    drop.style.opacity = 0; drop.style.visibility = 'hidden'; drop.style.transform = 'translateY(-6px)';
+    btns.forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+    cur = null;
+  }
+  btns.forEach(function (b) {
+    var m = b.dataset.menu;
+    b.addEventListener('mouseenter', function () { open(m, b); });
+    b.addEventListener('focus', function () { open(m, b); });
+    b.addEventListener('click', function () { cur === m ? close() : open(m, b); });
+  });
+  area.addEventListener('mouseleave', function () { closeT = setTimeout(close, 120); });
+  area.addEventListener('mouseenter', function () { clearTimeout(closeT); });
+  area.querySelectorAll('[data-close]').forEach(function (a) { a.addEventListener('mouseenter', close); });
+  drop.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && cur) { var b = area.querySelector('[aria-expanded="true"]'); close(); if (b) b.focus(); }
+  });
+  document.addEventListener('click', function (e) { if (cur && !area.contains(e.target)) close(); });
+  area.addEventListener('focusout', function (e) { if (!area.contains(e.relatedTarget)) close(); });
+})();
+
+/* Hero inbox: the live call's timer keeps counting. */
+(function () {
+  var el = document.getElementById('heroCall');
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var t = 42;
+  setInterval(function () { t = t >= 179 ? 6 : t + 1; el.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }, 1000);
+})();
+
+/* Flow picture: every chat app → Juno (the one AI) → your team's inboxes.
+   One message at a time, in four steps shown above the picture: it arrives from its app, Juno reads it,
+   Juno sorts it into a lane, then Juno replies (a blue streak runs back to the app) or the lane's owner takes it.
+   Everything not part of the current step dims. */
+(function () {
+  var svg = document.getElementById('flowSvg');
+  if (!svg) return;
+  // Links to #flow scroll by the card's real position (the browser's own jump measures it mid slide-in
+  // and lands about 30px low). If the whole card won't fit in the window, land on the steps instead,
+  // so the steps, the caption and the whole picture are on screen together.
+  var flCard = document.getElementById('flow');
+  function toFlow(smooth) {
+    var y = 0, el = flCard; while (el) { y += el.offsetTop; el = el.offsetParent; }
+    var c = flCard.getBoundingClientRect(), st = flCard.querySelector('.fl-steps').getBoundingClientRect(), pic = svg.getBoundingClientRect();
+    var top = y - 24;
+    if (pic.bottom - c.top + 24 > window.innerHeight) top = y + (st.top - c.top) - 14;
+    window.scrollTo({ top: Math.max(0, top), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#flow"]');
+    if (!a || !flCard || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); toFlow(true);
+    if (location.hash !== '#flow') history.pushState(null, '', '#flow');
+  });
+  if (location.hash === '#flow' && flCard) window.addEventListener('load', function () { toFlow(false); });
+  var NS = 'http://www.w3.org/2000/svg';
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var narrow = matchMedia('(max-width: 720px)');
+  var log = document.getElementById('flLog'), botEl = document.getElementById('flBot'), teamEl = document.getElementById('flTeam');
+  var CH = { line: ['L', '#06A847', 'LINE'], wa: ['W', '#169C4A', 'WhatsApp'], ig: ['I', '#C1306C', 'Instagram'], fb: ['M', '#0A6FE0', 'Messenger'], tt: ['T', '#111111', 'TikTok'], web: ['W', '#1E6BFF', 'Website'] };
+  var CHS = ['line', 'wa', 'ig', 'fb', 'tt', 'web'];
+  // name, colour, light tint for the streak's bright head
+  var LANES = { sales: ['Sales', '#1E6BFF', '#9CC0FF'], booking: ['Booking', '#00A3C4', '#7FDDEE'], inquiry: ['Inquiry', '#6A5CFF', '#B7AEFF'], support: ['Support', '#12B886', '#7FE5C6'] };
+  var LK = ['sales', 'booking', 'inquiry', 'support'];
+  var PEOPLE = { sales: [['Mai', '#D9738C'], ['Kai', '#5FA8A0']], booking: [['Ann', '#E09A4F'], ['Pim', '#7B8BA8']], inquiry: [['Nok', '#A07CC5']], support: [['Sara', '#4E9BD1'], ['Tom', '#B5866A']] };
+  // app, customer, message, lane, team member who takes it (none = Juno replies), why it needs a person
+  var EVENTS = [
+    ['line', 'Nicha', 'Is size M back in stock?', 'sales'],
+    ['fb', 'Kenji', 'Price for 10 tables for our café?', 'sales', 'Mai', 'A bulk order needs a quote.'],
+    ['wa', 'Somchai', 'Can I move my delivery to Saturday?', 'booking'],
+    ['tt', 'Ploy', 'Is this the same one from the video?', 'inquiry'],
+    ['wa', 'Lena', 'My order arrived broken', 'support', 'Sara', 'A broken item needs a person.'],
+    ['web', 'Arun', 'Table for 4 at 7pm tonight?', 'booking'],
+    ['ig', 'Emma', 'How much is the bag in your last post?', 'sales'],
+    ['tt', 'Yui', 'Can 12 of us come for a birthday?', 'booking', 'Ann', 'A big group needs someone to confirm.'],
+    ['line', 'Beam', 'Do you deliver to Phuket?', 'inquiry'],
+    ['ig', 'Mika', 'Can I return it if it doesn’t fit?', 'support'],
+    ['web', 'Dao', 'Need 30 shirts with our logo', 'sales', 'Kai', 'A custom order needs a quote.'],
+    ['fb', 'Joe', 'Are you open on Monday?', 'inquiry'],
+    ['wa', 'Krit', 'Where is my order #4810?', 'support'],
+    ['line', 'Fah', 'Can I pay by QR?', 'inquiry']
+  ];
+  var counts = { sales: 14, booking: 9, inquiry: 12, support: 7 }, bot = 30, team = 12;
+  var EASE = [0.45, 0, 0.2, 1], EASE_CSS = 'cubic-bezier(.45,0,.2,1)', OUT = 'cubic-bezier(.2,.8,.2,1)';
+  var S = null, gen = 0;
+
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function txt(s, attrs, parent) { var t = el('text', attrs, parent); t.textContent = s; return t; }
+  function curve(p) { return 'M' + p[0] + ' C' + p[1] + ' ' + p[2] + ' ' + p[3]; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  // When does an eased animation reach progress p? (so Juno pulses exactly as the streak arrives)
+  function timeAt(p) {
+    for (var i = 1; i <= 200; i++) { var t = i / 200, m = 1 - t; if (3 * m * m * t * EASE[1] + 3 * m * t * t * EASE[3] + t * t * t >= p) return 3 * m * m * t * EASE[0] + 3 * m * t * t * EASE[2] + t * t * t; }
+    return 1;
+  }
+
+  function build() {
+    gen++;
+    var tall = narrow.matches, W = tall ? 360 : 1000, H = tall ? 540 : 450;
+    svg.textContent = '';
+    svg.removeAttribute('data-app'); svg.removeAttribute('data-lane');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var defs = el('defs', {}, svg);
+    defs.innerHTML = '<filter id="flGlow" filterUnits="userSpaceOnUse" x="-60" y="-60" width="' + (W + 120) + '" height="' + (H + 120) + '"><feGaussianBlur stdDeviation="4"/></filter>' +
+      '<radialGradient id="flHalo"><stop offset="0" stop-color="#3D7BFF" stop-opacity=".5"/><stop offset="1" stop-color="#3D7BFF" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="flHub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82FF"/><stop offset="1" stop-color="#6A5CFF"/></linearGradient>';
+    var gTrk = el('g', {}, svg), gFx = el('g', {}, svg), gN = el('g', {}, svg);
+    var hub = tall ? { x: 180, y: 250, r: 36 } : { x: 500, y: 225, r: 44 };
+    S = { tall: tall, hub: hub, fx: gFx, inP: [], outP: [], badges: [], lanes: {} };
+
+    function track(pts, k, app) {
+      var d = curve(pts), rd = curve(pts.slice().reverse()), tag = k ? ' k k-' + k : ' a a-' + app;
+      var base = el('path', { d: d, class: 'trk' + tag }, gTrk);
+      if (k) base.style.stroke = rgba(LANES[k][1], 0.35);
+      var amb = el('path', { d: d, class: 'amb' + (k ? ' o' : '') + tag }, gTrk);
+      if (k) amb.style.stroke = rgba(LANES[k][2], 0.55);
+      return { d: d, rd: rd, len: base.getTotalLength() };
+    }
+
+    // Column headings
+    if (tall) {
+      txt('CHAT APPS', { x: 180, y: 14, 'text-anchor': 'middle', class: 'colh' }, gN);
+      txt('ONE AI', { x: hub.x + hub.r + 16, y: hub.y - 3, class: 'colh' }, gN);
+      txt('ASSISTANT', { x: hub.x + hub.r + 16, y: hub.y + 12, class: 'colh' }, gN);
+      txt('YOUR TEAM’S INBOXES', { x: 180, y: 522, 'text-anchor': 'middle', class: 'colh' }, gN);
+    } else {
+      txt('CHAT APPS', { x: 69, y: 22, class: 'colh' }, gN);
+      txt('ONE AI ASSISTANT', { x: hub.x, y: 22, 'text-anchor': 'middle', class: 'colh' }, gN);
+      txt('YOUR TEAM’S INBOXES', { x: 700, y: 22, class: 'colh' }, gN);
+      txt('sorts · replies · hands over', { x: hub.x, y: hub.y + hub.r + 34, 'text-anchor': 'middle', class: 'lbl', 'font-size': 12.5, opacity: 0.6 }, gN);
+    }
+
+    // Chat apps
+    CHS.forEach(function (key, i) {
+      var c = CH[key], x = tall ? 35 + i * 58 : 86, y = tall ? 50 : 75 + i * 60, s = tall ? 30 : 34;
+      S.inP.push(track(tall ? [[x, y + 19], [x, 150], [hub.x, 150], [hub.x, hub.y - hub.r]] : [[x + 112, y], [330, y], [350, hub.y], [hub.x - hub.r, hub.y]], null, key));
+      var g = el('g', { class: 'fx a a-' + key }, gN);
+      el('rect', { x: x - s / 2, y: y - s / 2, width: s, height: s, rx: tall ? 8 : 9, fill: c[1], stroke: key === 'tt' ? 'rgba(255,255,255,.35)' : 'none', 'stroke-width': 1 }, g);
+      if (key === 'web') { // a globe, so Website doesn't look like a second WhatsApp
+        var gr = tall ? 6.5 : 7.5, gs = { fill: 'none', stroke: '#fff', 'stroke-width': 1.5 };
+        el('circle', Object.assign({ cx: x, cy: y, r: gr }, gs), g);
+        el('ellipse', Object.assign({ cx: x, cy: y, rx: gr * 0.42, ry: gr }, gs), g);
+        el('path', Object.assign({ d: 'M' + (x - gr) + ' ' + y + 'h' + gr * 2 }, gs), g);
+      } else txt(c[0], { x: x, y: y + (tall ? 4.5 : 5), 'text-anchor': 'middle', fill: '#fff', 'font-size': tall ? 13 : 14, 'font-weight': 700 }, g);
+      el('title', {}, g).textContent = c[2];
+      if (!tall) txt(c[2], { x: x + 30, y: y + 5, class: 'lbl a a-' + key }, gN);
+      S.badges.push({ g: g, x: x, y: y, s: s });
+    });
+
+    // Juno: a breathing halo, a slow orbit and the core
+    el('circle', { cx: hub.x, cy: hub.y, r: hub.r * 2, fill: 'url(#flHalo)', class: 'halo' }, gN);
+    el('circle', { cx: hub.x, cy: hub.y, r: hub.r + 11, class: 'orbit' }, gN);
+    var core = el('g', { class: 'fx' }, gN);
+    el('circle', { cx: hub.x, cy: hub.y, r: hub.r, fill: 'url(#flHub)' }, core);
+    el('circle', { cx: hub.x, cy: hub.y, r: hub.r - 1, fill: 'none', stroke: 'rgba(255,255,255,.35)', 'stroke-width': 1 }, core);
+    txt('Juno', { x: hub.x, y: hub.y + (tall ? 5.5 : 6.5), 'text-anchor': 'middle', fill: '#fff', 'font-size': tall ? 15 : 18, 'font-weight': 700 }, core);
+    S.core = core;
+
+    // Your team's inboxes
+    LK.forEach(function (k, i) {
+      var L = LANES[k], g = el('g', { class: 'lane k-' + k }, gN), box, nameA, cnt, avY, avR, avX;
+      if (tall) {
+        var tx = 48 + i * 88;
+        S.outP.push(track([[hub.x, hub.y + hub.r], [hub.x, hub.y + hub.r + 60], [tx, 330], [tx, 392]], k));
+        box = { x: tx - 40, y: 392, width: 80, height: 96, rx: 14 };
+        nameA = { x: tx, y: 416, 'text-anchor': 'middle', 'font-size': 12 };
+        cnt = { clip: [tx - 30, 428, 60, 30], attrs: { x: tx, y: 451, 'text-anchor': 'middle', 'font-size': 21 } };
+        avY = 471; avR = 10; avX = function (j, n) { return tx + (j - (n - 1) / 2) * 18; };
+      } else {
+        var ly = 90 + i * 90;
+        S.outP.push(track([[hub.x + hub.r, hub.y], [630, hub.y], [620, ly], [700, ly]], k));
+        box = { x: 700, y: ly - 26, width: 250, height: 52, rx: 26 };
+        nameA = { x: 726, y: ly + 6, 'font-size': 16 };
+        cnt = { clip: [796, ly - 15, 80, 30], attrs: { x: 870, y: ly + 5.5, 'text-anchor': 'end', 'font-size': 15 } };
+        avY = ly; avR = 13; avX = function (j, n) { return 922 - (n - 1 - j) * 22; };
+      }
+      el('rect', Object.assign({ fill: 'rgba(255,255,255,.05)', stroke: L[1], 'stroke-width': 1.5 }, box), g);
+      var flash = el('rect', Object.assign({ fill: L[1], opacity: 0 }, box), g);
+      txt(L[0], Object.assign({ fill: '#fff', 'font-weight': 600 }, nameA), g);
+      var clipId = 'flClip-' + k;
+      el('rect', { x: cnt.clip[0], y: cnt.clip[1], width: cnt.clip[2], height: cnt.clip[3] }, el('clipPath', { id: clipId }, defs));
+      var cg = el('g', { 'clip-path': 'url(#' + clipId + ')' }, g);
+      var cAttrs = Object.assign({ fill: 'rgba(234,242,255,.78)', 'font-weight': 600, class: 'num' }, cnt.attrs);
+      var count = txt(String(counts[k]), cAttrs, cg);
+      var avatars = PEOPLE[k].map(function (p, j, all) {
+        var ag = el('g', { class: 'fx' }, g), cx = avX(j, all.length);
+        el('title', {}, ag).textContent = p[0];
+        el('circle', { cx: cx, cy: avY, r: avR, fill: p[1], stroke: '#0D2257', 'stroke-width': 2.5 }, ag);
+        txt(p[0][0], { x: cx, y: avY + avR * 0.36, 'text-anchor': 'middle', fill: '#fff', 'font-size': avR * 0.9, 'font-weight': 700 }, ag);
+        return { g: ag, x: cx, y: avY, r: avR, name: p[0] };
+      });
+      S.lanes[k] = { flash: flash, cg: cg, count: count, cAttrs: cAttrs, avatars: avatars, tag: tall ? [Math.max(58, Math.min(302, tx)), 374] : [825, ly - 41] };
+    });
+  }
+
+  /* ---------- effects ---------- */
+  // A streak: a soft glow, a fading tail and a bright head, all travelling together along a path.
+  function streak(p, back, color, head, dur, cls) {
+    var g0 = gen, len = p.len, tail = Math.min(130, len * 0.5), gap = len + tail + 60;
+    var layers = [[13, color, 0.75, 56, true], [5.5, color, 0.3, tail], [3.6, color, 0.62, tail * 0.55], [3.2, head, 1, 18]];
+    var done = layers.map(function (Ly) {
+      var a = { d: back ? p.rd : p.d, fill: 'none', stroke: Ly[1], 'stroke-width': Ly[0], 'stroke-linecap': 'round', opacity: Ly[2], 'stroke-dasharray': Ly[3] + ' ' + gap };
+      if (cls) a.class = cls;
+      if (Ly[4]) a.filter = 'url(#flGlow)';
+      var e = el('path', a, S.fx), s = Ly[3];
+      var an = e.animate([{ strokeDashoffset: s }, { strokeDashoffset: -len - tail + s }], { duration: dur, easing: EASE_CSS, fill: 'forwards' });
+      return an.finished.then(function () { e.remove(); }, function () { e.remove(); });
+    });
+    return { arrive: dur * timeAt(len / (len + tail)), done: Promise.all(done), gen: g0 };
+  }
+  function ripple(x, y, r, color, grow) {
+    var c = el('circle', { cx: x, cy: y, r: r, fill: 'none', stroke: color, 'stroke-width': 2, class: 'fx' }, S.fx);
+    c.animate([{ transform: 'scale(1)', opacity: 0.9 }, { transform: 'scale(' + (grow || 1.9) + ')', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.1,.6,.3,1)' }).finished.then(function () { c.remove(); });
+  }
+  function pop(e, amt) { e.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + (amt || 1.14) + ')' }, { transform: 'scale(1)' }], { duration: 420, easing: OUT }); }
+  function tick(b) {
+    var off = b.s / 2, g = el('g', { class: 'fx' }, S.fx), x = b.x + off - 1, y = b.y - off + 1, r = S.tall ? 7 : 8;
+    el('circle', { cx: x, cy: y, r: r, fill: '#12B886', stroke: '#0D2257', 'stroke-width': 2 }, g);
+    el('path', { d: 'M' + (x - r * 0.42) + ' ' + y + ' l' + r * 0.3 + ' ' + r * 0.3 + ' l' + r * 0.55 + ' -' + r * 0.6, fill: 'none', stroke: '#fff', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    g.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1, offset: 0.12 }, { transform: 'scale(1)', opacity: 1, offset: 0.2 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'scale(.6)', opacity: 0 }], { duration: 1700, easing: 'ease-out' }).finished.then(function () { g.remove(); });
+  }
+  function setCount(k) {
+    var L = S.lanes[k], old = L.count, t = txt(String(counts[k]), L.cAttrs, L.cg);
+    L.count = t;
+    if (reduce) { old.remove(); return; }
+    t.animate([{ transform: 'translateY(18px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 480, easing: OUT });
+    old.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-18px)', opacity: 0 }], { duration: 480, easing: OUT, fill: 'forwards' }).finished.then(function () { old.remove(); });
+  }
+  function bump(e, n) { e.textContent = n; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
+  function addLog(ev, instant, secs) {
+    var c = CH[ev[0]], L = LANES[ev[3]], who = ev[4];
+    var li = document.createElement('li');
+    var mark = ev[0] === 'web' ? '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.7" ry="6.5"/><path d="M1.5 8h13"/></svg>' : c[0];
+    li.innerHTML = '<span class="ch" style="background:' + c[1] + '">' + mark + '</span>' +
+      '<span class="q"><b>' + ev[1] + '</b>“' + ev[2] + '”</span>' +
+      '<span class="ln" style="background:' + rgba(L[1], 0.22) + ';color:' + L[2] + '">' + L[0] + '</span>' +
+      '<span class="out' + (who ? ' team' : '') + '">' + (who ? 'Sent to ' + who : 'Juno replied · ' + (secs || 5 + Math.floor(Math.random() * 7)) + ' s') + '</span>';
+    if (!instant) li.className = 'in';
+    log.insertBefore(li, log.firstChild);
+    while (log.children.length > 3) log.removeChild(log.lastChild);
+  }
+
+  // A small white label pinned in the picture ("Reading…", "Juno replied", "Mai takes over").
+  function label(x, y, text, color) {
+    var w = Math.round(text.length * 7.2 + 24), g = el('g', { class: 'fx' }, S.fx);
+    el('rect', { x: x - w / 2, y: y - 12, width: w, height: 24, rx: 12, fill: '#fff' }, g);
+    if (color) el('circle', { cx: x - w / 2 + 12, cy: y, r: 3.5, fill: color }, g);
+    txt(text, { x: x + (color ? 5 : 0), y: y + 4.5, 'text-anchor': 'middle', fill: '#0B1F3A', 'font-size': 12.5, 'font-weight': 600 }, g);
+    g.animate([{ transform: 'translateY(6px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: OUT });
+    return function () { g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished.then(function () { g.remove(); }); };
+  }
+
+  /* ---------- the four steps ---------- */
+  var stepsEl = document.getElementById('flSteps'), capBox = document.getElementById('flCapBox'), capN = document.getElementById('flCapN'), capT = document.getElementById('flCap');
+  var STEP_MS = [1300, 1300, 1450, 2000];
+  var paused = false;
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function setStep(i, html) {
+    [].forEach.call(stepsEl.children, function (li, j) {
+      li.className = j < i ? 'done' : j === i ? 'on' : '';
+      var u = li.querySelector('u'); u.style.transition = 'none'; u.style.width = j < i ? '100%' : '0%';
+    });
+    if (i >= 0) {
+      var u = stepsEl.children[i].querySelector('u'); void u.offsetWidth;
+      u.style.transition = 'width ' + STEP_MS[i] + 'ms linear'; u.style.width = '100%';
+      capN.textContent = paused ? 'Paused' : (i + 1) + ' / 4';
+      capT.innerHTML = html;
+      capBox.classList.remove('fresh'); void capBox.offsetWidth; capBox.classList.add('fresh');
+    }
+  }
+  function focus(app, lane) {
+    if (app) svg.dataset.app = app; else svg.removeAttribute('data-app');
+    if (lane) svg.dataset.lane = lane; else svg.removeAttribute('data-lane');
+  }
+  // Hold between steps while the pointer is over the picture.
+  async function gate(g0) { while (paused && g0 === gen) await sleep(120); return g0 === gen; }
+  function names(k) { var n = PEOPLE[k].map(function (p) { return p[0]; }); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0]; }
+
+  /* ---------- one message, start to finish ---------- */
+  async function play(ev) {
+    var g0 = gen, ci = CHS.indexOf(ev[0]), k = ev[3], li = LK.indexOf(k), who = ev[4], L = LANES[k], c = CH[ev[0]];
+    var b = S.badges[ci], appCls = 'a a-' + ev[0];
+
+    // 1 · The message arrives from its app.
+    setStep(0, '<span><b>' + esc(ev[1]) + '</b> asks on ' + c[2] + ': <span class="m">“' + esc(ev[2]) + '”</span></span>');
+    focus(ev[0], 'none');
+    pop(b.g, 1.18);
+    var s1 = streak(S.inP[ci], false, '#7FA8FF', '#FFFFFF', 1150, appCls);
+    await sleep(s1.arrive); if (g0 !== gen) return;
+    ripple(S.hub.x, S.hub.y, S.hub.r, '#A9C6FF', 1.7); pop(S.core, 1.08);
+    await sleep(STEP_MS[0] - s1.arrive); if (!await gate(g0)) return;
+
+    // 2 · Juno reads it.
+    setStep(1, '<span>Juno reads it. <span class="m">One AI assistant reads every message, whatever app it came from.</span></span>');
+    focus(ev[0], 'none');
+    var off = S.tall ? label(S.hub.x - S.hub.r - 52, S.hub.y, 'Reading…') : label(S.hub.x, S.hub.y - S.hub.r - 34, 'Reading…');
+    ripple(S.hub.x, S.hub.y, S.hub.r, '#A9C6FF', 1.5);
+    await sleep(650); if (g0 !== gen) return off();
+    ripple(S.hub.x, S.hub.y, S.hub.r, '#A9C6FF', 1.5); pop(S.core, 1.06);
+    await sleep(STEP_MS[1] - 650); off(); if (!await gate(g0)) return;
+
+    // 3 · Sorted into a lane: the lane is a team inbox, owned by people.
+    setStep(2, '<span>Sorted into <b style="color:' + L[1] + '">' + L[0] + '</b>. <span class="m">' + names(k) + (PEOPLE[k].length > 1 ? ' look' : ' looks') + ' after ' + L[0] + ' chats.</span></span>');
+    focus('none', k);
+    var s2 = streak(S.outP[li], false, L[1], L[2], 1000, 'k k-' + k);
+    await sleep(s2.arrive); if (g0 !== gen) return;
+    var lane = S.lanes[k];
+    lane.flash.animate([{ opacity: 0 }, { opacity: 0.3 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' });
+    counts[k]++; setCount(k);
+    await sleep(STEP_MS[2] - s2.arrive); if (!await gate(g0)) return;
+
+    // 4 · Juno answers in the same app, or the lane's owner takes over.
+    var secs = 5 + Math.floor(Math.random() * 7), drop;
+    if (who) {
+      setStep(3, '<span>Handed to <b>' + who + '</b>. <span class="m">' + esc(ev[5] || 'This one needs a person.') + ' Juno passes on the details.</span></span>');
+      focus('none', k);
+      var a = lane.avatars.filter(function (x) { return x.name === who; })[0] || lane.avatars[0];
+      ripple(a.x, a.y, a.r, '#F6C978', 2.1); pop(a.g, 1.25);
+      drop = label(lane.tag[0], lane.tag[1], who + ' takes over', '#F2B14C');
+      bump(teamEl, ++team);
+    } else {
+      setStep(3, '<span>Juno replied on ' + c[2] + ' in ' + secs + ' seconds. <span class="m">Nobody on your team had to step in.</span></span>');
+      focus(ev[0], k);
+      var s3 = streak(S.inP[ci], true, '#1E6BFF', '#CFE0FF', 1150, appCls);
+      await sleep(s3.arrive); if (g0 !== gen) return;
+      tick(b); pop(b.g, 1.1);
+      drop = S.tall ? label(Math.max(52, Math.min(308, b.x)), 96, 'Juno replied', '#12B886') : label(b.x + 175, b.y, 'Juno replied', '#12B886');
+      bump(botEl, ++bot);
+    }
+    addLog(ev, false, secs);
+    await sleep(who ? STEP_MS[3] : STEP_MS[3] - 900); drop();
+  }
+
+  build();
+  // Start with a short history so the log is never empty.
+  [EVENTS[11], EVENTS[12], EVENTS[13]].forEach(function (ev) { addLog(ev, true); });
+  narrow.addEventListener('change', build);
+  if (reduce) { capN.textContent = '4 steps'; return; }
+
+  // Hover pauses between steps, so a step can be read at leisure.
+  var stage = svg.parentNode;
+  stage.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { paused = true; capN.textContent = 'Paused'; } });
+  stage.addEventListener('pointerleave', function () { if (paused) { paused = false; var on = stepsEl.querySelector('.on'); capN.textContent = on ? ([].indexOf.call(stepsEl.children, on) + 1) + ' / 4' : '1 / 4'; } });
+
+  // One message after another; stop while off screen or in a background tab.
+  var ei = 0, running = false, visible = false;
+  async function run() {
+    if (running) return; running = true;
+    await sleep(250);
+    while (visible && !document.hidden) {
+      await play(EVENTS[ei++ % EVENTS.length]);
+      setStep(-1); focus(null, null);
+      await sleep(450);
+    }
+    running = false;
+  }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) run(); }, { threshold: 0.25 }).observe(svg);
+  else { visible = true; run(); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) run(); });
+})();
+
+/* Copy the contact address. */
+(function () {
+  var b = document.getElementById('copyMail'), m = document.getElementById('mail');
+  if (!b || !m) return;
+  b.addEventListener('click', function () {
+    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
+    var pick = function () { var r = document.createRange(); r.selectNodeContents(m); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; };
+    try { navigator.clipboard.writeText(m.textContent).then(done, pick); } catch (_) { pick(); }
+  });
+})();
+</script>
+</body>
+</html>
