@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nightdesk · one night of customer chats</title>
-<meta name="description" content="Scroll through one night of customer chats. Juno answers and takes the order while your phone stays asleep, and wakes it once, for the chat that needs a person.">
+<meta name="description" content="Scroll through one night of customer chats. Juno answers and collects the order while your phone stays asleep, and wakes it once, for the chat that needs a person.">
 <meta name="theme-color" content="#081428">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><rect x='2' y='3' width='16' height='4' rx='2' fill='%231E6BFF'/><rect x='6' y='9' width='18' height='4' rx='2' fill='%2300A3C4'/><rect x='2' y='15' width='13' height='4' rx='2' fill='%236A5CFF'/><rect x='9' y='21' width='15' height='4' rx='2' fill='%2312B886'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,8 +94,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .pcard .k { font-size: 11px; font-weight: 600; color: var(--p-ink-3); }
 .pcard b { font-size: 15px; }
 .pcard span { font-size: 13px; color: var(--p-ink-2); }
-.pcard .act, .pcard .ok { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 11px; padding: 9px; font-weight: 600; font-size: 14px; }
-.pcard .act { background: var(--p-primary); color: var(--p-on-primary); }
+.pcard .ok { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 11px; padding: 9px; font-weight: 600; font-size: 14px; }
 .pcard .ok { background: var(--p-ok-bg); color: var(--p-ok-ink); }
 .pcard .ok svg { width: 16px; height: 16px; }
 .c-input { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px 16px; border-top: 1px solid var(--p-line); background: var(--p-surface); }
@@ -563,11 +562,11 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       setup: { info: 'Prices, stock, delivery fees and the returns policy', person: 'Damaged items, returns and bulk orders go to Mai' },
       c1: { name: 'Nicha', ch: 'line', lane: 'sales', topic: 'the oak side table',
         ask: 'Hi! Is the oak side table still in stock? Could it arrive before Saturday?',
-        answer: 'Hi Nicha! Yes, 3 left in natural oak. Order tonight and it arrives on Friday. Shall I set one aside for you?',
+        answer: 'Hi Nicha! Yes, 3 left in natural oak. Order tonight and it arrives on Friday. Shall I pass your order to the team?',
         yes: 'Yes please, I’ll take one!',
-        hold: 'Done, it’s set aside for you. Here’s your order:',
-        card: { k: 'Order', item: 'Oak side table', detail: '1 × ฿2,400 · arrives Friday', done: 'Order confirmed' },
-        after: 'Thank you! Tracking comes on Thursday.' },
+        hold: 'Great! I’ve passed this to the team:',
+        card: { k: 'Order', item: 'Oak side table', detail: '1 × ฿2,400 · arrives Friday', done: 'Passed to the team' },
+        after: 'They’ll confirm your order here. Thank you!' },
       c2: { name: 'Kenji', ch: 'wa', lane: 'sales', topic: 'Bulk order',
         ask: 'Could you do 10 of these tables for our café? What would the price be?',
         q: 'Happy to check! When do you need them, and where should they go?',
@@ -576,13 +575,13 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         details: [['Quantity', '10 oak tables'], ['Needed by', 'the 20th'], ['Deliver to', 'Chiang Mai']],
         reply: 'Hi Kenji, Mai here. For 10 tables it’s ฿2,150 each with free delivery to Chiang Mai, there by the 18th. I’ll send a written quote tonight.',
         thanks: 'Perfect, thank you!' },
-      call: { name: 'Arun', lane: 'support', result: 'Juno booked a free pick-up for tomorrow.', lines: [
+      call: { name: 'Arun', lane: 'support', result: 'Juno passed the pick-up request to the team.', lines: [
         ['cust', 'Hi, can I still return a chair I bought last week?'],
-        ['juno', 'Yes, you can return anything within 14 days, and we pick it up for free. Shall I book the pick-up?'],
+        ['juno', 'Yes, you can return anything within 14 days, and we pick it up for free. Shall I ask the team to arrange the pick-up?'],
         ['cust', 'Yes, tomorrow morning please.'],
-        ['juno', 'Done. A driver will come tomorrow between 9 and 12. Goodbye!']] },
-      quiet: [['ig', 'Emma', 'Do you ship to Chiang Mai?', 'inquiry'], ['wa', 'Somchai', 'Where is my order #4810?', 'support'], ['fb', 'Ploy', 'Do you have it in walnut?', 'sales']],
-      sum: { chats: 23, calls: 2, team: 1, win: '3 orders · ฿7,200', lanes: { sales: 9, inquiry: 8, support: 5, booking: 1 } },
+        ['juno', 'Thank you. The team will message you to confirm the time. Goodbye!']] },
+      quiet: [['ig', 'Emma', 'Do you ship to Chiang Mai?', 'inquiry'], ['wa', 'Somchai', 'Can I return a chair?', 'support'], ['fb', 'Ploy', 'Do you have it in walnut?', 'sales']],
+      sum: { chats: 23, calls: 2, team: 1, win: '3 order requests', lanes: { sales: 9, inquiry: 8, support: 5, booking: 1 } },
       faq: [
         [['ship', 'deliver', 'delivery', 'phuket', 'bangkok', 'chiang'], 'We deliver anywhere in Thailand. It’s free over ฿1,500 and usually takes 2 to 3 days.'],
         [['walnut', 'colour', 'color', 'finish'], 'The side table comes in natural oak and walnut. Walnut is back in stock on the 15th.'],
@@ -597,11 +596,11 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       setup: { info: 'The menu, opening hours, delivery area and booking rules', person: 'Complaints, allergies and large group bookings go to Mai' },
       c1: { name: 'Nicha', ch: 'line', lane: 'booking', topic: 'a table for 6',
         ask: 'Hi! Do you have a table for 6 tomorrow at 7pm? One of us is vegan.',
-        answer: 'Hi Nicha! A table for 6 at 19:00 is free, and we have five vegan dishes. Shall I book it?',
-        yes: 'Yes please, book it!',
-        hold: 'Done, your table is booked. Here are the details:',
-        card: { k: 'Booking', item: 'Table for 6', detail: 'Tomorrow 19:00', done: 'Booking confirmed' },
-        after: 'See you tomorrow at 7. We’ll have the vegan menu ready.' },
+        answer: 'Hi Nicha! We take tables of 6, and we have five vegan dishes. Shall I ask the team to confirm 19:00?',
+        yes: 'Yes please!',
+        hold: 'Great! I’ve passed this to the team:',
+        card: { k: 'Booking', item: 'Table for 6', detail: 'Tomorrow 19:00', done: 'Passed to the team' },
+        after: 'They’ll confirm your table here. I’ve noted the vegan guest.' },
       c2: { name: 'Kenji', ch: 'wa', lane: 'sales', topic: 'Cake order',
         ask: 'Could you make a birthday cake for 20 people on Saturday?',
         q: 'We’d love to! Which flavour, and what should it say on top?',
@@ -616,11 +615,11 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         ['cust', 'Perfect, thanks!'],
         ['juno', 'See you tomorrow. Goodnight!']] },
       quiet: [['ig', 'Emma', 'Are you open on Mondays?', 'inquiry'], ['fb', 'Somchai', 'I left my umbrella last night', 'support'], ['go', 'Ploy', 'Is the matcha latte vegan?', 'inquiry']],
-      sum: { chats: 31, calls: 3, team: 1, win: '6 tables booked · 1 cake order', lanes: { booking: 14, inquiry: 9, sales: 5, support: 3 } },
+      sum: { chats: 31, calls: 3, team: 1, win: '6 table requests · 1 cake order', lanes: { booking: 14, inquiry: 9, sales: 5, support: 3 } },
       faq: [
         [['vegan', 'vegetarian', 'gluten', 'allerg'], 'Five dishes on our menu are vegan, and the kitchen can make most curries without gluten. Tell us about any allergy when you book.'],
         [['open', 'hour', 'monday', 'sunday', 'close'], 'We’re open every day from 8:00 to 22:00. The kitchen closes at 21:30.'],
-        [['book', 'table', 'reserv'], 'Happy to book a table. How many people, and what time?'],
+        [['book', 'table', 'reserv'], 'Which day, what time and how many people? The team will confirm your table.'],
         [['park', 'car'], 'There are six parking spaces behind the café, free for guests.'],
         [['wifi', 'wi-fi', 'laptop', 'socket'], 'Yes, free Wi-Fi, and the window tables have sockets.']
       ],
@@ -631,11 +630,11 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       setup: { info: 'Treatment prices, clinic hours, location and the cancellation policy', person: 'Pain, emergencies and anything medical go to Dr. Ann' },
       c1: { name: 'Nicha', ch: 'line', lane: 'booking', topic: 'a cleaning appointment',
         ask: 'Hi, is there a cleaning appointment this week?',
-        answer: 'Hi Nicha! Thursday 10:00 or Friday 16:30 are free. Which suits you?',
+        answer: 'Hi Nicha! We do cleanings Monday to Saturday. Which day and time suit you?',
         yes: 'Friday 16:30 please.',
-        hold: 'Booked! Here are your details:',
-        card: { k: 'Appointment', item: 'Cleaning with Dr. Ann', detail: 'Friday 16:30 · 45 minutes', btn: 'Add to calendar', done: 'Added to calendar' },
-        after: 'See you Friday! We’ll send a reminder the day before.' },
+        hold: 'Thank you! I’ve passed this to the team:',
+        card: { k: 'Appointment', item: 'Cleaning with Dr. Ann', detail: 'Friday 16:30 · 45 minutes', done: 'Passed to the team' },
+        after: 'They’ll confirm your time here.' },
       c2: { name: 'Kenji', ch: 'wa', lane: 'support', topic: 'Tooth pain',
         ask: 'One of my teeth hurts when I drink something cold. Is that serious?',
         q: 'Sorry to hear that. How long has it hurt, and is there any swelling?',
@@ -644,17 +643,17 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         details: [['Problem', 'pain with cold drinks'], ['For how long', 'about a week'], ['Swelling', 'none']],
         reply: 'Hi Kenji, Dr. Ann here. That sounds like sensitivity, which usually isn’t urgent. Can you come in Thursday at 10:00 so I can check it?',
         thanks: 'Yes, Thursday works. Thank you!' },
-      call: { name: 'Arun', lane: 'booking', result: 'Juno booked a cleaning for Thursday.', lines: [
+      call: { name: 'Arun', lane: 'booking', result: 'Juno passed the booking request to the team.', lines: [
         ['cust', 'Hi, how much is a cleaning? Is there anything this week?'],
-        ['juno', 'A cleaning is ฿1,200 and takes 45 minutes. Thursday at 14:00 is free. Shall I book it?'],
-        ['cust', 'Yes, please.'],
-        ['juno', 'Done, you’re booked for Thursday at 14:00. We’ll send a reminder. Goodbye!']] },
-      quiet: [['ig', 'Emma', 'How much is whitening?', 'inquiry'], ['fb', 'Somchai', 'Can I move my Tuesday visit?', 'booking'], ['go', 'Ploy', 'Do you take insurance?', 'inquiry']],
-      sum: { chats: 14, calls: 2, team: 1, win: '4 appointments booked', lanes: { booking: 6, inquiry: 5, support: 2, sales: 1 } },
+        ['juno', 'A cleaning is ฿1,200 and takes 45 minutes. Which day and time suit you?'],
+        ['cust', 'Thursday at 14:00, please.'],
+        ['juno', 'Thank you. The team will confirm your time. Goodbye!']] },
+      quiet: [['ig', 'Emma', 'How much is whitening?', 'inquiry'], ['fb', 'Somchai', 'Are you open on Saturday?', 'inquiry'], ['go', 'Ploy', 'Do you take insurance?', 'inquiry']],
+      sum: { chats: 14, calls: 2, team: 1, win: '4 appointment requests', lanes: { booking: 6, inquiry: 5, support: 2, sales: 1 } },
       faq: [
         [['pain', 'hurt', 'swell', 'bleed', 'broke', 'emergency', 'ache'], { hand: 'I’m sorry it hurts. I’ve passed this straight to Dr. Ann, so a dentist answers you, not me.' }],
         [['whiten'], 'Whitening is ฿6,500 for one visit of about an hour.'],
-        [['clean', 'check', 'scale'], 'A cleaning and check-up is ฿1,200 and takes 45 minutes. Thursday 10:00 is free this week.'],
+        [['clean', 'check', 'scale'], 'A cleaning and check-up is ฿1,200 and takes 45 minutes. Tell us a day and time, and the team will confirm it.'],
         [['insur', 'claim'], 'We accept most major insurers. Bring your card and we’ll handle the claim.'],
         [['open', 'hour', 'saturday', 'sunday'], 'We’re open Monday to Saturday, 9:00 to 18:00.']
       ],
@@ -702,7 +701,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       log: [
         [0, `This is ${c1.name}’s phone, messaging ${b.label} on ${CH[c1.ch][2]}. Scroll to play the night.`],
         [.045, 'Juno answered.'],
-        [.135, `${c1.name}: ${c1.card.done}.`],
+        [.135, `Juno passed ${c1.name}’s details to the team.`],
         [CALL.ring, `${b.call.name} called ${b.label}. Juno picked up, so your phone didn’t ring.`],
         ...b.quiet.map((q, i) => [QUIET[i], `${q[1]} asked “${q[2]}” on ${CH[q[0]][2]}. Juno answered.`]),
         [CALL.end, `Call with ${b.call.name} ended after ${mmss(CALL.secs)}. ${b.call.result}`],
@@ -713,7 +712,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         [.77, `${c2.name}: “${c2.thanks}”`],
         [.835, 'Your phone went back to sleep.'],
         [.92, `${b.sum.chats - 5} more chats overnight. Juno answered every one.`],
-        [.965, 'Morning summary is ready. Nothing is waiting.']
+        [.965, 'Morning summary is ready. Every customer got a reply.']
       ],
       marks: [
         // [where, label, colour, size]: size is '', 'big' or 'minor' (a small tick on phones).
@@ -729,12 +728,12 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   // The night in seven steps. Each starts just before its moment, so the title card leads into it.
   const STEPS = b => [
     [0, 'After hours', 'A customer asks at 22:41. Juno answers in seconds.'],
-    [.09, 'Done in the chat', `${b.c1.card.done}, and nobody had to wake up.`],
+    [.09, 'Details collected', `${b.c1.card.done}, and nobody had to wake up.`],
     [CALL.ring - .015, 'A phone call', 'Juno picks up, so your phone doesn’t ring.'],
     [.345, 'Needs a person', 'Juno collects the details and hands the chat to your team.'],
     [.495, 'Your phone wakes', 'Only for the one chat that needs you.'],
     [.665, 'You reply', 'Juno steps aside in that chat.'],
-    [.82, 'Morning', 'Juno answered the rest. Nothing is waiting.']
+    [.82, 'Morning', 'Juno answered the rest. Every customer got a reply.']
   ];
   let steps = [], lastStep = null, cardAnim = null;
   // The card shows for 2.2 s at most: about 0.26 s in, 1.55 s to read, 0.4 s out.
@@ -833,7 +832,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       if (m.who === 'cust') { html += `<div class="b me${pop}">${esc(m.text)}</div>`; last = 'cust'; return; }
       if (last !== m.who) html += `<span class="lab${pop}">${m.who === 'staff' ? `${esc(b.staff)} · ${esc(b.label)}` : 'Juno · AI assistant'}</span>`;
       last = m.who;
-      if (m.card) html += `<div class="pcard${pop}"><span class="k">${esc(m.card.k)}</span><b>${esc(m.card.item)}</b><span>${esc(m.card.detail)}</span>${s.cardDone ? `<span class="ok">${CHECK}${esc(m.card.done)}</span>` : m.card.btn ? `<span class="act">${esc(m.card.btn)}</span>` : ''}</div>`;
+      if (m.card) html += `<div class="pcard${pop}"><span class="k">${esc(m.card.k)}</span><b>${esc(m.card.item)}</b><span>${esc(m.card.detail)}</span>${s.cardDone ? `<span class="ok">${CHECK}${esc(m.card.done)}</span>` : ''}</div>`;
       else html += `<div class="b them${pop}">${esc(m.text)}</div>`;
     });
     if (s.typing) {
@@ -874,10 +873,10 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     if (s.view === 'summary') {
       app.style.setProperty('--iy', '100%');
       const total = b.sum.chats, max = Math.max(...Object.values(b.sum.lanes));
-      body.innerHTML = `<div class="sum"><p class="k">Last night · 22:00 to 07:30</p><h3>Good morning. Nothing is waiting.</h3>
+      body.innerHTML = `<div class="sum"><p class="k">Last night · 22:00 to 07:30</p><h3>Good morning. Every chat got a reply.</h3>
         <div class="tiles"><div><b>${total}</b><span>chats, plus ${b.sum.calls} calls</span></div><div><b>${total - b.sum.team}</b><span>answered by Juno</span></div>
-          <div><b>${b.sum.team}</b><span>answered by you</span></div><div><b>0</b><span>still waiting</span></div>
-          <div class="wide"><span>Done overnight</span><b>${esc(b.sum.win)}</b></div></div>
+          <div><b>${b.sum.team}</b><span>answered by you</span></div><div><b>0</b><span>without a reply</span></div>
+          <div class="wide"><span>Collected overnight</span><b>${esc(b.sum.win)}</b></div></div>
         <div class="bars">${Object.entries(b.sum.lanes).map(([k, n]) => `<div class="bar" style="--lc:var(--${k})"><span>${LANES[k]}</span><i style="--w:${Math.round(n / max * 100)}%"></i><em>${n}</em></div>`).join('')}</div></div>`;
       return;
     }

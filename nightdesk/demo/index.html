@@ -584,20 +584,20 @@ section { position: relative; }
     shop: {
       label: 'Online shop', name: 'Linen & Oak', offline: 'shop is closed',
       ask: 'Hi! Is the oak side table still in stock? Could it arrive before Saturday?',
-      answer: 'Hi Nicha! Yes, 3 left in natural oak. Order tonight and it arrives on Friday. Want me to set one aside for you?',
+      answer: 'Hi Nicha! Yes, 3 left in natural oak. Order tonight and it arrives on Friday. Want me to pass your order to the team?',
       th: ['สวัสดีค่ะ โต๊ะข้างเตียงไม้โอ๊คยังมีของไหมคะ', 'สวัสดีค่ะ ยังมีอยู่ 3 ตัวค่ะ ถ้าสั่งคืนนี้จะได้รับวันศุกร์ค่ะ'],
       ja: ['オークのサイドテーブルはまだ在庫がありますか？', 'はい、残り3点です。今夜ご注文いただければ金曜日にお届けします。'],
       inbox: [
-        ['line', 'Nicha', 'Is the oak side table in stock?', 'sales', 'Held'],
-        ['wa', 'Somchai', 'Where is my order #4810?', 'support', 'Answered'],
+        ['line', 'Nicha', 'Is the oak side table in stock?', 'sales', 'With team'],
+        ['wa', 'Somchai', 'Where is my order #4810?', 'support', 'With team'],
         ['ig', 'Emma', 'Do you ship to Chiang Mai?', 'inquiry', 'Answered'],
         ['fb', 'Kenji', 'Price for 10 tables?', 'sales', 'Quote sent'],
         ['tt', 'Ploy', 'Saw your video, how much?', 'sales', 'Answered']
       ],
       call: { name: 'Arun', lane: 'support', topic: 'Return a chair',
-        lines: ['Hi, can I still return a chair I bought last week?', 'Yes, you can return anything within 14 days, and we pick it up for free. Shall I book the pick-up?',
-          'Yes, tomorrow morning please.', 'Done. A driver will come tomorrow between 9 and 12. Goodbye!'],
-        summary: 'Wants to return a chair bought last week.', done: 'Pick-up booked for tomorrow, 9 to 12' },
+        lines: ['Hi, can I still return a chair I bought last week?', 'Yes, you can return anything within 14 days, and we pick it up for free. Shall I ask the team to arrange the pick-up?',
+          'Yes, tomorrow morning please.', 'Thank you. The team will message you to confirm the time. Goodbye!'],
+        summary: 'Wants to return a chair bought last week.', done: 'Pick-up request passed to the team' },
       hand: { ask: 'Could you do 10 of these for our café? What would the price be?', route: 'Sales lead · sent to your sales team',
         reply: 'For 10 tables we can do ฿2,150 each with free delivery. I’ll send a written quote tonight.', who: 'Mai · sales',
         after: 'Anything else I can help with while Mai prepares your quote?' },
@@ -609,11 +609,11 @@ section { position: relative; }
     cafe: {
       label: 'Restaurant', name: 'Moon Bean Café', offline: 'kitchen is closed',
       ask: 'Hi! Do you have a table for 6 tomorrow at 7pm? One of us is vegan.',
-      answer: 'Hi Nicha! A table for 6 at 19:00 is free, and the menu has five vegan dishes. Shall I book it for you?',
-      th: ['พรุ่งนี้หนึ่งทุ่มมีโต๊ะสำหรับ 6 คนไหมคะ', 'มีค่ะ โต๊ะ 6 ที่ตอนหนึ่งทุ่มยังว่างอยู่ค่ะ ให้จองไว้เลยไหมคะ'],
-      ja: ['明日の19時に6名で予約できますか？', 'はい、明日19時に6名様のお席をご用意できます。ご予約しましょうか？'],
+      answer: 'Hi Nicha! We take tables of 6, and the menu has five vegan dishes. Shall I ask the team to confirm 19:00 tomorrow?',
+      th: ['พรุ่งนี้หนึ่งทุ่มมีโต๊ะสำหรับ 6 คนไหมคะ', 'รับจองโต๊ะสำหรับ 6 คนค่ะ ให้แจ้งทีมงานช่วยยืนยันโต๊ะพรุ่งนี้หนึ่งทุ่มให้ไหมคะ'],
+      ja: ['明日の19時に6名で予約できますか？', '6名様のご予約を承っております。明日19時のお席をスタッフに確認いたしましょうか？'],
       inbox: [
-        ['line', 'Nicha', 'Table for 6 tomorrow?', 'booking', 'Held'],
+        ['line', 'Nicha', 'Table for 6 tomorrow?', 'booking', 'With team'],
         ['wa', 'Somchai', 'Birthday cake for 20 people?', 'sales', 'With chef'],
         ['ig', 'Emma', 'Are you open on Mondays?', 'inquiry', 'Answered'],
         ['fb', 'Kenji', 'I left my umbrella last night', 'support', 'Found it'],
@@ -634,20 +634,20 @@ section { position: relative; }
     clinic: {
       label: 'Clinic', name: 'Smile Dental', offline: 'clinic is closed',
       ask: 'Hi, is there a cleaning appointment this week? One tooth also hurts a little.',
-      answer: 'Hi Nicha! Thursday 10:30 and Friday 16:00 are open. I’ll note the sore tooth for the dentist. Which time suits you?',
-      th: ['สัปดาห์นี้มีคิวขูดหินปูนว่างไหมคะ', 'มีค่ะ วันพฤหัส 10:30 หรือวันศุกร์ 16:00 สะดวกช่วงไหนคะ'],
-      ja: ['今週、歯のクリーニングの予約は空いていますか？', 'はい、木曜10時30分と金曜16時が空いています。どちらがよろしいですか？'],
+      answer: 'Hi Nicha! A cleaning takes 45 minutes, and I’ll note the sore tooth for the dentist. Which day and time suit you? The team will confirm.',
+      th: ['สัปดาห์นี้มีคิวขูดหินปูนว่างไหมคะ', 'ขูดหินปูนใช้เวลาประมาณ 45 นาทีค่ะ สะดวกวันและเวลาไหนคะ ทีมงานจะยืนยันคิวให้ค่ะ'],
+      ja: ['今週、歯のクリーニングの予約は空いていますか？', 'クリーニングは約45分です。ご希望の日時を教えていただけますか？スタッフが空きを確認してご連絡します。'],
       inbox: [
-        ['line', 'Nicha', 'Cleaning this week?', 'booking', 'Thu 10:30'],
+        ['line', 'Nicha', 'Cleaning this week?', 'booking', 'With team'],
         ['wa', 'Somchai', 'Does insurance cover a crown?', 'support', 'With staff'],
         ['ig', 'Emma', 'How much is whitening?', 'sales', 'Answered'],
         ['fb', 'Kenji', 'Running 10 minutes late', 'support', 'Noted'],
         ['tt', 'Ploy', 'Do you see children?', 'inquiry', 'Answered']
       ],
       call: { name: 'Arun', lane: 'booking', topic: 'Cleaning',
-        lines: ['Hi, how much is a cleaning? Is there anything this week?', 'A cleaning is ฿1,200 and takes 45 minutes. Thursday at 14:00 is free. Shall I book it?',
-          'Yes, please.', 'Done, you’re booked for Thursday at 14:00. We’ll send a reminder. Goodbye!'],
-        summary: 'Asked the price of a cleaning and wanted a slot this week.', done: 'Cleaning booked for Thursday 14:00' },
+        lines: ['Hi, how much is a cleaning? Is there anything this week?', 'A cleaning is ฿1,200 and takes 45 minutes. Which day and time suit you?',
+          'Thursday at 14:00, please.', 'Thank you. The team will confirm your time. Goodbye!'],
+        summary: 'Asked the price of a cleaning and wanted a slot this week.', done: 'Request for Thursday 14:00 passed to the team' },
       hand: { ask: 'Does my insurance cover a crown?', route: 'Billing question · sent to the front office',
         reply: 'Most plans cover part of it. Send a photo of your card and I’ll check yours today.', who: 'Mai · front office',
         after: 'Anything else before your visit? Parking is free behind the building.' },
@@ -663,10 +663,10 @@ section { position: relative; }
       th: ['สวัสดีค่ะ วันศุกร์นี้มีห้องว่างไหมคะ', 'สวัสดีค่ะ ห้อง Garden Double ราคาคืนละ 2,400 บาทค่ะ ให้แจ้งแผนกต้อนรับช่วยยืนยันห้องว่างวันศุกร์นี้ให้ไหมคะ'],
       ja: ['金曜日、2名で泊まれる部屋はありますか？', 'ガーデンダブルは1泊2,400バーツです。金曜日の空室をフロントに確認いたしましょうか？'],
       inbox: [
-        ['line', 'Nicha', 'Room for two on the 14th?', 'booking', 'Held'],
+        ['line', 'Nicha', 'Room for two on the 14th?', 'booking', 'With team'],
         ['wa', 'Somchai', 'Family room for 24–25 Dec?', 'sales', 'With staff'],
         ['ig', 'Emma', 'Is breakfast included?', 'inquiry', 'Answered'],
-        ['fb', 'Kenji', 'Thanks, see you Friday!', 'booking', 'Booked'],
+        ['fb', 'Kenji', 'Thanks, see you Friday!', 'booking', 'Answered'],
         ['tt', 'Ploy', 'The shower is cold in 204', 'support', 'Sent to staff']
       ],
       call: { name: 'Arun', lane: 'booking', topic: 'Late arrival',
@@ -775,9 +775,9 @@ section { position: relative; }
   /* ---------- lanes route list ---------- */
   const ROUTES = {
     sales: ['Prices, quotes, bulk orders', ['“How much for 10?”', '“Do you have it in blue?”'], 'Answers from your price list. <b>Big deals go to your sales team.</b>'],
-    booking: ['Tables, rooms, appointments', ['“Table for 6 on Friday?”', '“Can I move to 3pm?”'], 'Checks what is free and holds the slot. <b>Lands in your calendar or booking system.</b>'],
+    booking: ['Tables, rooms, appointments', ['“Table for 6 on Friday?”', '“Can I move to 3pm?”'], 'Asks for the date, time and other details. <b>Your team confirms the booking.</b>'],
     inquiry: ['Hours, menus, delivery, policies', ['“Are you open Monday?”', '“Do you ship to Chiang Mai?”'], 'Answers straight from your own info, in the customer’s language. <b>Most never need a person.</b>'],
-    support: ['Orders, problems, refunds', ['“Where is my order?”', '“It arrived broken.”'], 'Looks up the order and replies with what it finds. <b>Anything tricky goes to a person right away.</b>']
+    support: ['Orders, problems, refunds', ['“Where is my order?”', '“It arrived broken.”'], 'Asks for the order number and what went wrong, then passes it to your team. <b>Anything tricky goes to a person right away.</b>']
   };
   for (const k of LANE_KEYS) {
     const [sub, ex, does] = ROUTES[k];
