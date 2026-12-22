@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nightdesk · one night of customer chats</title>
-<meta name="description" content="Scroll through one night of customer chats. Juno answers and takes the sale while your phone stays asleep, and wakes it once, for the chat that needs a person.">
+<meta name="description" content="Scroll through one night of customer chats. Juno answers and takes the order while your phone stays asleep, and wakes it once, for the chat that needs a person.">
 <meta name="theme-color" content="#081428">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><rect x='2' y='3' width='16' height='4' rx='2' fill='%231E6BFF'/><rect x='6' y='9' width='18' height='4' rx='2' fill='%2300A3C4'/><rect x='2' y='15' width='13' height='4' rx='2' fill='%236A5CFF'/><rect x='9' y='21' width='15' height='4' rx='2' fill='%2312B886'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,8 +94,8 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .pcard .k { font-size: 11px; font-weight: 600; color: var(--p-ink-3); }
 .pcard b { font-size: 15px; }
 .pcard span { font-size: 13px; color: var(--p-ink-2); }
-.pcard .pay, .pcard .ok { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 11px; padding: 9px; font-weight: 600; font-size: 14px; }
-.pcard .pay { background: var(--p-primary); color: var(--p-on-primary); }
+.pcard .act, .pcard .ok { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 11px; padding: 9px; font-weight: 600; font-size: 14px; }
+.pcard .act { background: var(--p-primary); color: var(--p-on-primary); }
 .pcard .ok { background: var(--p-ok-bg); color: var(--p-ok-ink); }
 .pcard .ok svg { width: 16px; height: 16px; }
 .c-input { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px 16px; border-top: 1px solid var(--p-line); background: var(--p-surface); }
@@ -565,9 +565,9 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         ask: 'Hi! Is the oak side table still in stock? Could it arrive before Saturday?',
         answer: 'Hi Nicha! Yes, 3 left in natural oak. Order tonight and it arrives on Friday. Shall I set one aside for you?',
         yes: 'Yes please, I’ll take one!',
-        hold: 'Done, it’s set aside for you. Pay here to confirm:',
-        card: { k: 'Order', item: 'Oak side table', detail: '1 × ฿2,400 · arrives Friday', btn: 'Pay ฿2,400', done: 'Paid ฿2,400' },
-        after: 'Thank you! Order #48231 is confirmed. Tracking comes on Thursday.' },
+        hold: 'Done, it’s set aside for you. Here’s your order:',
+        card: { k: 'Order', item: 'Oak side table', detail: '1 × ฿2,400 · arrives Friday', done: 'Order confirmed' },
+        after: 'Thank you! Tracking comes on Thursday.' },
       c2: { name: 'Kenji', ch: 'wa', lane: 'sales', topic: 'Bulk order',
         ask: 'Could you do 10 of these tables for our café? What would the price be?',
         q: 'Happy to check! When do you need them, and where should they go?',
@@ -599,9 +599,9 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
         ask: 'Hi! Do you have a table for 6 tomorrow at 7pm? One of us is vegan.',
         answer: 'Hi Nicha! A table for 6 at 19:00 is free, and we have five vegan dishes. Shall I book it?',
         yes: 'Yes please, book it!',
-        hold: 'Your table is held. A ฿500 deposit confirms it, and it comes off your bill:',
-        card: { k: 'Booking', item: 'Table for 6', detail: 'Tomorrow 19:00 · deposit', btn: 'Pay ฿500', done: 'Deposit paid' },
-        after: 'You’re booked! See you tomorrow at 7. We’ll have the vegan menu ready.' },
+        hold: 'Done, your table is booked. Here are the details:',
+        card: { k: 'Booking', item: 'Table for 6', detail: 'Tomorrow 19:00', done: 'Booking confirmed' },
+        after: 'See you tomorrow at 7. We’ll have the vegan menu ready.' },
       c2: { name: 'Kenji', ch: 'wa', lane: 'sales', topic: 'Cake order',
         ask: 'Could you make a birthday cake for 20 people on Saturday?',
         q: 'We’d love to! Which flavour, and what should it say on top?',
@@ -833,7 +833,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       if (m.who === 'cust') { html += `<div class="b me${pop}">${esc(m.text)}</div>`; last = 'cust'; return; }
       if (last !== m.who) html += `<span class="lab${pop}">${m.who === 'staff' ? `${esc(b.staff)} · ${esc(b.label)}` : 'Juno · AI assistant'}</span>`;
       last = m.who;
-      if (m.card) html += `<div class="pcard${pop}"><span class="k">${esc(m.card.k)}</span><b>${esc(m.card.item)}</b><span>${esc(m.card.detail)}</span>${s.cardDone ? `<span class="ok">${CHECK}${esc(m.card.done)}</span>` : `<span class="pay">${esc(m.card.btn)}</span>`}</div>`;
+      if (m.card) html += `<div class="pcard${pop}"><span class="k">${esc(m.card.k)}</span><b>${esc(m.card.item)}</b><span>${esc(m.card.detail)}</span>${s.cardDone ? `<span class="ok">${CHECK}${esc(m.card.done)}</span>` : m.card.btn ? `<span class="act">${esc(m.card.btn)}</span>` : ''}</div>`;
       else html += `<div class="b them${pop}">${esc(m.text)}</div>`;
     });
     if (s.typing) {
