@@ -149,7 +149,7 @@ section { position: relative; }
 .seg button:hover { color: var(--ink); }
 .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(11,31,58,.12); }
 
-.chapters { display: grid; grid-template-columns: repeat(9, minmax(max-content, 1fr)); gap: 4px; margin-bottom: 16px; }
+.chapters { display: grid; grid-template-columns: repeat(8, minmax(max-content, 1fr)); gap: 4px; margin-bottom: 16px; }
 .chap { border: 0; background: none; text-align: left; padding: 0 0 4px; display: grid; gap: 6px; min-width: 0; }
 .chap-l { font-size: 13px; font-weight: 500; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
 .chap-l b { font-family: var(--f-mono); font-weight: 500; font-size: 11px; margin-right: 6px; }
@@ -254,11 +254,6 @@ section { position: relative; }
 @keyframes bob { 30% { transform: translateY(-3px); opacity: 1; } }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; font-size: 13.5px; }
-.paycard { align-self: flex-end; display: flex; align-items: center; gap: 12px; padding: 12px 14px; max-width: 86%; }
-.paycard .t { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.35; }
-.paycard .t b { display: block; color: var(--ink); font-size: 13.5px; }
-.paycard .ico { width: 34px; height: 34px; border-radius: 10px; background: var(--light); color: var(--light-ink); display: grid; place-items: center; flex: none; }
-.paycard.done .ico { background: color-mix(in srgb, var(--support) 18%, var(--surface)); color: var(--support); }
 .mini { border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; background: var(--primary); color: var(--on-primary); white-space: nowrap; }
 .mini:hover { background: var(--primary-hover); }
 .mini.ghost { background: var(--light); color: var(--light-ink); }
@@ -394,7 +389,7 @@ section { position: relative; }
   .caption p#capText { margin-bottom: 0; }
   .ctrl { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
   .end, .try, .upnext { grid-column: 1 / -1; }
-  .chapters { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 12px; }
+  .chapters { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; }
 }
 @media (max-width: 900px) {
   .hero-in { grid-template-columns: 1fr; }
@@ -479,7 +474,7 @@ section { position: relative; }
           <span class="addr" id="addr">app.nightdesk.example</span>
           <span class="clock" id="clock">Tue 22:41</span>
         </div>
-        <div class="scene-card" id="sceneCard" aria-hidden="true"><div class="sc-in"><div class="sc-n"><i id="scNum">1</i><span id="scOf">Chapter 1 of 9</span></div><div class="sc-t" id="scTitle"></div><div class="sc-s" id="scSub"></div></div></div>
+        <div class="scene-card" id="sceneCard" aria-hidden="true"><div class="sc-in"><div class="sc-n"><i id="scNum">1</i><span id="scOf">Chapter 1 of 8</span></div><div class="sc-t" id="scTitle"></div><div class="sc-s" id="scSub"></div></div></div>
         <div class="app">
           <aside class="side" aria-label="Lanes">
             <p class="side-lab">Lanes</p>
@@ -578,7 +573,6 @@ section { position: relative; }
     support: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
     all: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
     check: '<path d="M5 12l5 5 9-10"/>',
     phone: '<path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'
   };
@@ -607,8 +601,6 @@ section { position: relative; }
       hand: { ask: 'Could you do 10 of these for our café? What would the price be?', route: 'Sales lead · sent to your sales team',
         reply: 'For 10 tables we can do ฿2,150 each with free delivery. I’ll send a written quote tonight.', who: 'Mai · sales',
         after: 'Anything else I can help with while Mai prepares your quote?' },
-      pay: { yes: 'Great, I’ll take one!', hold: 'One oak side table is set aside for you until tomorrow. Pay here to confirm:',
-        item: 'Oak side table', detail: '1 × ฿2,400 · arrives Friday', amount: '฿2,400', saved: 'Order #48231 saved to your shop system' },
       review: { who: 'Rita P.', text: 'The table arrived a day early, and they answered my questions at midnight. Lovely shop.',
         reply: 'Thank you, Rita! We’re glad it arrived early. Send us a photo once it’s set up, we’d love to see it.' },
       report: { title: 'Sales by source', unit: 'orders', total: '214 orders · ฿412,800',
@@ -634,8 +626,6 @@ section { position: relative; }
       hand: { ask: 'Could you make a birthday cake for 20 people on Saturday?', route: 'Special order · sent to the kitchen',
         reply: 'Yes! Our chef can do a two-tier chocolate cake. I’ll send you three designs tonight.', who: 'Mai · kitchen',
         after: 'Anything else for Saturday? We can set up one long table for the whole group.' },
-      pay: { yes: 'Yes please, book it!', hold: 'Your table for 6 is held. A small deposit confirms it:',
-        item: 'Table for 6', detail: 'Sat 19:00 · deposit ฿500', amount: '฿500', saved: 'Booking #2231 added to your reservations' },
       review: { who: 'Tom H.', text: 'Best khao soi in town, and they booked our table for 12 in two minutes on LINE.',
         reply: 'Thanks, Tom! Big tables are our favourite. The khao soi will be waiting for you next time.' },
       report: { title: 'Bookings by source', unit: 'bookings', total: '386 bookings · ฿192,400',
@@ -661,8 +651,6 @@ section { position: relative; }
       hand: { ask: 'Does my insurance cover a crown?', route: 'Billing question · sent to the front office',
         reply: 'Most plans cover part of it. Send a photo of your card and I’ll check yours today.', who: 'Mai · front office',
         after: 'Anything else before your visit? Parking is free behind the building.' },
-      pay: { yes: 'Thursday 10:30 please', hold: 'You’re in for Thursday at 10:30. A small deposit confirms the slot:',
-        item: 'Cleaning + check-up', detail: 'Thu 10:30 · deposit ฿300', amount: '฿300', saved: 'Appointment added to your calendar' },
       review: { who: 'Anong S.', text: 'A painless cleaning, and they found me a slot the same week.',
         reply: 'Thank you, Anong! We’re happy the visit went smoothly. See you in six months for your next check-up.' },
       report: { title: 'Patients by source', unit: 'visits', total: '148 visits · ฿221,600',
@@ -676,9 +664,9 @@ section { position: relative; }
       ja: ['金曜日、2名で泊まれる部屋はありますか？', 'ガーデンダブルは1泊2,400バーツです。金曜日の空室をフロントに確認いたしましょうか？'],
       inbox: [
         ['line', 'Nicha', 'Room for two on the 14th?', 'booking', 'Held'],
-        ['wa', 'Somchai', 'Family room for 24–25 Dec?', 'sales', 'Payment link'],
+        ['wa', 'Somchai', 'Family room for 24–25 Dec?', 'sales', 'With staff'],
         ['ig', 'Emma', 'Is breakfast included?', 'inquiry', 'Answered'],
-        ['fb', 'Kenji', 'Paid, see you Friday!', 'booking', 'Booked'],
+        ['fb', 'Kenji', 'Thanks, see you Friday!', 'booking', 'Booked'],
         ['tt', 'Ploy', 'The shower is cold in 204', 'support', 'Sent to staff']
       ],
       call: { name: 'Arun', lane: 'booking', topic: 'Late arrival',
@@ -688,8 +676,6 @@ section { position: relative; }
       hand: { ask: 'Can we bring our small dog?', route: 'Policy question · sent to the front desk',
         reply: 'Yes! Small dogs are welcome in the Garden rooms. We’ll set out a bed and a water bowl.', who: 'Mai · front desk',
         after: 'Anything else for your stay, Nicha? Breakfast is 7–10 on the terrace.' },
-      pay: { yes: 'Yes please, hold it!', hold: 'Your Garden Double is held until 18:00 tomorrow. Pay here to confirm:',
-        item: 'Garden Double', detail: '14 Nov · 1 night', amount: '฿2,400', saved: 'Booking details sent to your front desk' },
       review: { who: 'Daniel R.', text: 'Woke up above the clouds. The staff remembered our anniversary and left a cake in the room.',
         reply: 'Thank you, Daniel! Happy anniversary from all of us. Come back in December, when the morning mist is at its best.' },
       report: { title: 'Bookings by source', unit: 'stays', total: '112 stays · ฿268,800',
@@ -788,8 +774,8 @@ section { position: relative; }
 
   /* ---------- lanes route list ---------- */
   const ROUTES = {
-    sales: ['Prices, quotes, bulk orders', ['“How much for 10?”', '“Do you have it in blue?”'], 'Answers from your price list and sends payment links. <b>Big deals go to your sales team.</b>'],
-    booking: ['Tables, rooms, appointments', ['“Table for 6 on Friday?”', '“Can I move to 3pm?”'], 'Checks what is free, holds the slot and takes a deposit. <b>Lands in your calendar or booking system.</b>'],
+    sales: ['Prices, quotes, bulk orders', ['“How much for 10?”', '“Do you have it in blue?”'], 'Answers from your price list. <b>Big deals go to your sales team.</b>'],
+    booking: ['Tables, rooms, appointments', ['“Table for 6 on Friday?”', '“Can I move to 3pm?”'], 'Checks what is free and holds the slot. <b>Lands in your calendar or booking system.</b>'],
     inquiry: ['Hours, menus, delivery, policies', ['“Are you open Monday?”', '“Do you ship to Chiang Mai?”'], 'Answers straight from your own info, in the customer’s language. <b>Most never need a person.</b>'],
     support: ['Orders, problems, refunds', ['“Where is my order?”', '“It arrived broken.”'], 'Looks up the order and replies with what it finds. <b>Anything tricky goes to a person right away.</b>']
   };
@@ -979,24 +965,6 @@ section { position: relative; }
         await w(600); await typing(w, 1000, 'bot');
         add(msg('bot', x.after));
       } },
-    { tab: 'Payment', title: 'Paid inside the chat.', clock: 'Wed 09:28',
-      text: 'Juno sends a payment link right in the conversation, and the order or booking lands in your own system.',
-      setup() { const l = B().inbox[0][3]; setRows(all(0)); convHead(l, 'Juno replying', 'bot'); composer('Juno is handling this chat', null, 'Take over', () => go(chap('Handoff')), true); },
-      async play(w) {
-        const p = B().pay;
-        add(msg('guest', p.yes));
-        await w(300); await typing(w, 1100, 'bot');
-        add(msg('bot', p.hold));
-        await w(500);
-        const card = add(h('div', 'card paycard', `<span class="ico">${icon('card')}</span><span class="t"><b>${p.item}</b>${p.detail}</span>`));
-        const btn = h('button', 'mini', 'Pay ' + p.amount); btn.type = 'button'; card.appendChild(btn);
-        await autoPress(btn, w, 1900, () => {
-          card.classList.add('done'); card.querySelector('.ico').innerHTML = icon('check');
-          btn.textContent = 'Paid'; btn.className = 'mini ok';
-          rows[0] = { ...rows[0], status: 'Paid' }; renderRows(); setPill('Paid', 'done');
-        });
-        await w(600); add(meta(p.saved));
-      } },
     { tab: 'Reviews', title: 'Every review gets a reply.', clock: 'Wed 11:03',
       text: 'Juno drafts a reply to each Google review in your voice. Someone on your team approves it before it posts.',
       setup() {
@@ -1019,7 +987,7 @@ section { position: relative; }
         await w(300); add(meta('Reply posted · 11:04'));
       } },
     { tab: 'Reports', title: 'See what brings in sales.', clock: 'Thu 18:00',
-      text: 'Which posts, ads and apps turn into paying customers, month by month.',
+      text: 'Which posts, ads and apps turn into customers, month by month.',
       setup() { const rep = B().report; setRows(all(-1)); iconHead('chart', rep.title, `November · ${B().name}`); composer(null); },
       async play(w) {
         const rep = B().report;
@@ -1029,7 +997,7 @@ section { position: relative; }
           const r = h('div', 'bar', `<span class="lab">${badge(k)}${CH[k][2]}</span><span class="track"><span class="fill"></span></span><span class="pct">${pct}%</span>`);
           wrap.appendChild(r); return [r.querySelector('.fill'), pct];
         });
-        wrap.appendChild(h('div', 'bars-total', `<span>Paid ${rep.unit} this month</span><b>${rep.total}</b>`));
+        wrap.appendChild(h('div', 'bars-total', `<span>Total ${rep.unit} this month</span><b>${rep.total}</b>`));
         add(wrap);
         await w(150);
         fills.forEach(([f, p], i) => setTimeout(() => f.style.width = (p / top * 100) + '%', i * 120));
