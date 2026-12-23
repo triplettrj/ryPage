@@ -14,19 +14,16 @@ function orderLink(picked) {
   return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-function Dish({ item, picked, onPick, eager, className = '' }) {
+function Dish({ item, picked, onPick, eager }) {
   const on = picked.includes(item.no);
-  const photo = (
-    <>
+  return (
+    <li className={`dish${on ? ' is-on' : ''}`}>
       <span className={`photo${item.icon ? ' photo-icon' : ''}${item.end ? ' photo-end' : ''}`}>
         <img src={`./menu/${item.img}.webp`} alt="" loading={eager ? 'eager' : 'lazy'} />
       </span>
-      <span className="dish-name">{item.name}</span>
-    </>
-  );
-  return (
-    <li className={`dish ${on ? 'is-on' : ''} ${className}`}>
-      {item.href ? <a className="dish-link" href={item.href}>{photo}</a> : <div className="dish-link">{photo}</div>}
+      <h3 className="dish-name">
+        {item.href ? <a className="dish-link" href={item.href}>{item.name}</a> : item.name}
+      </h3>
       <p className="dish-desc">{item.desc}</p>
       <button
         type="button"
@@ -81,7 +78,7 @@ const LandingPage = () => {
           </ul>
         </section>
 
-        <section className="band band-yellow" id="apps">
+        <section className="band band-grey" id="apps">
           <h2>Apps</h2>
           <ul className="row-3">{dishes(APPS)}</ul>
           <ul className="row-phones">{dishes(PHONE_APPS)}</ul>
@@ -95,7 +92,7 @@ const LandingPage = () => {
           <ul className="row-3">{dishes(FOOD)}</ul>
         </section>
 
-        <section className="band band-deep" id="spas">
+        <section className="band band-grey" id="spas">
           <div className="side-head">
             <h2>Spas</h2>
             <p>Concept sites, with treatments, prices and booking buttons in place.</p>
@@ -103,7 +100,7 @@ const LandingPage = () => {
           <ul className="row-3">{dishes(SPAS)}</ul>
         </section>
 
-        <section className="band band-yellow" id="trades">
+        <section className="band" id="trades">
           <div className="side-head">
             <h2>Trades and auto</h2>
             <p>Concept sites built around one job: getting the phone to ring.</p>
@@ -111,10 +108,10 @@ const LandingPage = () => {
           <ul className="sides">{dishes(TRADES)}</ul>
         </section>
 
-        <section className="band about" id="ryan">
+        <section className="band band-grey about" id="ryan">
           <img src="./menu/ryan.webp" alt="Ryan Triplett giving a thumbs up" width="640" height="640" loading="lazy" />
           <div>
-            <h2>I’m Ryan. I cook these up myself.</h2>
+            <h2>I’m Ryan. I build these myself.</h2>
             <p>
               I design and build websites, iPhone apps and automations in Orange County, California.
               Tell me which numbers you like and what your business does, and I’ll write back.
