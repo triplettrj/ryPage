@@ -3,7 +3,10 @@
 Personal site plus a set of static demo sites, built with Create React App
 and deployed to GitHub Pages.
 
-Live: https://triplettrj.github.io/ryPage/
+Live: https://ryrydev.com/ (https://triplettrj.github.io/ryPage/ redirects there)
+
+The custom domain comes from `public/CNAME`. Keep it there: a deploy without it
+disconnects ryrydev.com, which is what happened in May 2026.
 
 ## Never edit the gh-pages branch
 
@@ -66,7 +69,7 @@ Must stay `"."`. Setting it to an absolute URL makes CRA emit
 root-absolute asset paths (`/static/js/main.*.js`). Those 404 under the
 `/ryPage/` path prefix, React never mounts, and the page renders blank with
 no error. This was the cause of the Aug 2026 blank-landing-page bug -- it
-had been set to `https://www.ryrydev.com`, a domain that does not serve
+had been set to `https://www.ryrydev.com`, which at the time did not serve
 this project.
 
 ## Pushing
