@@ -9,7 +9,7 @@
 /* Each system owns a patch of the globe: [name, where round the edge its patch sits, in degrees from the right, how big] */
 const SYSTEMS = [['Booking', -92, .74], ['POS', -30, .6], ['Online shop', 27, .72], ['Payroll', 86, .6], ['Maintenance', 146, .66], ['Accounting', 211, .8]]
   .map(([name, deg, size]) => { const way = deg * Math.PI / 180, out = .74; return { name, size, x: Math.cos(way) * out, y: Math.sin(way) * out, z: Math.sqrt(1 - out * out), dots: [] }; });
-const world = document.getElementById('world'), tags = document.getElementById('tags'), finale = document.getElementById('finale');
+const world = document.getElementById('world'), tags = document.getElementById('tags'), finale = document.getElementById('finale'), systems = document.getElementById('systems');
 const canvas = world.querySelector('canvas'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
 
@@ -170,7 +170,7 @@ else {
       const words = document.querySelector('.pitch').getBoundingClientRect(), room = wide ? W - words.right : W;
       at = wide ? [words.right + room * .5, H * .5] : [W / 2, H * .5];
       unit = wide ? Math.min(room * .5, H * .52) : Math.min(W, H) * .48; edge = wide ? words.right : 0;
-    } else { at = wide ? [W * .72, H * .5] : [W / 2, H - W * .38]; unit = wide ? Math.min(W * .15, H * .3) : W * .31; edge = wide ? W * .44 : 0; }
+    } else { at = wide ? [W * .72, H * .5] : [W / 2, systems.getBoundingClientRect().top - home.getBoundingClientRect().top - Math.min(W * .2, 100) - 8]; unit = wide ? Math.min(W * .15, H * .3) : Math.min(W * .2, 100); edge = wide ? W * .44 : 0; }
     draw();
   }
   function draw() {
@@ -199,7 +199,7 @@ else {
     requestAnimationFrame(frame); PACE.beat(now);
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
     t += dt; turn = Math.sin(t * .3) * .16; lean += (aim - lean) * dt * 2.5; tilt += (nod - tilt) * dt * 2.5; pull = pull.map((p, i) => p + (mouse[i] - p) * dt * 2.5); gather = Math.min(1, gather + dt / 1.8);
-    if (home === finale) { const r = finale.getBoundingClientRect(), to = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.min(r.height, innerHeight) * 1.7 - .55)); bird += Math.max(-dt * .8, Math.min(dt * .8, to - bird)); live(dt); }   // and gathers the bird
+    if (home === finale) { const r = finale.getBoundingClientRect(), to = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.min(r.height, innerHeight) * (innerWidth > 900 ? 1.7 : 2.3) - .55)); bird += Math.max(-dt * .8, Math.min(dt * .8, to - bird)); live(dt); }   // and gathers the bird
     kick *= Math.exp(-2.6 * dt); pulse += (kick - pulse) * (1 - Math.exp(-13 * dt)); hit = Math.max(0, hit - dt * 1.6);
     for (let i = 0; i < 6; i++) if (sent[i] >= 0) { const was = sent[i]; sent[i] += dt; if (was < TRIP && sent[i] >= TRIP) { hit = 1; if (home === world) { take(); } } if (sent[i] > TRIP + 1) sent[i] = -1; }
     if (home !== world) busy = 0;
@@ -235,7 +235,7 @@ else {
   ending.addEventListener('pointerleave', () => { mouse = [0, 0]; });
   document.addEventListener('landed', () => { take(); });      // a system picked in the last section has arrived
   document.addEventListener('feast', e => { if (e.detail.fed && e.detail.burst) take(); });      // thread.js: the travelling light has been eaten
-  document.addEventListener('pick', e => { if (e.detail.on) { me.want = [.55, .05, .12]; me.fidget = 1.6; } });      // pick.js: it looks over at what you tapped
+  document.addEventListener('pick', e => { if (!e.detail.on || home !== finale) return; const b = e.detail.from.getBoundingClientRect(), r = finale.getBoundingClientRect(), x = b.left + b.width / 2 - r.left - at[0], y = b.top + b.height / 2 - r.top - at[1], far = Math.hypot(x, y) || 1; me.want = [-x / far * .55, -y / far * .3, -x / far * .12]; me.fidget = 1.6; });      // pick.js: it looks over at what you tapped
   document.addEventListener('motion', e => { paused = !e.detail; go(); });
   canvas.addEventListener('webglcontextlost', () => { world.classList.add('flat'); finale.classList.add('flat'); });
   if (still) { left[2] = .62; left[3] = -.5; sent[1] = 1.75; }

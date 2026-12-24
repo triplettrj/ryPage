@@ -191,7 +191,7 @@ footer span{margin-right:auto;line-height:44px}footer a{line-height:44px}
   .flow .upto{display:block;position:relative;margin-left:54px}.upto b{display:block}
   .ways{grid-template-columns:minmax(0,1fr);gap:14px}.five{width:44px;height:44px;line-height:44px;font-size:20px;margin-bottom:12px}
   .upto::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:2px;background:var(--leaf);box-shadow:var(--lit);transform-origin:left}
-  .start .wrap{width:100%;padding-right:var(--edge);padding-bottom:80vw}
+  .start .wrap{width:100%;padding-right:var(--edge)}.systems{margin-top:min(42vw,210px)}      /* the bird sits in this gap, right above the systems (world.js) */
 }
 @media(max-width:700px){
   #tags button{min-height:28px;font-size:13px;padding:1px 9px}

@@ -77,7 +77,7 @@ function plan() {
     add(left, stops[0][1] - 50, 'S', .7, 2); run(stops, steps, 'done', 2); paidUp = path.at(-1); add(left, stops[3][1] + 60, 'S', .7, 2, .95); leave(2);
     add((dot5.l + dot5.r) / 2, dot5.t - 14, 'S', .6, 4, .04); mark(five.closest('section'), 'done'); add((dot5.l + dot5.r) / 2, dot5.t - 13, 'S', .6, 4, .84); add(left, dot5.b + 40, 'out', .7, 4, .92); add(left, ways.b, 'S', .7, 4, 1); leave(4);
     add(left, ask.t + 60, 'S', .8, 3); add(left, ask.b - 60, 'S', .8, 3, .5); leave(3);
-    add(left, box($('contact')).b + 10);
+    add(left, box($('systems')).t - Math.min(W * .2, 100) - 8);
   }
 
   /* what each section keeps unlit until the light is level with it, or until it is on screen if that comes first: nothing in view waits */
@@ -94,7 +94,7 @@ function plan() {
   if (over > end) { const from = path.findLast(p => p.s < end - H * .5)?.s ?? 0, fit = s => s <= from ? s : from + (s - from) * (end - from) / (over - from); path.forEach(p => { p.s = fit(p.s); }); marks.forEach(m => { m.s = fit(m.s); }); }
 
   /* the bird, placed as world.js places it: its heart, and where the light waits beside its head */
-  const unit = wide ? Math.min(W * .15, (start.b - start.t) * .3) : W * .31, bx = wide ? W * .72 : W / 2, by = wide ? (start.t + start.b) / 2 : start.b - W * .38, wait = { x: bx + unit * .92, y: by - unit * .72 }, out = path.at(-1);
+  const unit = wide ? Math.min(W * .15, (start.b - start.t) * .3) : Math.min(W * .2, 100), bx = wide ? W * .72 : W / 2, by = wide ? (start.t + start.b) / 2 : box($('systems')).t - Math.min(W * .2, 100) - 8, wait = { x: bx + unit * .92, y: by - unit * .72 }, out = path.at(-1);
   dock = { out, wait, heart: { x: bx, y: by + unit * .1 }, go: Math.min(end, Math.max(out.s, by - H * .92)) };
 
   /* A section lights up when the light is level with its heading */
