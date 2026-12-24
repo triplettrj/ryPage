@@ -11,7 +11,7 @@ const canvas = world.querySelector('canvas'), still = matchMedia('(prefers-reduc
 const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
 
 const VERTEX = `
-attribute vec4 a;   // -1 to -6 for a system's patch of the globe, 0 for the rest of it, 6 for the source, 7 for the far sky, 8-13 for the light each system sends; then three random numbers
+attribute vec4 a;   // -1 to -6 for a system's patch of the globe, 0 for the rest of it, 6 for the source, 7 for the far sky, 8-13 for the light each system sends, 14 for the extra points of the bird; then three random numbers
 attribute vec4 b;   // place in the bird (x, y), and two more random numbers
 uniform vec2 size, at; uniform float unit, dpr, t, turn, gather, bird, textEdge; uniform float sent[6]; uniform vec2 left[6];
 varying vec3 tint; varying float glow;
@@ -46,11 +46,11 @@ void main() {
     light = on * (a.y < .001 ? 1.6 : .55 * head * head) * smoothstep(0., .06, along); dot = a.y < .001 ? 5.2 : .8 + 2.4 * head;
   }
   // the bird: every point of the globe and the source takes a place in it
-  float join = step(a.x, 6.5) * smoothstep(0., 1., clamp(bird * 1.7 - a.w * .7, 0., 1.));
+  float join = max(step(a.x, 6.5), step(13.5, a.x)) * smoothstep(0., 1., clamp(bird * 1.7 - a.w * .7, 0., 1.));
   float beat = sin(t * 1.5) * .07 * b.x * b.x;
   vec2 perch = at + vec2(b.x * (1. - abs(beat) * .3), b.y - beat) * unit * 1.02 + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * 1.4;
   spot = mix(spot, perch, join);
-  light = mix(light * (1. - .6 * step(.01, bird) * step(a.x, 6.5) * bird), .34 + .5 * shine * b.z, join); dot = mix(dot, .8 + .7 * b.z, join);
+  light = mix(light * (1. - .6 * step(.01, bird) * step(a.x, 6.5) * bird), .5 + .6 * shine * b.z, join); dot = mix(dot, .5 + .35 * b.z, join);
   light *= mix(1., .16 + .84 * smoothstep(textEdge - 60., textEdge + 130., spot.x), step(1., textEdge));   // quiet behind the words
   glow = light;
   gl_Position = vec4(spot / size * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
@@ -74,8 +74,8 @@ else {
   const G = {}; for (const n of ['size', 'at', 'reach', 'power']) G[n] = gl.getUniformLocation(glow, n);
 
   /* The points. The random numbers are seeded, so the still picture is the same every time */
-  const small = Math.min(innerWidth, innerHeight) < 700, GLOBE = small ? 5400 : 9000, CORE = small ? 260 : 420, SKY = small ? 220 : 620, TAIL = 44;
-  const count = GLOBE + CORE + SKY + TAIL * 6, data = new Float32Array(count * 8);
+  const small = Math.min(innerWidth, innerHeight) < 700, GLOBE = small ? 5400 : 9000, CORE = small ? 260 : 420, SKY = small ? 220 : 620, TAIL = 44, EXTRA = small ? 5000 : 11000;   // the bird is made of finer points, so it takes more of them
+  const count = GLOBE + CORE + SKY + TAIL * 6, data = new Float32Array((count + EXTRA) * 8);
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const pen = document.createElement('canvas').getContext('2d'), shape = new Path2D(BIRD);
   /* which system a point of the globe belongs to: the nearest, with wavering edges and a thin gap between neighbours */
@@ -84,9 +84,9 @@ else {
     const near = SYSTEMS.map((q, i) => [Math.acos(Math.min(1, q.x * x + q.y * y + q.z * z)) / q.size + waver * (i % 2 ? 1 : -1) + rnd() * .07, i]).sort((a, b) => a[0] - b[0]);
     return near[0][0] < .95 && near[1][0] - near[0][0] > .13 ? near[0][1] : -1;
   };
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < count + EXTRA; i++) {
     let x, y; do { x = rnd() * 100; y = rnd() * 100; } while (!pen.isPointInPath(shape, x, y));
-    data.set(i >= count - TAIL * 6 ? [8 + i % 6, Math.floor((i - count + TAIL * 6) / 6) / TAIL, 0, 0, 0, 0, 0, 0] : [i < GLOBE ? 0 : i < GLOBE + CORE ? 6 : 7, rnd(), rnd(), rnd(), (x - 50) / 50, (y - 52) / 50, rnd(), rnd()], i * 8);
+    data.set(i >= count ? [14, rnd(), rnd(), rnd(), (x - 50) / 50, (y - 52) / 50, rnd(), rnd()] : i >= count - TAIL * 6 ? [8 + i % 6, Math.floor((i - count + TAIL * 6) / 6) / TAIL, 0, 0, 0, 0, 0, 0] : [i < GLOBE ? 0 : i < GLOBE + CORE ? 6 : 7, rnd(), rnd(), rnd(), (x - 50) / 50, (y - 52) / 50, rnd(), rnd()], i * 8);
     if (i < GLOBE) {
       const [, , lon, lat, , , , stray] = data.subarray(i * 8, i * 8 + 8), up = lat * 2 - 1, flat = Math.sqrt(1 - up * up), way = lon * Math.PI * 2, who = owner(Math.cos(way) * flat, up, Math.sin(way) * flat);
       if (who >= 0) { data[i * 8] = -1 - who; if (stray < .8 && Math.hypot(Math.cos(way) * flat, up) > .6) SYSTEMS[who].dots.push([way, up, flat]); }
@@ -127,7 +127,7 @@ else {
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
     gl.uniform2f(U.size, W, H); gl.uniform2f(U.at, ...at); gl.uniform1f(U.unit, unit); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.t, t); gl.uniform1f(U.turn, spin);
     gl.uniform1f(U.gather, gather); gl.uniform1f(U.bird, bird); gl.uniform1f(U.textEdge, edge); gl.uniform1fv(U.sent, sent); gl.uniform2fv(U.left, left);
-    gl.drawArrays(gl.POINTS, 0, count);
+    gl.drawArrays(gl.POINTS, 0, home === finale ? count + EXTRA : count);
     if (home !== world) return;
     [...tags.children].forEach((b, i) => {
       const q = SYSTEMS[i], way = Math.atan2(q.y, q.x * Math.cos(spin) - q.z * Math.sin(spin)), c = Math.cos(way), half = b.offsetWidth / 2, side = Math.max(-1, Math.min(1, c * 1.8));   // beside its patch
