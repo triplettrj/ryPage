@@ -14,7 +14,7 @@ const VERTEX = `
 attribute vec4 a;   // -1 to -6 for a system's patch of the globe, 0 for the rest of it, 6 for the source, 7 for the far sky, 8-13 for the light each system sends; then three random numbers
 attribute vec4 b;   // place in the bird (x, y), and two more random numbers
 uniform vec2 size, at; uniform float unit, dpr, t, turn, gather, bird, textEdge; uniform float sent[6]; uniform vec2 left[6];
-varying vec3 tint; varying float glow, disc;
+varying vec3 tint; varying float glow;
 const float TAU = 6.2831853, TRIP = 2.8;
 void main() {
   float shine = .5 + .5 * sin(t * (.6 + b.z * 1.8) + b.w * TAU), light, dot = 1.;
@@ -31,9 +31,9 @@ void main() {
   } else if (a.x < 6.5) {                              // the source
     float r = .085 * pow(a.y, 1.7), way = a.z * TAU + turn * 2. + t * .3;
     spot = at + vec2(cos(way), sin(way)) * r * unit; light = (.45 + .4 * shine) * gather; dot = .9 + b.z;
-  } else if (a.x < 7.5) {                              // the far sky, turning slowly; a few large, faint ones sit close to you
-    float big = pow(b.z, 9.), way = t * .006 * (.4 + b.z);
-    light = .2 + .35 * shine * b.z - big * .22; dot = .7 + b.z * .8 + big * 4.6;
+  } else if (a.x < 7.5) {                              // the far sky, fine dots turning slowly
+    float way = t * .006 * (.4 + b.z);
+    light = .2 + .35 * shine * b.z; dot = .7 + b.z * .8;
     spot = at + mat2(cos(way), sin(way), -sin(way), cos(way)) * (vec2(a.y, a.z) * size - at) * (1. + .05 * sin(t * .13 + b.w * TAU));
   } else {                                             // a single light on its way in, and the short tail behind it
     float since = -1., k = a.x - 8.; vec2 home = vec2(0.);
@@ -45,9 +45,8 @@ void main() {
     float head = 1. - a.y; tint = mix(vec3(.45, .95, .62), vec3(1.), head * head);
     light = on * (a.y < .001 ? 1.6 : .55 * head * head) * smoothstep(0., .06, along); dot = a.y < .001 ? 5.2 : .8 + 2.4 * head;
   }
-  disc = smoothstep(2., 4., dot) * step(6.5, a.x) * step(a.x, 7.5);
-  // the bird: most points take a place in it, the rest keep circling behind
-  float join = step(a.x, 6.5) * step(.12, fract(a.z * 57.3)) * smoothstep(0., 1., clamp(bird * 1.7 - a.w * .7, 0., 1.));
+  // the bird: every point of the globe and the source takes a place in it
+  float join = step(a.x, 6.5) * smoothstep(0., 1., clamp(bird * 1.7 - a.w * .7, 0., 1.));
   float beat = sin(t * 1.5) * .1 * b.x * b.x;
   vec2 perch = at + vec2(b.x * (1. - abs(beat) * .3), b.y - beat) * unit * 1.02 + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * 1.4;
   spot = mix(spot, perch, join);
@@ -57,8 +56,8 @@ void main() {
   gl_Position = vec4(spot / size * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
   gl_PointSize = dot * near * dpr * 3.1;
 }`;
-const PIXEL = `precision mediump float; varying vec3 tint; varying float glow, disc;
-void main() { float d = length(gl_PointCoord - .5) * 2.; float k = max(0., 1. - d); gl_FragColor = vec4(tint * glow * mix(k * k * 1.1 + smoothstep(.5, .1, d) * .7, smoothstep(1., .8, d), disc), 1.); }`;
+const PIXEL = `precision mediump float; varying vec3 tint; varying float glow;
+void main() { float d = length(gl_PointCoord - .5) * 2.; float k = max(0., 1. - d); gl_FragColor = vec4(tint * glow * (k * k * 1.1 + smoothstep(.5, .1, d) * .7), 1.); }`;
 const GLOW_V = `attribute vec2 a; uniform vec2 size, at; uniform float reach; varying vec2 v; void main() { v = a; gl_Position = vec4((at + a * reach) / size * vec2(2., -2.) + vec2(-1., 1.), 0., 1.); }`;
 const GLOW_P = `precision mediump float; varying vec2 v; uniform float power; void main() { float d = length(v), k = max(0., 1. - d); float g = (.02 / (d * d + .02)) * k * .62 + k * k * k * .16; gl_FragColor = vec4(mix(vec3(.32, .85, .5), vec3(.94, 1., .96), g) * g * power, 1.); }`;
 
