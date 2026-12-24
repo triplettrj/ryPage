@@ -114,7 +114,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .story{background:var(--ink);color:#fff}
 .scene{padding:clamp(4rem,9vw,7rem) var(--edge)}
 .line{font-size:clamp(1.5rem,3vw,2.4rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
-.late{font-size:clamp(4.2rem,11.5vw,10.5rem);font-weight:800;letter-spacing:-.045em;line-height:1;margin-block:.12em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.late{font-size:clamp(4.2rem,8.6vw,8rem);font-weight:800;letter-spacing:-.045em;line-height:1;margin-block:.12em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .slab{background:#fff;color:var(--ink);padding:clamp(4rem,9vw,7rem) var(--edge) 0}
 .slab h2{font-size:clamp(2.6rem,7.6vw,6.6rem);max-width:12em}
 .slab p{font-size:clamp(1.15rem,1.8vw,1.5rem);color:var(--soft);max-width:34rem;margin-top:1.4rem}
