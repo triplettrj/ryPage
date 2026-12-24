@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Night Noises: your butt talks in its sleep</title>
+<meta name="description" content="Night Noises is an iPhone app that listens overnight, counts farts, snores and sleep talk, and works out which foods set you off. Try a whole night in your browser.">
+<meta property="og:title" content="Your butt talks in its sleep">
+<meta property="og:description" content="Pick a dinner, sleep through a whole night in 20 seconds and read the report. A playable demo of Night Noises for iPhone.">
+<meta property="og:image" content="https://ryrydev.com/nightnoises/share.jpg">
+<meta property="og:url" content="https://ryrydev.com/nightnoises/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b2272">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/bagel-fat-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-phase="evening">
+<header class="bar">
+  <a class="logo" href="./"><img src="icon.png" alt="" width="36" height="36">Night Noises</a>
+  <a class="by" href="../">Made by Ryan Triplett</a>
+</header>
+
+<main>
+<section class="night" id="demo">
+  <div class="sky" aria-hidden="true">
+    <i class="star" style="left:41%;top:5%"></i><i class="star big" style="left:52%;top:47%"></i>
+    <i class="star" style="left:56%;top:12%"></i><i class="star" style="left:93%;top:24%"></i><i class="star big" style="left:90%;top:56%"></i><i class="star" style="left:3%;top:52%"></i>
+    <div class="moon"><svg viewBox="0 0 200 200"><circle class="sun" cx="100" cy="100" r="86"/><path class="crescent" d="M124 17A86 86 0 1 0 184 118 72 72 0 1 1 124 17z"/></svg></div>
+  </div>
+
+  <div class="say">
+    <div class="line" data-for="evening">
+      <h1>Your butt talks in its sleep.</h1>
+      <p>Night Noises is an iPhone app that listens overnight, counts your farts, snores and sleep talk, then works out which foods set you off.</p>
+      <p><strong>Try it here.</strong> Tag tonight’s dinner on the phone, then sleep through a whole night in 20 seconds.</p>
+      <button class="go" type="button" data-do="start">Start the night</button>
+    </div>
+    <div class="line" data-for="night" hidden>
+      <p class="clock" id="clock">10:52 PM</p>
+      <p class="caught" id="caught">Lights out.</p>
+      <button class="go" type="button" data-do="skip">Skip to morning</button>
+    </div>
+    <div class="line" data-for="morning" hidden>
+      <h2 class="verdict" id="verdict" tabindex="-1"></h2>
+      <p id="verdict-more"></p>
+      <div class="row">
+        <button class="go" type="button" data-do="why">Find out why</button>
+        <button class="go plain" type="button" data-do="again">Sleep again</button>
+      </div>
+    </div>
+    <button class="hush" id="hush" type="button" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      <span></span>
+    </button>
+  </div>
+
+  <div class="bed" aria-hidden="true">
+    <svg viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice">
+      <defs><clipPath id="duvet"><path d="M250 360C246 262 296 214 372 212 452 210 474 226 530 214 588 200 604 96 700 92 800 88 808 212 880 228 950 242 1040 232 1086 262 1108 278 1112 320 1112 360z"/></clipPath></defs>
+      <path class="mattress" d="M0 316H1600V360H0z"/>
+      <g transform="translate(4 0) scale(.86 1)">
+      <g class="sleeper"><circle class="skin" cx="256" cy="206" r="56"/><path class="face" d="M218 216q9 8 18 0M262 216q9 8 18 0M240 236q8 5 16 0"/><path class="wool" d="M262 150C200 126 128 146 104 206 134 190 180 190 262 200z"/><path class="wool" d="M196 200C194 126 318 126 316 200z"/><rect class="trim" x="188" y="184" width="136" height="24" rx="12"/><circle class="trim" cx="102" cy="212" r="17"/></g>
+      <g class="pillow"><path d="M66 316C40 288 48 244 92 242 150 240 190 252 256 252 300 252 330 240 346 256 362 280 356 304 340 316z"/><path class="crease" d="M92 262c22 6 34 18 38 36"/></g>
+      <g class="feet">
+        <g transform="translate(1122 318) rotate(8)"><path d="M-26 0C-30-34-34-62-24-78-10-92 18-90 26-74 34-56 24-30 24 0z"/><circle cx="-20" cy="-92" r="12"/><circle cx="-1" cy="-98" r="8"/><circle cx="13" cy="-95" r="7"/><circle cx="25" cy="-88" r="6"/><circle cx="33" cy="-78" r="5"/></g>
+        <g transform="translate(1062 318) rotate(-10)"><path d="M26 0C30-34 34-62 24-78 10-92-18-90-26-74-34-56-24-30-24 0z"/><circle cx="20" cy="-92" r="12"/><circle cx="1" cy="-98" r="8"/><circle cx="-13" cy="-95" r="7"/><circle cx="-25" cy="-88" r="6"/><circle cx="-33" cy="-78" r="5"/></g>
+      </g>
+      <g class="lump"><g clip-path="url(#duvet)">
+        <path class="cloth" d="M200 60H1140V360H200z"/>
+        <path class="stripe" d="M352 200c-24 60-22 110-14 160h46c-8-54-6-104 18-160zM506 200c-16 60-14 110-8 160h46c-4-56 0-106 14-160zM676 80c-6 96-8 190-2 280h48c-6-92-4-184 4-280zM846 190c14 60 18 110 18 170h46c-2-60-8-112-24-170zM1004 220c14 50 18 90 18 140h46c0-54-6-96-18-140z"/>
+        <path class="hem" d="M240 360C240 290 262 246 300 226 292 270 292 316 300 360z"/>
+      </g></g></g>
+    </svg>
+    <div class="puffs" id="puffs"></div>
+  </div>
+
+  <div class="phone" role="group" aria-label="Night Noises running on an iPhone">
+    <div class="glass">
+      <div class="status" aria-hidden="true"><span id="phone-time">9:41</span><i></i><svg viewBox="0 0 28 14"><rect x="1" y="1" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="3" y="3" width="16" height="8" rx="2"/><path d="M25 5v4c1.4-.4 1.400-3.600 0-4z"/></svg></div>
+      <div class="app" id="app"></div>
+    </div>
+  </div>
+  <noscript><p class="nojs">The demo needs JavaScript. The rest of the page works without it.</p></noscript>
+</section>
+
+<section class="ratings">
+  <div class="cloud" data-scrub=".62 .5" aria-hidden="true"><svg viewBox="0 0 1600 160" preserveAspectRatio="xMidYMax slice"><rect class="base" x="-800" y="112" width="3200" height="50"/><circle cx="50" cy="88" r="72" style="--n:0.15"/><circle cx="166" cy="94" r="88" style="--n:0.80"/><circle cx="319" cy="90" r="76" style="--n:0.28"/><circle cx="416" cy="88" r="66" style="--n:0.93"/><circle cx="568" cy="102" r="84" style="--n:0.19"/><circle cx="669" cy="99" r="82" style="--n:0.85"/><circle cx="817" cy="88" r="78" style="--n:0.67"/><circle cx="923" cy="90" r="74" style="--n:0.09"/><circle cx="1065" cy="103" r="76" style="--n:0.30"/><circle cx="1187" cy="97" r="86" style="--n:0.85"/><circle cx="1293" cy="94" r="78" style="--n:0.43"/><circle cx="1400" cy="92" r="84" style="--n:0.04"/><circle cx="1518" cy="99" r="68" style="--n:0.53"/><circle cx="65" cy="57" r="78" style="--n:0.20"/><circle cx="196" cy="54" r="67" style="--n:0.28"/><circle cx="327" cy="65" r="58" style="--n:0.56"/><circle cx="484" cy="52" r="50" style="--n:0.23"/><circle cx="612" cy="62" r="55" style="--n:0.33"/><circle cx="719" cy="59" r="49" style="--n:0.70"/><circle cx="884" cy="69" r="70" style="--n:0.96"/><circle cx="979" cy="56" r="77" style="--n:0.78"/><circle cx="1129" cy="69" r="67" style="--n:0.82"/><circle cx="1258" cy="54" r="61" style="--n:0.14"/><circle cx="1395" cy="69" r="58" style="--n:0.01"/><circle cx="1513" cy="53" r="72" style="--n:0.36"/><circle cx="91" cy="20" r="59" style="--n:0.42"/><circle cx="287" cy="19" r="32" style="--n:0.17"/><circle cx="508" cy="21" r="31" style="--n:0.49"/><circle cx="689" cy="38" r="34" style="--n:0.53"/><circle cx="912" cy="26" r="60" style="--n:0.48"/><circle cx="1089" cy="26" r="31" style="--n:0.42"/><circle cx="1289" cy="36" r="55" style="--n:0.50"/><circle cx="1479" cy="23" r="37" style="--n:0.21"/></svg></div>
+  <div class="wrap">
+    <h2>Every fart gets a rating</h2>
+    <p class="lead">Loudness and length decide it. These are the app’s real rules. The sounds are computer-made, so nobody had to volunteer.</p>
+    <ul class="tracks" id="tracks" ></ul>
+  </div>
+</section>
+
+<section class="proof">
+  <div class="wrap">
+    <h2>Innocent until proven gassy</h2>
+    <p class="lead">Tag what you ate and the app compares those nights with the others. If chance could explain the gap, it says so. Pick a suspect.</p>
+    <div class="lineup" id="lineup" role="group" aria-label="Suspect"></div>
+    <div class="dots" id="dots" role="img"></div>
+    <div class="ruling" id="ruling" aria-live="polite"></div>
+    <p class="small">Each dot is one night. These 30 nights are made up, with patterns built in. <span id="yours-note" hidden>Yellow is the sleep you just had.</span> A link isn’t proof. Something else you did on the same nights could be the real cause.</p>
+  </div>
+</section>
+
+<section class="secret">
+  <div class="wrap two">
+    <div>
+      <h2>What happens in bed stays on your phone</h2>
+      <p>The listening happens on your iPhone and nothing is uploaded. There’s no account. The app saves short clips around each sound, never the whole night, and you can delete any of them.</p>
+      <p>Sharing a bed? Tell them it’s listening. They may want a copy.</p>
+    </div>
+    <svg class="tuck" data-scrub=".9 .75" viewBox="0 0 520 520" aria-hidden="true">
+      <defs><clipPath id="bedclip"><rect width="520" height="520" rx="44"/></clipPath></defs>
+      <g clip-path="url(#bedclip)">
+        <path fill="#2f2878" d="M0 0H520V520H0z"/><path fill="#fff" d="M70 214C40 170 52 84 104 74 200 58 320 58 416 74 468 84 480 170 450 214z"/><path class="crease" d="M112 104c20 12 32 26 36 46M408 104c-20 12-32 26-36 46"/>
+        <g class="sleepy"><rect x="178" y="96" width="164" height="330" rx="34" fill="#0b0b10"/><rect x="187" y="105" width="146" height="312" rx="26" fill="#1c1c40"/><path d="M212 196q14 12 28 0M280 196q14 12 28 0M248 226q12 8 24 0" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round"/><circle cx="260" cy="122" r="7" fill="#000"/></g>
+        <g class="cover"><path fill="#6f5fe0" d="M0 250H520V900H0z"/><path fill="#8b7df0" d="M58 250h62v650H58zM229 250h62v650h-62zM400 250h62v650h-62z"/><path fill="#efeaff" d="M0 236q32-16 65 0t65 0 65 0 65 0 65 0 65 0 65 0 65 0v52H0z"/></g>
+        <g class="zed" fill="none" stroke="#ffd166" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M352 86h26l-26 32h26"/><path d="M398 34h38l-38 44h38"/></g>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="end">
+  <div class="dawn" data-scrub=".95 .8" aria-hidden="true"><i></i></div>
+  <div class="wrap">
+    <h2>Not in the App Store yet</h2>
+    <p class="lead">Night Noises is in private testing on iPhone. Until it’s out, your farts are going uncounted.</p>
+    <button class="go" type="button" data-do="top">Sleep another night</button>
+    <footer>
+      <p>Night Noises shows patterns in your own nights. It isn’t a medical device and doesn’t diagnose anything. If your gut is worrying you, see a doctor.</p>
+      <p><a href="../">More things Ryan built</a></p>
+    </footer>
+  </div>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
