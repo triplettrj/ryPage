@@ -2,7 +2,6 @@
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const cap = s => s[0].toUpperCase() + s.slice(1);
-const wait = ms => new Promise(r => setTimeout(r, ms));
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* The offer */
@@ -10,7 +9,6 @@ for (const e of document.querySelectorAll('[data-trial]')) e.textContent = e.dat
 $('slogan').textContent = OFFER.slogan;
 $('contact').href = OFFER.contact;
 for (const [ask, from] of ASKS) { const tr = el('tr'); tr.append(el('td', '', ask), el('td', '', from)); $('asks').append(tr); }
-$('hubBird').setAttribute('d', BIRD);
 
 /* The pause button */
 let moving = !still;
@@ -75,65 +73,9 @@ if (!still) { const seen = new IntersectionObserver(es => { if (es.some(e => e.i
 {
   const names = Object.keys(EVENTS); let on = 0;
   const show = () => {
-    choices($('events'), names, on, i => { on = i; show(); });
+    choices($('events'), names, on, i => { on = i; $('chain').classList.add('again'); show(); });
     $('chain').replaceChildren(...EVENTS[names[on]].map(([system, text], i) => { const li = el('li'); li.style.setProperty('--i', i); li.append(el('b', '', system), el('p', '', text)); return li; }));
   };
   show();
-}
-
-/* The race: the same twelve files, by hand and all at once */
-const TINT = ['#ffffff', '#dcf8e4', '#b4efc4', '#93dba8', '#74c48c', '#57ab71'];
-const at = (e, x, y) => { e.style.left = x + '%'; e.style.top = y + '%'; };
-const home = i => [4 + (i % 2) * 10, 8 + (i >> 1) * 14.5];
-const slot = i => [74, 11 + i * 6.4];
-function lane(id) {
-  const stage = document.querySelector(`#${id} .stage`), sheet = stage.querySelector('.target');
-  const rows = TINT.flatMap(c => [c, c]).map(c => { const r = el('i'); r.style.setProperty('--c', c); sheet.append(r); return r; });
-  const files = rows.map((_, i) => { const f = el('span', 'file'); f.style.background = TINT[i >> 1]; stage.append(f); return f; });
-  return { stage, rows, files, now: $(id + 'Now') };
-}
-const H = lane('hand'), A = lane('auto');
-let run = 0;
-function reset(l) {
-  l.stage.classList.add('snap'); l.stage.classList.remove('busy');
-  l.files.forEach((f, i) => { at(f, ...home(i)); f.classList.remove('gone', 'bad'); });
-  l.rows.forEach(r => r.classList.remove('on'));
-  l.stage.offsetWidth; l.stage.classList.remove('snap');
-}
-async function byHand(id) {
-  H.stage.classList.add('busy');
-  for (let i = 0; i < 12; i++) {
-    const f = H.files[i];
-    H.now.textContent = `Copying file ${i + 1} of 12`;
-    at(f, 47, 52); await wait(650); if (id !== run) return;
-    if (i % 4 === 3) { f.classList.add('bad'); H.now.textContent = 'The dates don’t match. Fixing them'; await wait(1500); if (id !== run) return; f.classList.remove('bad'); }
-    at(f, ...slot(i)); await wait(600); if (id !== run) return;
-    f.classList.add('gone'); H.rows[i].classList.add('on');
-  }
-  H.stage.classList.remove('busy');
-  H.now.textContent = 'Finished. Same again next week';
-}
-async function byItself(id) {
-  A.stage.classList.add('busy'); A.now.textContent = 'Collecting from six systems';
-  A.files.forEach((f, i) => { f.style.transitionDelay = i * 35 + 'ms'; at(f, 46, 44); });
-  await wait(1250); if (id !== run) return;
-  A.files.forEach((f, i) => { f.style.transitionDelay = i * 45 + 'ms'; at(f, ...slot(i)); });
-  await wait(1250); if (id !== run) return;
-  A.files.forEach(f => { f.style.transitionDelay = ''; f.classList.add('gone'); });
-  A.rows.forEach(r => r.classList.add('on'));
-  A.stage.classList.remove('busy'); A.now.textContent = 'Finished. Nobody had to touch it';
-}
-function finish() {
-  for (const l of [H, A]) { l.files.forEach(f => f.classList.add('gone')); l.rows.forEach(r => r.classList.add('on')); }
-  H.now.textContent = 'Twelve files copied, one at a time'; A.now.textContent = 'Nobody had to touch it';
-}
-function play() { const id = ++run; reset(H); reset(A); byHand(id); byItself(id); }
-reset(H); reset(A);
-if (still) { finish(); $('replay').hidden = true; }
-else {
-  H.now.textContent = A.now.textContent = 'Ready';
-  const seen = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { seen.disconnect(); play(); } }, { threshold: .5 });
-  seen.observe(H.stage);
-  $('replay').onclick = play;
 }
 }

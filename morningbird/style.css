@@ -45,6 +45,7 @@ main>section{position:relative}main{overflow-x:clip}
 .terms{font-weight:600}
 .slogan{font-weight:600;font-size:clamp(19px,1.5vw,22px);line-height:1.3;color:var(--leaf);text-wrap:balance}
 .pause{position:absolute;z-index:2;right:20px;bottom:14px;min-height:44px;padding:0 14px;border:0;background:none;font-size:15px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.paused #chain li,.paused #chain li::after{animation:none!important}
 .paused *,.paused *::before,.paused *::after{animation-play-state:paused!important}
 
 .see .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(32px,6vw,88px);align-items:center}
@@ -90,15 +91,7 @@ main>section{position:relative}main{overflow-x:clip}
 .race .lede{margin-top:14px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px}
 .stage{position:relative;aspect-ratio:16/10;border-radius:16px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
-.file{position:absolute;z-index:2;width:12px;height:12px;border-radius:50%;box-shadow:var(--lit);transition:left .6s cubic-bezier(.5,0,.3,1),top .6s cubic-bezier(.3,0,.5,1),opacity .2s}
-.file.gone{opacity:0}.file.bad{background:none!important;box-shadow:inset 0 0 0 2px #ffd9a0}
-.snap .file{transition:none}
-.target{position:absolute;left:71%;top:8%;width:25%;height:84%;border-radius:8px;background:var(--panel-2);padding:3.5% 3%;display:grid;gap:4%}
-.target i{border-radius:3px;background:#1c2c22}.target i.on{background:var(--c)}
-.person{position:absolute;left:41%;top:41%;width:16%;aspect-ratio:1;border-radius:50%;border:2px solid #4d6a58}
-.busy .person{border-color:var(--leaf)}
-.hub{position:absolute;left:36%;top:25%;width:22%}
-.hub svg{display:block;fill:var(--leaf);filter:drop-shadow(0 0 14px rgb(180 239 196/.35))}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 figcaption{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:space-between;align-items:baseline;margin-top:14px}
 @media(max-width:600px){figcaption{flex-direction:column}}   /* always two lines, so the page keeps its height as the words change */
 figcaption b{font:300 25px/1.2 var(--sign)}
@@ -177,6 +170,13 @@ footer span{margin-right:auto;line-height:44px}footer a{line-height:44px}
   .pick button{padding:0 13px}
   td:first-child{font-size:18px}
 }
+/* Things stay unlit until the travelling light reaches them. thread.js sets .reveals once it runs; without it everything shows */
+.reveals .veil{opacity:0}.reveals .veil.shown,.reveals .veil:focus-within{opacity:1;transition:opacity .55s ease-out}
+.reveals .shown{animation:wake .8s ease-out}.reveals #chain li{animation:none}.reveals #chain .shown{animation:wake .8s ease-out}
+/* another example, picked after the light has gone by: its stops come one after another */
+.reveals #chain.again .shown{animation:arrive .5s calc(var(--i)*.55s) both}
+.reveals :is(#chain,.flow) li:not(.shown)::after{transform:scale(0)}.reveals .flow li::after{transform-origin:left top;transition:transform .5s ease-out}
+@keyframes wake{0%{filter:brightness(2.2) blur(5px)}100%{filter:none}}
 /* A section lights up once as the travelling light reaches it, then settles */
 main>section:not(.hero){isolation:isolate}
 main>section:not(.hero)::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgb(120 220 150/.3),rgb(120 220 150/.1) 55%,transparent)}
