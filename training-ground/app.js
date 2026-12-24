@@ -74,72 +74,88 @@ const COMING=[...PROJECTS.map(p=>[p.d,p.next,p.name,'jasmine']),...SHIPMENTS.sli
   ...UPKEEP.map(u=>[u[2],u[0],u[1],'ron']),...LEAVE.filter(l=>l[3]==='Approved').map(l=>[l[2],l[0]+' is away',l[1],'ron']),...CERTS.map(c=>[c[2],c[1]+' runs out',c[0],'ron']),
   ...BILLS.map(b=>[b[3],b[0]+' bill',baht(b[2]),'kheng']),...RENEWALS.map(r=>[r[2],r[0]+' can renew',r[1],'kheng']),[PAYDAY,'Payday',baht(wages),'jasmine ron kheng']].filter(e=>e[0]>=0&&e[0]<8).sort((a,b)=>a[0]-b[0]);
 
+// Connections: state is ok, part (one item is late) or down
+const SYS=Object.keys(SOURCES), opened=new Set, fresh=new Set;
+const down=k=>FEEDS[k].stop&&!done.has(FEEDS[k].stop), stale=(k,it)=>down(k)?'Waiting':it[4]||'';
+const state=k=>down(k)?'down':FEEDS[k].items.some(it=>it[4])?'part':'ok', rank=k=>FEEDS[k].stop?0:FEEDS[k].items.some(it=>it[4])?1:2;
+const when=(k,it)=>it?.[3]?date(-it[3]):!down(k)&&(fresh.has(k)||FEEDS[k].stop)?'Just now':FEEDS[k].at;
+const working=()=>SYS.filter(k=>!down(k)).length, pieces=k=>(k?[k]:SYS).flatMap(k=>FEEDS[k].items.map(it=>[k,it,stale(k,it)]));
+const plainName=id=>({profit:'Profit',streams:'All income'})[id]||BLOCKS[id]()[0].replace(/<[^>]*>/g,'');
+const uses=id=>id==='todo'?mine().map(t=>t.s):id==='week'?['orders','log','books','rota','docs','app','pay']:SYS.filter(k=>FEEDS[k].items.some(it=>it[1].includes(id)));
+// A line on any card whose figures are old, so an old number never passes for a new one
+const oldNote=id=>[...new Map(pieces().filter(([,it,x])=>x&&it[1].includes(id)).map(x=>[x[0],x])).values()].map(([k,it])=>`<button type="button" class="old" data-link="${k}"><i class="lamp part"></i><span>${down(k)?SOURCES[k][0]+' figures are':it[0]+' is'} from ${when(k,it).replace('Yest','yest')}</span>${GO}</button>`).join('');
+
 const BLOCKS={
   kpis:()=>null,
-  index:()=>['Everything you keep track of','',Object.entries(INDEX).map(([g,ids])=>`<h3 class="g">${g}</h3><ul class="rows ix">${ids.map(id=>{const [h,x,,,f]=BLOCKS[id]();return row('board',id,`<b>${h.replace(/<[^>]*>/g,'')}</b><span class="right">${f?`<span class="tag flag">${f}</span>`:x.startsWith('<p')?'':x}</span>${GO}`)}).join('')}</ul>`).join(''),[]],
-  week:()=>{const l=COMING.filter(e=>e[3].includes(me));return ['Next 7 days',count(l.length,'date'),list(l.map(e=>[e[1],e[2],late(e[0])])),['orders','log','books','rota']]},
+  index:()=>['Everything you keep track of','',Object.entries(INDEX).map(([g,ids])=>`<h3 class="g">${g}</h3><ul class="rows ix">${ids.map(id=>{const [h,x,,f]=BLOCKS[id]();return row('board',id,`<b>${h.replace(/<[^>]*>/g,'')}</b><span class="right">${f?`<span class="tag flag">${f}</span>`:x.startsWith('<p')?'':x}</span>${GO}`)}).join('')}</ul>`).join('')+`<h3 class="g">Connections</h3><ul class="rows ix"><li><button type="button" class="r" data-link=""><b>Business systems</b><span class="right">${working()<SYS.length?`<span class="tag flag">${SYS.length-working()} to fix</span>`:'All working'}</span>${GO}</button></li></ul>`],
+  week:()=>{const l=COMING.filter(e=>e[3].includes(me));return ['Next 7 days',count(l.length,'date'),list(l.map(e=>[e[1],e[2],late(e[0])]))]},
 
-  profit:()=>['Profit by part of the business','Last 30 days',`<div class="big"><span class="num">${baht(profit)}</span><p>left from ${baht(income)} of income</p></div><ul class="hb">${parts.map(p=>`<li><div class="r still"><span><b>${p.n}</b><small>${pct(p.left,p.i)}% kept</small></span>${pct1(Math.max(0,p.left),parts[0].left)}<span class="right"><b>${baht(p.left)}</b></span></div></li>`).join('')}</ul>${lines([['Shared costs and front desk pay','−'+baht(shared)],['Left over',baht(profit)]])}<p class="foot">Each part includes its own pay. Rent and power are in shared costs. Nothing is included for the three of you.</p>`,['books','pay','app','orders']],
-  cash:()=>['Cash in the bank',`${baht(BANK)} today`,`<div class="cc many">${balance.map((b,i)=>`<button type="button" class="${i===low?'on':''}" data-say="${date(i*7+7)}: ${baht(b)}" aria-label="${date(i*7+7)}: ${baht(b)}"><i style="height:${b/Math.max(...balance)*140}px"></i><span>${date(i*7+7).replace(/^\w+,? /,'')}</span></button>`).join('')}</div><p class="foot"><span class="say">Lowest point: ${baht(balance[low])} on ${date(low*7+7)}</span></p>`,['books']],
-  bills:()=>{const l=BILLS.map(([n,x,v,d,k])=>[n,x+', '+baht(v),late(d),d<0,k]);return ['Bills to pay',baht(billsLeft()),list(l),['books'],flags(l)?`${flags(l)} late`:'']},
-  owed:()=>{const l=OWED.map(o=>o[0].startsWith('Condo gym, Thong')?[o[0],o[2],'Deposit late',1,'condo']:[o[0],o[1],o[2]]);return ['Money to come in',baht(owedAll),list(l),['orders','cp'],flags(l)?`${flags(l)} late`:'']},
-  payroll:()=>['Payroll',`${baht(wages)}, paid ${date(PAYDAY)}`,`<ul class="rows pr">${STAFF.map((p,i)=>row('person',i,`<span><b>${p[0]}</b><small>${p[1]}</small></span><span class="right"><b>${baht(wage(p))}</b><small>${extras(p)?baht(extras(p))+' extra':'No extras'}</small></span>${GO}`)).join('')}</ul><p class="foot">Jasmine, Ron and Kheng are not in this list.</p>`,['pay','rota']],
-  tax:()=>['Tax dates','',list(TAXES.map(([n,d])=>[n,'Every month',late(dayOfMonth(d))]))+'<p class="foot">Check these with your accountant.</p>',['books']],
-  running:()=>['Running costs',baht(sum(RUNNING)),`<ul class="hb">${bars(RUNNING)}</ul>`,['books']],
-  till:()=>['Till yesterday',baht(sum(TILL)),`<ul class="hb">${bars(TILL)}</ul>`+list([['Cash counted','Matches the till','<span class="tag ok">Correct</span>']]),['app','books']],
+  profit:()=>['Profit by part of the business','Last 30 days',`<div class="big"><span class="num">${baht(profit)}</span><p>left from ${baht(income)} of income</p></div><ul class="hb">${parts.map(p=>`<li><div class="r still"><span><b>${p.n}</b><small>${pct(p.left,p.i)}% kept</small></span>${pct1(Math.max(0,p.left),parts[0].left)}<span class="right"><b>${baht(p.left)}</b></span></div></li>`).join('')}</ul>${lines([['Shared costs and front desk pay','−'+baht(shared)],['Left over',baht(profit)]])}<p class="foot">Each part includes its own pay. Rent and power are in shared costs. Nothing is included for the three of you.</p>`],
+  cash:()=>['Cash in the bank',`${baht(BANK)} today`,`<div class="cc many">${balance.map((b,i)=>`<button type="button" class="${i===low?'on':''}" data-say="${date(i*7+7)}: ${baht(b)}" aria-label="${date(i*7+7)}: ${baht(b)}"><i style="height:${b/Math.max(...balance)*140}px"></i><span>${date(i*7+7).replace(/^\w+,? /,'')}</span></button>`).join('')}</div><p class="foot"><span class="say">Lowest point: ${baht(balance[low])} on ${date(low*7+7)}</span></p>`],
+  bills:()=>{const l=BILLS.map(([n,x,v,d,k])=>[n,x+', '+baht(v),late(d),d<0,k]);return ['Bills to pay',baht(billsLeft()),list(l),flags(l)?`${flags(l)} late`:'']},
+  owed:()=>{const l=OWED.map(o=>o[0].startsWith('Condo gym, Thong')?[o[0],o[2],'Deposit late',1,'condo']:[o[0],o[1],o[2]]);return ['Money to come in',baht(owedAll),list(l),flags(l)?`${flags(l)} late`:'']},
+  payroll:()=>['Payroll',`${baht(wages)}, paid ${date(PAYDAY)}`,`<ul class="rows pr">${STAFF.map((p,i)=>row('person',i,`<span><b>${p[0]}</b><small>${p[1]}</small></span><span class="right"><b>${baht(wage(p))}</b><small>${extras(p)?baht(extras(p))+' extra':'No extras'}</small></span>${GO}`)).join('')}</ul><p class="foot">Jasmine, Ron and Kheng are not in this list.</p>`],
+  tax:()=>['Tax dates','',list(TAXES.map(([n,d])=>[n,'Every month',late(dayOfMonth(d))]))+'<p class="foot">Check these with your accountant.</p>'],
+  running:()=>['Running costs',baht(sum(RUNNING)),`<ul class="hb">${bars(RUNNING)}</ul>`],
+  till:()=>['Till yesterday',baht(sum(TILL)),`<ul class="hb">${bars(TILL)}</ul>`+list([['Cash counted','Matches the till','<span class="tag ok">Correct</span>']])],
 
-  shifts:()=>['Shifts, next 7 days',count(STAFF.length,'person','people'),`<table class="grid"><thead><tr><th scope="col">Staff</th>${[0,1,2,3,4,5,6].map(d=>`<th scope="col">${dow(d)}</th>`).join('')}</tr></thead><tbody>${STAFF.map(p=>`<tr><th scope="row">${p[0]}</th>${[...p[6]].map(c=>`<td class="s${c==='-'?'o':c}"><span title="${SHIFT[c]}">${c==='-'?'':c}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="foot">E early, D day, L late, H leave.${done.has('coach')?'':' <span class="tag flag">5:30 pm today has no coach</span>'}</p>`,['rota'],done.has('coach')?'':'1 gap'],
-  coaches:()=>['Coaches this week',count(add(COACHES,c=>c[2]),'class','classes'),measure(COACHES.map(c=>[c[0],c[3],c[3]+'% full',`${c[2]} classes, ${c[1]}`])),['rota','app']],
-  therapists:()=>['Therapists',baht(add(THERAPISTS,t=>t[3]))+' commission',measure(THERAPISTS.map(t=>[t[0],t[1],t[1]+'% booked',`${baht(t[2])} sold, ${baht(t[3])} commission`])),['spa','pay']],
-  leave:()=>{const n=LEAVE.filter((l,i)=>l[3]==='Asked'&&!done.has('leave-'+i)).length;return ['Leave',n?`${n} to answer`:'All answered',`<ul class="rows">${LEAVE.map((l,i)=>`<li class="line"><span><b>${l[0]}</b><small>${l[1]}, ${date(l[2])}</small></span>${l[3]==='Asked'?`<button type="button" class="mini${done.has('leave-'+i)?' un':''}" data-do="leave-${i}">${done.has('leave-'+i)?'Approved, undo':'Approve'}</button>`:`<span class="right">${l[3]}</span>`}</li>`).join('')}</ul>`,['rota']]},
-  certs:()=>{const l=CERTS.map(([n,x,d])=>[x,n,inDays(d),d<30]);return ['Certificates and permits','Time left',list(l),['docs'],flags(l)?`${flags(l)} soon`:'']},
+  shifts:()=>['Shifts, next 7 days',count(STAFF.length,'person','people'),`<table class="grid"><thead><tr><th scope="col">Staff</th>${[0,1,2,3,4,5,6].map(d=>`<th scope="col">${dow(d)}</th>`).join('')}</tr></thead><tbody>${STAFF.map(p=>`<tr><th scope="row">${p[0]}</th>${[...p[6]].map(c=>`<td class="s${c==='-'?'o':c}"><span title="${SHIFT[c]}">${c==='-'?'':c}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="foot">E early, D day, L late, H leave.${done.has('coach')?'':' <span class="tag flag">5:30 pm today has no coach</span>'}</p>`,done.has('coach')?'':'1 gap'],
+  coaches:()=>['Coaches this week',count(add(COACHES,c=>c[2]),'class','classes'),measure(COACHES.map(c=>[c[0],c[3],c[3]+'% full',`${c[2]} classes, ${c[1]}`]))],
+  therapists:()=>['Therapists',baht(add(THERAPISTS,t=>t[3]))+' commission',measure(THERAPISTS.map(t=>[t[0],t[1],t[1]+'% booked',`${baht(t[2])} sold, ${baht(t[3])} commission`]))],
+  leave:()=>{const n=LEAVE.filter((l,i)=>l[3]==='Asked'&&!done.has('leave-'+i)).length;return ['Leave',n?`${n} to answer`:'All answered',`<ul class="rows">${LEAVE.map((l,i)=>`<li class="line"><span><b>${l[0]}</b><small>${l[1]}, ${date(l[2])}</small></span>${l[3]==='Asked'?`<button type="button" class="mini${done.has('leave-'+i)?' un':''}" data-do="leave-${i}">${done.has('leave-'+i)?'Approved, undo':'Approve'}</button>`:`<span class="right">${l[3]}</span>`}</li>`).join('')}</ul>`]},
+  certs:()=>{const l=CERTS.map(([n,x,d])=>[x,n,inDays(d),d<30]);return ['Certificates and permits','Time left',list(l),flags(l)?`${flags(l)} soon`:'']},
 
-  fill:()=>['How full classes are','Average, last 4 weeks',`<table class="grid heat"><thead><tr><th scope="col">Time</th>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<th scope="col">${d}</th>`).join('')}</tr></thead><tbody>${FILL.map(([n,v])=>`<tr><th scope="row">${n}</th>${v.map(x=>`<td style="--h:${Math.round(x*.72)}%"><span>${x}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="foot">Percent of places taken.</p>`,['app','cp']],
-  opening:()=>['Open and close',left('open',OPENING),ticks('open',OPENING),['log']],
-  upkeep:()=>{const l=UPKEEP.map(([n,x,d,k])=>[n,x,late(d),d<0,k]);return ['Maintenance plan',`${UPKEEP.filter(u=>u[2]===0).length} due today`,list(l),['log'],flags(l)?`${flags(l)} late`:'']},
-  cleaning:()=>['Cleaning today',left('clean',CLEANING),ticks('clean',CLEANING),['log']],
-  power:()=>['Electricity',baht(POWER[POWER.length-1][1])+' this month',`<ul class="hb">${bars(POWER)}</ul>`,['books']],
-  safety:()=>{const l=SAFETY.map(([n,x,d,s])=>[n,`${x}, ${date(d)}`,s,s==='Open']);return ['Safety log','',list(l),['log'],flags(l)?`${flags(l)} open`:'']},
+  fill:()=>['How full classes are','Average, last 4 weeks',`<table class="grid heat"><thead><tr><th scope="col">Time</th>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<th scope="col">${d}</th>`).join('')}</tr></thead><tbody>${FILL.map(([n,v])=>`<tr><th scope="row">${n}</th>${v.map(x=>`<td style="--h:${Math.round(x*.72)}%"><span>${x}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="foot">Percent of places taken.</p>`],
+  opening:()=>['Open and close',left('open',OPENING),ticks('open',OPENING)],
+  upkeep:()=>{const l=UPKEEP.map(([n,x,d,k])=>[n,x,late(d),d<0,k]);return ['Maintenance plan',`${UPKEEP.filter(u=>u[2]===0).length} due today`,list(l),flags(l)?`${flags(l)} late`:'']},
+  cleaning:()=>['Cleaning today',left('clean',CLEANING),ticks('clean',CLEANING)],
+  power:()=>['Electricity',baht(POWER[POWER.length-1][1])+' this month',`<ul class="hb">${bars(POWER)}</ul>`],
+  safety:()=>{const l=SAFETY.map(([n,x,d,s])=>[n,`${x}, ${date(d)}`,s,s==='Open']);return ['Safety log','',list(l),flags(l)?`${flags(l)} open`:'']},
 
-  growth:()=>{const j=add(GROWTH,g=>g[1]),q=add(GROWTH,g=>g[2]);return ['Joined and left',`${j-q} more in 5 months`,`<table class="grid nums"><thead><tr><th scope="col">Month</th><th scope="col">Joined</th><th scope="col">Left</th><th scope="col">Change</th></tr></thead><tbody>${GROWTH.map(([m,a,b])=>`<tr><th scope="row">${m}</th><td>${a}</td><td>${b}</td><td><b>+${a-b}</b></td></tr>`).join('')}</tbody></table>`,['app']]},
-  trials:()=>['Trials this month',`${pct(TRIALS[2][1],TRIALS[0][1])}% joined`,measure(TRIALS.map(([n,v])=>[n,v/TRIALS[0][1]*100,v])),['app']],
-  renewals:()=>['Renewals coming up',count(RENEWALS.length,'member'),list(RENEWALS.map(([n,x,d])=>[n,x,date(d)])),['app']],
-  pt:()=>{const l=PT.map(([n,x,k])=>[n,x,`${k} left`,k<3]);return ['Personal training packs','Sessions left',list(l),['app'],`${flags(l)} low`]},
-  requests:()=>['What people ask about',`${sum(REQUESTS)} messages this week`,measure(REQUESTS.map(([n,v])=>[n,v/REQUESTS[0][1]*100,v])),['line']],
-  ads:()=>['Ads',baht(sum(ADS))+' this month',list(ADS.map(([n,v,t])=>[n,`${baht(v)}, ${t} trials`,`${baht(v/t)} a trial`])),['books','app']],
-  treatments:()=>['Spa sales',baht(sum(SPA))+' in 30 days',`<ul class="hb">${bars(SPA)}</ul>`,['spa']],
-  supplies:()=>{const l=SUPPLIES.map(([n,h,w])=>[n,`Keep ${w}`,`${h} left`,h<w]);return ['Spa supplies','',list(l),['spa'],flags(l)?`${flags(l)} low`:'']},
+  growth:()=>{const j=add(GROWTH,g=>g[1]),q=add(GROWTH,g=>g[2]);return ['Joined and left',`${j-q} more in 5 months`,`<table class="grid nums"><thead><tr><th scope="col">Month</th><th scope="col">Joined</th><th scope="col">Left</th><th scope="col">Change</th></tr></thead><tbody>${GROWTH.map(([m,a,b])=>`<tr><th scope="row">${m}</th><td>${a}</td><td>${b}</td><td><b>+${a-b}</b></td></tr>`).join('')}</tbody></table>`]},
+  trials:()=>['Trials this month',`${pct(TRIALS[2][1],TRIALS[0][1])}% joined`,measure(TRIALS.map(([n,v])=>[n,v/TRIALS[0][1]*100,v]))],
+  renewals:()=>['Renewals coming up',count(RENEWALS.length,'member'),list(RENEWALS.map(([n,x,d])=>[n,x,date(d)]))],
+  pt:()=>{const l=PT.map(([n,x,k])=>[n,x,`${k} left`,k<3]);return ['Personal training packs','Sessions left',list(l),`${flags(l)} low`]},
+  requests:()=>['What people ask about',`${sum(REQUESTS)} messages this week`,measure(REQUESTS.map(([n,v])=>[n,v/REQUESTS[0][1]*100,v]))],
+  ads:()=>['Ads',baht(sum(ADS))+' this month',list(ADS.map(([n,v,t])=>[n,`${baht(v)}, ${t} trials`,`${baht(v/t)} a trial`]))],
+  treatments:()=>['Spa sales',baht(sum(SPA))+' in 30 days',`<ul class="hb">${bars(SPA)}</ul>`],
+  supplies:()=>{const l=SUPPLIES.map(([n,h,w])=>[n,`Keep ${w}`,`${h} left`,h<w]);return ['Spa supplies','',list(l),flags(l)?`${flags(l)} low`:'']},
 
-  budgets:()=>['Budget and actual cost','Spent so far',`<ul class="hb">${live.map(p=>{const [b,s,f]=BUDGETS[p.id],o=f>b;return row('project',p.id,`<span><b>${p.name}</b><small>Budget ${baht(b)}</small></span>${pct1(s,b)}<span class="right"><b>${pct(s,b)}%</b><small>${o?`<span class="tag flag">${pct(f-b,b)}% over</span>`:'On budget'}</small></span>`)}).join('')}</ul>`,['orders','books'],'1 over'],
-  quotes:()=>['Quotes and enquiries',short(sum(QUOTES)),list(QUOTES.map(([n,v,x])=>[n,x,short(v)])),['orders']],
-  shipments:()=>['Shipments',count(SHIPMENTS.length,'on the way','on the way'),list([...SHIPMENTS].sort((a,b)=>a[2]-b[2]).map(([n,x,d])=>[n,x,late(d)])),['orders']],
-  installs:()=>['Install crews',count(INSTALLS.length,'job')+' booked',list(INSTALLS.map(([n,x,d])=>[n,x,late(d)])),['orders','rota']],
-  aftercare:()=>['Service and warranty',count(AFTERCARE.length,'visit'),list(AFTERCARE.map(([n,x,d])=>[n,x,late(d)])),['orders']],
-  eqstock:()=>{const l=EQSTOCK.map(([n,h,w])=>[n,`${h} in stock, ${w} sold a week`,`${(h/w).toFixed(1)} weeks`,h/w<2]);return ['Equipment in stock','Time left at this pace',list(l),['orders'],flags(l)?`${flags(l)} low`:'']},
-  sizes:()=>{const n=done.has('mint')?0:SIZES.reduce((t,s)=>t+s[1].filter(v=>v<6).length,0);return ['EveryWear sizes','Pieces left',`<table class="grid nums"><thead><tr><th scope="col">Item</th>${['S','M','L','XL'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${SIZES.map(([n,v])=>`<tr><th scope="row">${n}</th>${v.map(x=>`<td>${x<6?`<span class="tag ${done.has('mint')?'':'flag'}">${x}</span>`:x}</td>`).join('')}</tr>`).join('')}</tbody></table>${done.has('mint')?'<p class="foot">Low sizes reordered.</p>':''}`,['web','shopee'],n?`${n} low`:'']},
-  purchase:()=>['Orders to suppliers',baht(add(PURCHASE,p=>p[2])),list(PURCHASE.map(([n,x,v,d])=>[n,`${x}, ${baht(v)}`,date(d)])),['orders','books']],
-  papers:()=>{const l=PAPERS.map(([n,x,d])=>[n,x,inDays(d),d<30]);return ['Licences, insurance and contracts','Time left',list(l),['docs'],flags(l)?`${flags(l)} soon`:'']},
+  budgets:()=>['Budget and actual cost','Spent so far',`<ul class="hb">${live.map(p=>{const [b,s,f]=BUDGETS[p.id],o=f>b;return row('project',p.id,`<span><b>${p.name}</b><small>Budget ${baht(b)}</small></span>${pct1(s,b)}<span class="right"><b>${pct(s,b)}%</b><small>${o?`<span class="tag flag">${pct(f-b,b)}% over</span>`:'On budget'}</small></span>`)}).join('')}</ul>`,'1 over'],
+  quotes:()=>['Quotes and enquiries',short(sum(QUOTES)),list(QUOTES.map(([n,v,x])=>[n,x,short(v)]))],
+  shipments:()=>['Shipments',count(SHIPMENTS.length,'on the way','on the way'),list([...SHIPMENTS].sort((a,b)=>a[2]-b[2]).map(([n,x,d])=>[n,x,late(d)]))],
+  installs:()=>['Install crews',count(INSTALLS.length,'job')+' booked',list(INSTALLS.map(([n,x,d])=>[n,x,late(d)]))],
+  aftercare:()=>['Service and warranty',count(AFTERCARE.length,'visit'),list(AFTERCARE.map(([n,x,d])=>[n,x,late(d)]))],
+  eqstock:()=>{const l=EQSTOCK.map(([n,h,w])=>[n,`${h} in stock, ${w} sold a week`,`${(h/w).toFixed(1)} weeks`,h/w<2]);return ['Equipment in stock','Time left at this pace',list(l),flags(l)?`${flags(l)} low`:'']},
+  sizes:()=>{const n=done.has('mint')?0:SIZES.reduce((t,s)=>t+s[1].filter(v=>v<6).length,0);return ['EveryWear sizes','Pieces left',`<table class="grid nums"><thead><tr><th scope="col">Item</th>${['S','M','L','XL'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${SIZES.map(([n,v])=>`<tr><th scope="row">${n}</th>${v.map(x=>`<td>${x<6?`<span class="tag ${done.has('mint')?'':'flag'}">${x}</span>`:x}</td>`).join('')}</tr>`).join('')}</tbody></table>${done.has('mint')?'<p class="foot">Low sizes reordered.</p>':''}`,n?`${n} low`:'']},
+  purchase:()=>['Orders to suppliers',baht(add(PURCHASE,p=>p[2])),list(PURCHASE.map(([n,x,v,d])=>[n,`${x}, ${baht(v)}`,date(d)]))],
+  papers:()=>{const l=PAPERS.map(([n,x,d])=>[n,x,inDays(d),d<30]);return ['Licences, insurance and contracts','Time left',list(l),flags(l)?`${flags(l)} soon`:'']},
 
-  todo:()=>{const l=mine(),n=l.filter(t=>!done.has(t.id)).length;return ['Needs you today',n?`${n} to do`:'All done',`<ul class="rows todo">${l.map(t=>`<li class="${done.has(t.id)?'done':''}"><button type="button" class="r${at('todo',t.id)}" data-open="todo:${t.id}" aria-haspopup="dialog"><span class="box"></span><span><b>${t.t}</b><small>${done.has(t.id)?t.did:t.x}</small></span>${GO}</button></li>`).join('')}</ul>`,['orders','app','rota','line','spa','web']]},
-  projects:()=>['Gym projects',short(add(PROJECTS,p=>p.value))+' in all',`<ul class="rows proj">${PROJECTS.map(p=>row('project',p.id,`<span><b>${p.name}</b><small>${p.next}, ${date(p.d)}</small></span><span><span class="steps">${STAGES.map((s,i)=>`<i class="${i<p.stage?'on':i===p.stage?'now':''}"></i>`).join('')}</span>${flagged(p)?`<span class="tag flag">${p.flag}</span>`:`<small>${STAGES[p.stage]}</small>`}</span><span class="right"><b>${short(p.value)}</b><small>${pct(p.paid,p.value)}% paid</small></span>`)).join('')}</ul>`,['orders']],
-  equipment:()=>[`<span class="ew">${EW}Equipment sales</span>`,`${baht(sum(EQUIPMENT))} in 30 days`,`<ul class="hb">${bars(EQUIPMENT)}</ul>`,['orders']],
-  everywear:()=>[`<span class="ew">${EW}EveryWear</span>`,`${baht(sum(EVERYWEAR))} in 30 days`,`<ul class="hb">${bars(EVERYWEAR)}</ul>`,['web','shopee']],
-  classes:()=>['Classes today',KEY,`<ul class="rows class">${CLASSES.map((c,i)=>{const n=c[4]+c[5];return row('class',i,`<span class="time">${c[0]}</span><span><b>${c[1]}</b><small>${c[2]}${c[3]?', '+c[3]:''}</small></span><span class="fill"><span class="bar"><i class="m" style="width:${c[4]/c[6]*100}%"></i><i class="c" style="width:${c[5]/c[6]*100}%"></i></span></span><span class="right">${c[3]||done.has('coach')?`<b>${n} of ${c[6]}</b>${c[7]?`<small>${c[7]} waiting</small>`:''}`:'<span class="tag flag">No coach</span>'}</span>`)}).join('')}</ul>`,['app','cp','rota']],
-  hours:()=>['Busy hours yesterday',`<span id="hs">${hourSay()}</span>`,columns(HOURS,hour,'hour',hourName,i=>(i+6)%12+1)+KEY.replace('key"','key" style="margin-top:12px"'),['app','cp']],
-  repairs:()=>['Broken equipment',done.has('rower')?'Repair requested':`${REPAIRS.filter(r=>r[2]==='Out of use').length} out of use`,`<ul class="rows">${REPAIRS.map(r=>`<li class="plain"><span><b style="font-weight:600">${r[0]}</b><br>${r[1]}</span><span>${done.has('rower')&&r[2]==='Out of use'?'Repair requested':r[2]}</span></li>`).join('')}</ul>`,['log']],
-  visits:()=>['Visits, week by week',`<span id="ws">${weekSay()}</span>`,columns(WEEKS,week,'week',weekName,i=>i===WEEKS.length-1?'Now':date((i-WEEKS.length+1)*7).replace(/^\w+,? /,''))+KEY.replace('key"','key" style="margin-top:12px"')+`<div class="pay"><div><div class="num">${baht(plan/VISITS.members)}</div><p>earned each time a member visits</p></div><div><div class="num">${baht(VISITS.payout)}</div><p>earned each time a ClassPass guest visits</p></div></div>`,['app','cp']],
-  plans:()=>['Memberships',`${members} members`,`<ul class="hb">${bars([...PLANS.map(p=>[`${p[0]}, ${p[1]}`,p[1]*p[2]]),...DROPINS.map(p=>[`${p[0]}, ${p[1]}`,p[1]*p[2]])])}</ul>`,['app']],
-  spa:()=>['Spa today',baht(add(SPADAY.filter(s=>s[2]),s=>s[3]))+' booked',`<ul class="rows spa">${SPADAY.map(s=>`<li><div class="r still"><span class="time">${s[0]}</span><b>${s[1]}</b><span class="right">${s[2]||(done.has('spagap')?'<span class="tag">Offered</span>':'<span class="tag flag">Free</span>')}</span></div></li>`).join('')}</ul>`,['spa']],
-  streams:()=>['The whole business, last 30 days',baht(add(STREAMS,s=>s.v)),`<ul class="hb">${bars(STREAMS.map(s=>[s.name,s.v]),'stream')}</ul>`,STREAMS.map(s=>s.s)],
-  sources:()=>['Where the numbers come from','',`<ul class="rows src">${Object.entries(SOURCES).map(([k,[n,x]])=>`<li class="${got.has(k)?'':'wait'}"><span>${n}<small>${x}</small></span><i class="lamp"></i></li>`).join('')}</ul>`]
+  todo:()=>{const l=mine(),n=l.filter(t=>!done.has(t.id)).length;return ['Needs you today',n?`${n} to do`:'All done',`<ul class="rows todo">${l.map(t=>`<li class="${done.has(t.id)?'done':''}"><button type="button" class="r${at('todo',t.id)}" data-open="todo:${t.id}" aria-haspopup="dialog"><span class="box"></span><span><b>${t.t}</b><small>${done.has(t.id)?t.did:t.x}</small></span>${GO}</button></li>`).join('')}</ul>`]},
+  projects:()=>['Gym projects',short(add(PROJECTS,p=>p.value))+' in all',`<ul class="rows proj">${PROJECTS.map(p=>row('project',p.id,`<span><b>${p.name}</b><small>${p.next}, ${date(p.d)}</small></span><span><span class="steps">${STAGES.map((s,i)=>`<i class="${i<p.stage?'on':i===p.stage?'now':''}"></i>`).join('')}</span>${flagged(p)?`<span class="tag flag">${p.flag}</span>`:`<small>${STAGES[p.stage]}</small>`}</span><span class="right"><b>${short(p.value)}</b><small>${pct(p.paid,p.value)}% paid</small></span>`)).join('')}</ul>`],
+  equipment:()=>[`<span class="ew">${EW}Equipment sales</span>`,`${baht(sum(EQUIPMENT))} in 30 days`,`<ul class="hb">${bars(EQUIPMENT)}</ul>`],
+  everywear:()=>[`<span class="ew">${EW}EveryWear</span>`,`${baht(sum(EVERYWEAR))} in 30 days`,`<ul class="hb">${bars(EVERYWEAR)}</ul>`],
+  classes:()=>['Classes today',KEY,`<ul class="rows class">${CLASSES.map((c,i)=>{const n=c[4]+c[5];return row('class',i,`<span class="time">${c[0]}</span><span><b>${c[1]}</b><small>${c[2]}${c[3]?', '+c[3]:''}</small></span><span class="fill"><span class="bar"><i class="m" style="width:${c[4]/c[6]*100}%"></i><i class="c" style="width:${c[5]/c[6]*100}%"></i></span></span><span class="right">${c[3]||done.has('coach')?`<b>${n} of ${c[6]}</b>${c[7]?`<small>${c[7]} waiting</small>`:''}`:'<span class="tag flag">No coach</span>'}</span>`)}).join('')}</ul>`],
+  hours:()=>['Busy hours yesterday',`<span id="hs">${hourSay()}</span>`,columns(HOURS,hour,'hour',hourName,i=>(i+6)%12+1)+KEY.replace('key"','key" style="margin-top:12px"')],
+  repairs:()=>['Broken equipment',done.has('rower')?'Repair requested':`${REPAIRS.filter(r=>r[2]==='Out of use').length} out of use`,`<ul class="rows">${REPAIRS.map(r=>`<li class="plain"><span><b style="font-weight:600">${r[0]}</b><br>${r[1]}</span><span>${done.has('rower')&&r[2]==='Out of use'?'Repair requested':r[2]}</span></li>`).join('')}</ul>`],
+  visits:()=>['Visits, week by week',`<span id="ws">${weekSay()}</span>`,columns(WEEKS,week,'week',weekName,i=>i===WEEKS.length-1?'Now':date((i-WEEKS.length+1)*7).replace(/^\w+,? /,''))+KEY.replace('key"','key" style="margin-top:12px"')+`<div class="pay"><div><div class="num">${baht(plan/VISITS.members)}</div><p>earned each time a member visits</p></div><div><div class="num">${baht(VISITS.payout)}</div><p>earned each time a ClassPass guest visits</p></div></div>`],
+  plans:()=>['Memberships',`${members} members`,`<ul class="hb">${bars([...PLANS.map(p=>[`${p[0]}, ${p[1]}`,p[1]*p[2]]),...DROPINS.map(p=>[`${p[0]}, ${p[1]}`,p[1]*p[2]])])}</ul>`],
+  spa:()=>['Spa today',baht(add(SPADAY.filter(s=>s[2]),s=>s[3]))+' booked',`<ul class="rows spa">${SPADAY.map(s=>`<li><div class="r still"><span class="time">${s[0]}</span><b>${s[1]}</b><span class="right">${s[2]||(done.has('spagap')?'<span class="tag">Offered</span>':'<span class="tag flag">Free</span>')}</span></div></li>`).join('')}</ul>`],
+  streams:()=>['The whole business, last 30 days',baht(add(STREAMS,s=>s.v)),`<ul class="hb">${bars(STREAMS.map(s=>[s.name,s.v]),'stream')}</ul>`],
+  linksum:()=>{const p=pieces(), n=SYS.find(k=>!got.has(k));return ['Is everything working?','',`<div class="lk"><div class="big"><span class="num">${working()} of ${SYS.length}</span><p>systems connected</p></div><div class="big"><span class="num">${p.filter(x=>!x[2]).length} of ${p.length}</span><p>pieces of information up to date</p></div><button type="button" class="do" data-check>${n?'Checking '+SOURCES[n][0]:'Update now'}</button></div><div class="strip" aria-hidden="true">${SYS.map(k=>`<i class="${got.has(k)?state(k):'wait'}"></i>`).join('')}</div><p class="foot">Sample page. Nothing is connected yet, and these systems are our guess at what you use.</p>`]},
+  links:()=>['Your systems',`<p><button type="button" class="txt" data-sys="*">${opened.size===SYS.length?'Close all':'Open all'}</button></p>`,`<ul class="rows links">${[...SYS].sort((a,b)=>rank(a)-rank(b)).map(k=>{
+    const F=FEEDS[k],o=opened.has(k),s=got.has(k)?state(k):'wait',t=TODOS.find(t=>t.to?.[0]==='link'&&t.to[1]===k),l=pieces(k).filter(x=>x[2]).length;
+    return `<li><button type="button" class="r" data-sys="${k}" aria-expanded="${o}"><i class="lamp ${s}"></i><span><b>${SOURCES[k][0]}</b><small>${SOURCES[k][1]}</small></span><span class="right">${s==='wait'?'<b>Checking</b>':s==='down'?'<span class="tag flag">Sign in needed</span>':s==='part'?`<span class="tag flag">${l} item late</span>`:'<b class="good">Working</b>'}<small>${s==='wait'?'&nbsp;':when(k)}</small></span>${GO}</button>${o?`<div class="feed">${t?act(t):''}<p>${F.every}, ${F.items.length===1?'1 piece':F.items.length+' pieces'} of information</p><ul>${F.items.map(it=>{const x=stale(k,it);return `<li><span><b>${it[0]}</b><small>${it[2]?it[2]+'. ':''}Used in ${it[1].map(id=>`<button type="button" class="txt" data-open="board:${id}" aria-haspopup="dialog">${plainName(id)}</button>`).join(', ')}</small></span><span class="right">${x?`<span class="tag flag">${x}</span>`:'<span class="good">Up to date</span>'}<small>${when(k,it)}</small></span></li>`}).join('')}</ul></div>`:''}</li>`}).join('')}</ul>`]
 };
-const loading=s=>s?.length&&![...new Set(s)].every(x=>got.has(x))?' load':'';
+const loading=s=>s.length&&![...new Set(s)].every(x=>got.has(x))?' load':'';
 function block(id){
   if(id==='kpis')return `<dl class="card" id="kpis">${KPIS[me]().map(([n,v,x,s])=>`<div class="${loading([s])}"><dt>${n}</dt><dd class="num">${v}</dd><dd><small>${x}</small></dd></div>`).join('')}</dl>`;
-  const [h,x,html,s]=BLOCKS[id]();
-  return `<section class="card${loading(s)}" id="b-${id}"><header><h2>${h}</h2>${!x?'':x.startsWith('<p')?x:`<p>${x}</p>`}</header>${html}</section>`;
+  const [h,x,html]=BLOCKS[id]();
+  return `<section class="card${loading(uses(id))}" id="b-${id}"><header><h2>${h}</h2>${!x?'':x.startsWith('<p')?x:`<p>${x}</p>`}</header>${html}${oldNote(id)}</section>`;
 }
-const ICON={today:'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5',build:'M4 20V8l8-4 8 4v12M9 20v-7h6v7',shop:'M5 8h14l1 12H4zM9 8a3 3 0 016 0',money:'M5 20v-7M12 20V5M19 20V10',all:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',class:'M4 9v6M7 6v12M7 12h10M17 6v12M20 9v6',floor:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',members:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6',spa:'M12 20c-5 0-8-3-8-7 3 0 5 1 8 4 3-3 5-4 8-4 0 4-3 7-8 7zM12 15c-3-3-3-7 0-11 3 4 3 8 0 11z'};
+// The way in from Today
+const linkBar=()=>{const n=SYS.length-working(),l=pieces().filter(x=>x[2]&&!down(x[0])).length;return `<button type="button" class="card linkbar" data-link=""><i class="lamp ${n?'down':l?'part':'ok'}"></i><span><b>${n?`${working()} of ${SYS.length} systems connected`:`All ${SYS.length} systems connected`}</b><small>${n?SYS.filter(down).map(k=>SOURCES[k][0]).join(', ')+' needs signing in again':l?count(l,'item')+' late':'Everything is up to date'}</small></span>${GO}</button>`};
+const ICON={link:'M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1',today:'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5',build:'M4 20V8l8-4 8 4v12M9 20v-7h6v7',shop:'M5 8h14l1 12H4zM9 8a3 3 0 016 0',money:'M5 20v-7M12 20V5M19 20V10',all:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',class:'M4 9v6M7 6v12M7 12h10M17 6v12M20 9v6',floor:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',members:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6',spa:'M12 20c-5 0-8-3-8-7 3 0 5 1 8 4 3-3 5-4 8-4 0 4-3 7-8 7zM12 15c-3-3-3-7 0-11 3 4 3 8 0 11z'};
 function paint(){
   const v=V(), n=mine().filter(t=>!done.has(t.id)).length, [name,,main,side]=v.tabs[tab];
   document.documentElement.style.setProperty('--a1',v.accent[0]);document.documentElement.style.setProperty('--a2',v.accent[1]);
@@ -147,17 +163,19 @@ function paint(){
   $('who').innerHTML=Object.entries(PEOPLE).map(([k,p])=>`<button type="button" role="tab" data-who="${k}" aria-selected="${k===me}" tabindex="${k===me?0:-1}">${p.name}</button>`).join('');
   $('h1').textContent=tab?name:n?`${v.name}, ${count(n,'thing needs','things need')} you today`:`${v.name}, you’re done for today`;
   $('sub').textContent=SUB[me]();
-  $('cols').innerHTML=(tab?'':block('kpis'))+`<div class="main${side.length?'':' full'}">${main.map(block).join('')}</div>${side.length?`<div class="side">${side.map(block).join('')}</div>`:''}`;
+  const f=document.activeElement?.closest('#cols')&&['sys','check'].find(k=>k in document.activeElement.dataset), at=f&&`[data-${f}="${document.activeElement.dataset[f]}"]`;
+  $('cols').innerHTML=(tab?'':block('kpis')+linkBar())+`<div class="main${side.length?'':' full'}">${main.map(block).join('')}</div>${side.length?`<div class="side">${side.map(block).join('')}</div>`:''}`;
   $('nav').innerHTML=v.tabs.map(([l,i],k)=>`<button type="button" data-tab="${k}"${k===tab?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[i]}"/></svg>${l}${!k&&n?`<em>${n}</em>`:''}</button>`).join('');
+  if(at)$('cols').querySelector(at)?.focus({preventScroll:true});
   status();
 }
 function status(){
   const l=Object.keys(SOURCES), next=l.find(k=>!got.has(k)); $('sync').style.setProperty('--in',got.size/l.length*100+'%'); document.body.classList.toggle('busy',!!next);
-  $('syncs').textContent=next?SOURCES[next][0]:'Updated 6:00 am';
+  $('syncs').textContent=next?SOURCES[next][0]:fresh.size?'Updated just now':'Updated '+UPDATED;
 }
 async function sync(){
   const id=++run; close(); got=new Set; paint();
-  for(const k of Object.keys(SOURCES)){await wait(still?0:380);if(id!==run)return;got.add(k);paint()}
+  for(const k of Object.keys(SOURCES)){await wait(still?0:380);if(id!==run)return;got.add(k);if(!down(k))fresh.add(k);paint()}
 }
 
 /* ---------- details ---------- */
@@ -165,9 +183,9 @@ const title=(h,x)=>`<div><h2 id="p-h" tabindex="-1">${h}</h2><p class="lead">${x
 const act=(t,here)=>{const d=done.has(t.id);return `<div class="act">${d?`<span class="tag ok">${t.did}</span>`:here?'':`<b>${t.t}</b>`}<button type="button" class="do${d?' un':''}" data-do="${t.id}">${d?'Undo':t.btn}</button><p>Sample only, nothing is sent.</p></div>`};
 const linked=(k,i)=>{const t=TODOS.find(t=>t.to&&t.to[0]===k&&String(t.to[1])===String(i));return t?act(t):''};
 const KINDS={
-  board:{name:'All',ids:()=>Object.values(INDEX).flat(),html:id=>{const [h,x,html]=BLOCKS[id]();return title(h,x.startsWith('<p')?'':x)+(x.startsWith('<p')?x:'')+`<div class="inb">${html}</div>`}},
+  board:{name:'All',ids:()=>Object.values(INDEX).flat(),html:id=>{const [h,x,html]=BLOCKS[id]();return title(h,x.startsWith('<p')?'':x)+(x.startsWith('<p')?x:'')+`<div class="inb">${html}${oldNote(id)}</div>`}},
   person:{name:'Staff',ids:()=>STAFF.map((p,i)=>i),html:i=>{const p=STAFF[i],c=CERTS.filter(c=>c[0]===p[0]),w=[...p[6]].filter(x=>!'-H'.includes(x)).length;return title(p[0],`${p[1]}, sample staff`)+`<div><h3>This month</h3>${lines([['Base pay',baht(p[3])],...p[4].map(([a,b])=>[a,baht(b)]),['Total before tax',baht(wage(p))]])}</div><div><h3>Work</h3>${lines([['Shifts in the next 7 days',w],['Leave days left',p[5]],...c.map(c=>[c[1]+' runs out',date(c[2])])])}</div>`}},
-  todo:{name:'To do',ids:()=>mine().map(t=>t.id),html:i=>{const t=TODOS.find(t=>t.id===i);return title(t.t,t.x)+lines([...t.lines,['Found in',SOURCES[t.s][0]]])+act(t,1)+(t.to?`<button type="button" class="do un" data-open="${t.to.join(':')}">${t.to[0]==='board'?'See '+BLOCKS[t.to[1]]()[0].toLowerCase().replace('everywear','EveryWear'):'Open the '+t.to[0]}</button>`:'')}},
+  todo:{name:'To do',ids:()=>mine().map(t=>t.id),html:i=>{const t=TODOS.find(t=>t.id===i);return title(t.t,t.x)+lines([...t.lines,['Found in',SOURCES[t.s][0]]])+act(t,1)+(t.to?.[0]==='link'?`<button type="button" class="do un" data-link="${t.to[1]}">See its connection</button>`:t.to?`<button type="button" class="do un" data-open="${t.to.join(':')}">${t.to[0]==='board'?'See '+BLOCKS[t.to[1]]()[0].toLowerCase().replace('everywear','EveryWear'):'Open the '+t.to[0]}</button>`:'')}},
   project:{name:'Project',ids:()=>PROJECTS.map(p=>p.id),html:i=>{const p=PROJECTS.find(p=>p.id===i);return title(p.name,`${p.next}, ${date(p.d)}`)+TODOS.filter(t=>t.to?.[0]==='project'&&t.to[1]===i).map(t=>act(t)).join('')
     +`<div><h3>Payments</h3><span class="bar" style="margin:8px 0 4px"><i style="width:${p.paid/p.value*100}%"></i></span>${lines([['Price',baht(p.value)],['Paid',baht(p.paid)],['Still to collect',baht(p.value-p.paid)]])}</div>`
     +`${BUDGETS[i]?`<div><h3>Cost</h3>${lines([['Budget',baht(BUDGETS[i][0])],['Spent',baht(BUDGETS[i][1])],['Likely total',baht(BUDGETS[i][2])],['Likely profit',baht(p.value-BUDGETS[i][2])]])}</div>`:''}<div><h3>Stage</h3><ul class="stage">${STAGES.map((s,k)=>`<li class="${k<p.stage?'on':k===p.stage?'now':''}"><i></i>${s}<span>${k<p.stage?'Done':k===p.stage?'Now':''}</span></li>`).join('')}</ul></div>`
@@ -201,12 +219,14 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.who){person(d.who);save();return $('who').querySelector('[aria-selected=true]').focus({preventScroll:true})}
   if(d.tab!=null){tab=+d.tab;panel=null;back=[];paint();draw();save();scrollTo(0,0);return $('nav').querySelector('[aria-current]').focus({preventScroll:true})}
+  if(d.sys){if(d.sys==='*'){const all=opened.size===SYS.length;SYS.forEach(k=>all?opened.delete(k):opened.add(k))}else opened.has(d.sys)?opened.delete(d.sys):opened.add(d.sys);return paint()}
+  if(d.link!=null){tab=V().tabs.indexOf(LINKS);panel=null;back=[];if(d.link)opened.add(d.link);paint();draw();save();scrollTo(0,0);const y=d.link&&$('cols').querySelector(`[data-sys="${d.link}"]`);(y||$('cols').querySelector('[data-check]')).focus({preventScroll:true});return y&&y.scrollIntoView({block:'start'})}
   if(d.open){const [k,i]=d.open.split(':');const inside=!b.closest('#cols');if(inside)back.push(panel);else{from=d.open;back=[];if(at(k,i))return close()}return show(k,i)}
   if(d.back!=null)return goBack();
   if(d.close!=null)return close();
   if(d.step)return step(+d.step);
   if(d.do){done.has(d.do)?done.delete(d.do):done.add(d.do);const y=$('body').scrollTop,where=b.closest('#cols')?$('cols'):$('body');paint();draw();$('body').scrollTop=y;return where.querySelector(`[data-do="${d.do}"]`)?.focus({preventScroll:true})}
-  if(b.id==='sync')return sync();
+  if(b.id==='sync'||d.check!=null)return sync();
   if(b.closest('.cc'))pickBar(b);
 });
 function pickBar(b){

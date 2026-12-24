@@ -6,18 +6,19 @@
 // Every block is also listed under All, whoever it belongs to. Money is the same for all three.
 const MONEY = ['Money', 'money', ['profit', 'cash', 'payroll'], ['bills', 'owed', 'tax', 'running']];
 const EVERYTHING = ['All', 'all', ['index'], []];
+const LINKS = ['Connections', 'link', ['linksum', 'links'], []];   // on a phone this one is opened from Today and All, not the bottom bar
 const PEOPLE = {
   jasmine: {
     name: 'Jasmine', job: 'Equipment projects', accent: ['#d3262e', '#ee5a5f'],
-    tabs: [['Today', 'today', ['todo'], ['week']], ['Projects', 'build', ['projects', 'budgets', 'quotes'], ['shipments', 'installs', 'aftercare']], ['Stock', 'shop', ['equipment', 'eqstock', 'sizes'], ['everywear', 'purchase']], MONEY, EVERYTHING]
+    tabs: [['Today', 'today', ['todo'], ['week']], ['Projects', 'build', ['projects', 'budgets', 'quotes'], ['shipments', 'installs', 'aftercare']], ['Stock', 'shop', ['equipment', 'eqstock', 'sizes'], ['everywear', 'purchase']], MONEY, EVERYTHING, LINKS]
   },
   ron: {
     name: 'Ron', job: 'Classes, coaches and upkeep', accent: ['#e0521f', '#ea6233'],
-    tabs: [['Today', 'today', ['todo', 'classes'], ['week', 'opening']], ['Gym', 'floor', ['fill', 'hours', 'upkeep'], ['repairs', 'cleaning', 'power', 'safety']], ['Team', 'members', ['shifts', 'coaches'], ['leave', 'certs']], MONEY, EVERYTHING]
+    tabs: [['Today', 'today', ['todo', 'classes'], ['week', 'opening']], ['Gym', 'floor', ['fill', 'hours', 'upkeep'], ['repairs', 'cleaning', 'power', 'safety']], ['Team', 'members', ['shifts', 'coaches'], ['leave', 'certs']], MONEY, EVERYTHING, LINKS]
   },
   kheng: {
     name: 'Kheng', job: 'Members, front desk and spa', accent: ['#17808c', '#35a3b0'],
-    tabs: [['Today', 'today', ['todo', 'spa'], ['week', 'till']], ['Members', 'members', ['visits', 'plans', 'growth', 'trials'], ['renewals', 'pt', 'requests', 'ads']], ['Spa', 'spa', ['spa', 'therapists'], ['treatments', 'supplies']], MONEY, EVERYTHING]
+    tabs: [['Today', 'today', ['todo', 'spa'], ['week', 'till']], ['Members', 'members', ['visits', 'plans', 'growth', 'trials'], ['renewals', 'pt', 'requests', 'ads']], ['Spa', 'spa', ['spa', 'therapists'], ['treatments', 'supplies']], MONEY, EVERYTHING, LINKS]
   }
 };
 // How the All screen groups the blocks
@@ -30,7 +31,7 @@ const INDEX = {
   Spa: ['spa', 'treatments', 'supplies'],
   Projects: ['projects', 'budgets', 'quotes', 'shipments', 'installs', 'aftercare'],
   'Shop and stock': ['equipment', 'eqstock', 'everywear', 'sizes', 'purchase'],
-  Paperwork: ['papers', 'sources']
+  Paperwork: ['papers']
 };
 
 // The systems the numbers come from: [name, what it sends]
@@ -47,6 +48,26 @@ const SOURCES = {
   shopee: ['Shopee', 'EveryWear orders'],
   orders: ['East West orders', 'Equipment and projects'],
   docs: ['Document folder', 'Licences and contracts']
+};
+
+const UPDATED = '8:40 am';
+
+// The Connections page. For each system: how often it sends, when it last did, and each piece of information
+// taken from it: [what, the blocks that use it, and only if it is late: how often, days since, how late, the to-do that chases it].
+// stop: the connection is down until that to-do is done. The blocks listed here also decide which cards wait during an update.
+const FEEDS = {
+  app: { every: 'Every 15 minutes', at: UPDATED, items: [['Members and plans', ['plans', 'growth', 'renewals']], ['Membership payments', ['plans', 'profit', 'streams']], ['Class bookings', ['classes', 'fill', 'coaches']], ['Check-ins', ['hours', 'visits']], ['Trials', ['trials', 'ads']], ['Personal training sessions', ['pt']], ['Yoga packs', ['profit', 'streams']], ['Front desk sales', ['till']]] },
+  cp: { every: 'Every morning', at: '6:00 am', items: [['Visits', ['visits', 'hours']], ['Class bookings', ['classes', 'fill']], ['Payouts', ['owed', 'profit', 'streams']]] },
+  spa: { every: 'Every 15 minutes', at: UPDATED, items: [['Appointments', ['spa']], ['Treatments sold', ['treatments', 'profit', 'streams']], ['Therapist hours', ['therapists']], ['Supplies count', ['supplies'], 'Every week', 9, '2 days late', 'count']] },
+  rota: { every: 'Every 15 minutes', at: UPDATED, items: [['Shifts', ['shifts', 'payroll']], ['Class coaches', ['classes', 'coaches']], ['Leave', ['leave']], ['Install crews', ['installs']]] },
+  pay: { every: 'Every evening', at: 'Yesterday, 9:00 pm', items: [['Base pay', ['payroll', 'profit']], ['Overtime and extras', ['payroll', 'profit']], ['Commission', ['therapists', 'payroll']]] },
+  books: { every: 'Every morning', at: '6:00 am', items: [['Bank balance', ['cash']], ['Bills', ['bills', 'purchase']], ['Costs', ['running', 'profit', 'budgets', 'ads']], ['Card and QR payments', ['till']], ['Electricity', ['power']], ['Tax dates', ['tax']]] },
+  log: { every: 'Every 15 minutes', at: UPDATED, items: [['Maintenance jobs', ['upkeep']], ['Broken equipment', ['repairs']], ['Cleaning', ['cleaning']], ['Open and close checks', ['opening']], ['Safety reports', ['safety']]] },
+  line: { every: 'Every 15 minutes', at: UPDATED, items: [['Customer messages', ['requests']]] },
+  web: { every: 'Every hour', at: '8:00 am', items: [['Orders', ['everywear', 'profit', 'streams']], ['Stock by size', ['sizes']]] },
+  shopee: { every: 'Every hour', at: 'Yesterday, 9:10 pm', stop: 'shopee', items: [['Orders', ['everywear', 'profit', 'streams']], ['Stock by size', ['sizes']]] },
+  orders: { every: 'Every hour', at: '8:00 am', items: [['Projects and payments', ['projects', 'owed', 'profit', 'streams']], ['Project costs', ['budgets']], ['Quotes', ['quotes']], ['Equipment sales', ['equipment', 'profit', 'streams']], ['Equipment stock', ['eqstock']], ['Shipments', ['shipments']], ['Orders to suppliers', ['purchase']], ['Installs and service visits', ['installs', 'aftercare']]] },
+  docs: { every: 'Every morning', at: '6:00 am', items: [['Licences and insurance', ['papers']], ['Contracts', ['papers']], ['Staff certificates', ['certs']]] }
 };
 
 // Turnkey projects. stage counts from 0 in STAGES. d: days from today to the next date. got: paid in the last 30 days.
@@ -106,7 +127,9 @@ const TODOS = [
   { id: 'cards', who: 'kheng', s: 'app', to: ['board', 'plans'], t: '4 membership payments failed', x: 'Worth ฿15,000', lines: [['Anna K., All access', '฿4,500'], ['Somchai P., All access', '฿4,500'], ['Marc D., Open gym', '฿3,000'], ['Fern T., Open gym', '฿3,000']], btn: 'Send 4 payment links', did: 'Links sent' },
   { id: 'cpjoin', who: 'kheng', s: 'cp', t: '7 ClassPass regulars could join', x: 'Each came 6 times or more this month', lines: [['Visits between them', '51'], ['Paid by ClassPass', '฿14,790'], ['On All access', '฿31,500']], btn: 'Offer a first month', did: 'Offers sent' },
   { id: 'line', who: 'kheng', s: 'line', t: '6 LINE messages have no answer', x: 'Oldest is 3 hours old', lines: [['Prices', '3'], ['Spa bookings', '2'], ['Freeze a membership', '1']], btn: 'Take these', did: 'Taken' },
-  { id: 'spagap', who: 'kheng', s: 'spa', to: ['board', 'spa'], t: 'Two spa slots are free today', x: '1:00 pm and 4:00 pm, ฿2,300', lines: [['1:00 pm, Sports massage', '฿1,400'], ['4:00 pm, Thai massage', '฿900']], btn: 'Offer to today’s classes', did: 'Offer sent' }
+  { id: 'spagap', who: 'kheng', s: 'spa', to: ['board', 'spa'], t: 'Two spa slots are free today', x: '1:00 pm and 4:00 pm, ฿2,300', lines: [['1:00 pm, Sports massage', '฿1,400'], ['4:00 pm, Thai massage', '฿900']], btn: 'Offer to today’s classes', did: 'Offer sent' },
+  { id: 'shopee', who: 'jasmine', s: 'shopee', to: ['link', 'shopee'], t: 'Shopee needs signing in again', x: 'Nothing new since yesterday, 9:10 pm', lines: [['Waiting', 'Shopee orders and stock'], ['Still working', 'Online shop, shop at the gym']], btn: 'Sign in again', did: 'Signed in' },
+  { id: 'count', who: 'kheng', s: 'spa', to: ['link', 'spa'], t: 'Spa supplies count is 2 days late', x: 'Last counted 9 days ago', lines: [['Should be', 'Every week'], ['Counted by', 'Dao']], btn: 'Ask Dao to count', did: 'Dao asked' }
 ];
 
 /* ---------- the rest of what the business keeps track of ----------
