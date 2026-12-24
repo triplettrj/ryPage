@@ -1,5 +1,6 @@
 /* The light that follows you down the page. It leaves the globe, runs beside the words, passes along the "One thing happens"
    systems and the steps of the offer, and ends in the bird. Scrolling moves it; it never moves the scrolling.
+   Three sections are held still on screen while it runs through them (see holds), if they fit the window.
    Each section lights up once as it gets there. Then that section's energy runs along its edges into a smaller light, which
    flies off and joins the first with a short flash, so it arrives a little brighter. Scrolling only sets this off: it plays
    on its own clock, so it stays smooth on a mouse wheel. The end is the same: the light drifts in, hovers by the bird and is
@@ -10,31 +11,50 @@
 const canvas = document.getElementById('thread'), pen = canvas.getContext('2d'), $ = id => document.getElementById(id), main = $('main');
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let off = still || !pen, path = [], marks = [], joins = [], lamps = [], bursts = [], W = 0, H = 0, now = scrollY, ticking = false, last = 0, dpr = 1, tall = 0, room = 0, dock = null, q = 0;
+/* The held sections: { e, wrap, from, long }. Scrolled between from and from + long, the section stays where it is on screen,
+   so on the page it slides down by as much. Everything planned below is where it is before that slide */
+const holds = [['.trace', .6], ['.race', .6], ['.offer', .75]].map(([name, screens]) => { const e = document.querySelector(name); return { e, wrap: e.querySelector('.wrap'), screens, from: 0, long: 0 }; });
+const slide = i => i < 0 || !holds[i].long ? 0 : Math.max(0, Math.min(holds[i].long, scrollY - holds[i].from));
+const screen = document.createElement('div'); screen.style.cssText = 'position:absolute;top:0;width:0;height:100svh;visibility:hidden'; document.body.append(screen);      // the height that a phone's address bar doesn't change
+function hold() {
+  const all = screen.offsetHeight, bar = document.querySelector('.top').offsetHeight, pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  for (const h of holds) {
+    const c = getComputedStyle(h.wrap), above = parseFloat(c.paddingTop), free = all - bar - (h.wrap.offsetHeight - above - parseFloat(c.paddingBottom)), rest = Math.round(bar + free * .4 - above);
+    h.long = still || !pen || free < 30 ? 0 : Math.round(all * h.screens);
+    h.e.classList.toggle('held', h.long > 0);
+    for (const [k, v] of [['--hold', h.long], ['--rest', rest], ['--land', rest - pad]]) if (h.long) h.e.style.setProperty(k, v + 'px'); else h.e.style.removeProperty(k);
+    h.rest = rest;
+  }
+  for (const h of holds) h.from = h.e.getBoundingClientRect().top + scrollY - h.rest;
+}
 const SPARE = 160, FILL = 1.15, FLY = .75;      // extra canvas above and below the window; seconds to fill a small light, and for it to fly
 const COME = 2, HOVER = 1.3, BITE = .55, MEAL = COME + HOVER + BITE;      // the end, in seconds: drifting in, waiting by the bird, being eaten
 
-/* Points along the way: { x, y, s }, where s is how far down the page is scrolled when the light gets there */
+/* Points along the way: { x, y, s, w }, where s is how far down the page is scrolled when the light gets there, and w how much
+   the point moves along with each held section */
 function plan() {
+  hold();
   W = document.documentElement.clientWidth; H = innerHeight;
   dpr = Math.min(devicePixelRatio || 1, 2); room = document.body.offsetHeight; tall = Math.min(H + SPARE * 2, room);
   if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(tall * dpr)) { canvas.width = W * dpr; canvas.height = tall * dpr; canvas.style.width = W + 'px'; canvas.style.height = tall + 'px'; }
-  const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top + scrollY, b: r.bottom + scrollY }; };
+  const within = e => holds.findIndex(h => h.long && h.wrap.contains(e)), box = e => { const r = e.getBoundingClientRect(), up = scrollY - slide(within(e.startContainer ?? e)); return { l: r.left, r: r.right, t: r.top + up, b: r.bottom + up }; };
   const wide = W > 900, world = box($('world')), words = box(document.querySelector('.pitch h1')), see = box($('see')), chain = [...$('chain').children], steps = [...$('flow').querySelectorAll('li')];
-  const race = box(document.querySelector('.race')), table = box($('answers').querySelector('table')), offer = box($('offer')), ask = box($('questions')), start = box($('start'));
+  const race = box(document.querySelector('.race .wrap')), table = box($('answers').querySelector('table')), offer = box(document.querySelector('.offer .wrap')), ask = box($('questions')), start = box($('start'));
   const pageL = box(document.querySelector('#answers .side')).l, left = wide ? Math.max(8, pageL - 16) : 9, right = W - left;
   const before = joins; path = []; marks = []; joins = [];
-  const add = (x, y, bend = 'S', at = .7) => {
-    const last = path.at(-1), want = y - at * H;
-    if (!last) { path.push({ x, y, s: 0 }); return; }
-    const far = Math.hypot(x - last.x, y - last.y), s = Math.max(want, last.s + far * .13), n = Math.max(2, Math.ceil(far / 14));
+  const add = (x, y, bend = 'S', at = .7, inside = -1, when = null) => {      // inside: the held section it belongs to; when: how far through the hold, 0 to 1
+    const last = path.at(-1), h = holds[inside]?.long ? holds[inside] : null, want = h && when !== null ? h.from + h.long * when : y - at * H, w = holds.map((_, i) => +(!!h && i === inside));
+    if (!last) { path.push({ x, y, s: 0, w }); return; }
+    const far = Math.hypot(x - last.x, y - last.y), s = Math.max(want, last.s + far * (h && when !== null ? .02 : .13)), n = Math.max(2, Math.ceil(far / 14));
     const [ax, ay, bx, by] = bend === 'in' ? [last.x, y, last.x, y] : bend === 'out' ? [x, last.y, x, last.y] : bend === 'H' ? [last.x, last.y, x, y] : [last.x, (last.y + y) / 2, x, (last.y + y) / 2];
-    for (let i = 1; i <= n; i++) { const k = i / n, j = 1 - k; path.push({ x: j * j * j * last.x + 3 * j * j * k * ax + 3 * j * k * k * bx + k * k * k * x, y: j * j * j * last.y + 3 * j * j * k * ay + 3 * j * k * k * by + k * k * k * y, s: last.s + (s - last.s) * k }); }
+    for (let i = 1; i <= n; i++) { const k = i / n, j = 1 - k; path.push({ x: j * j * j * last.x + 3 * j * j * k * ax + 3 * j * k * k * bx + k * k * k * x, y: j * j * j * last.y + 3 * j * j * k * ay + 3 * j * k * k * by + k * k * k * y, s: last.s + (s - last.s) * k, w: w.map((to, i) => { const soft = k * k * (3 - 2 * k); return last.w[i] + (to - last.w[i]) * soft; }) }); }
   };
   const mark = (e, name) => marks.push({ e, name, s: path.at(-1).s });
   const dots = chain.map(li => { const r = box(li); return [r.l + (wide ? (li === chain.at(-1) ? 11 : 6) : 11), r.t + (wide ? 10 : 14)]; });
   const stops = steps.map(li => { const r = box(li); return [r.l + 17, r.t + parseFloat(getComputedStyle(li, '::before').top) + 17]; });
-  const run = (list, els, name) => list.forEach(([x, y], i) => {                         // along a row on a wide screen, down a column on a phone
-    if (wide) add(x, y, i ? 'H' : 'in', .74 - .17 * i / (list.length - 1)); else add(x, y);
+  const run = (list, els, name, inside) => list.forEach(([x, y], i) => {                         // along a row on a wide screen, down a column on a phone
+    const when = .06 + .76 * i / (list.length - 1);
+    if (wide) add(x, y, i ? 'H' : 'in', .74 - .17 * i / (list.length - 1), inside, when); else add(x, y, 'S', .7, inside, when);
     mark(els[i], name);
   });
 
@@ -43,13 +63,14 @@ function plan() {
   if (wide) {
     const gap = box(document.querySelector('.sample')).l - 32, gap2 = table.l - 32;
     add(mid, world.b - 10); add(gap, see.t + 90); add(gap, see.b - 90);
-    add(left, see.b + 60); add(left, dots[0][1] - 60); run(dots, chain, 'on'); add(right, dots[0][1] + 110, 'out');
-    add(right, race.b - 60); add(gap2, table.t); add(gap2, table.b);
-    add(left, offer.t + 60); add(left, stops[0][1] - 60); run(stops, steps, 'done'); add(right - 40, stops[4][1], 'H', .55); add(right, stops[4][1] + 50, 'out');
+    add(left, see.b + 60); add(left, dots[0][1] - 60, 'S', .7, 0); run(dots, chain, 'on', 0); add(right, dots[0][1] + 110, 'out', .7, 0, .97);
+    add(right, race.t + 130, 'S', .7, 1); add(right, race.b - 60, 'S', .7, 1, .9); add(gap2, table.t); add(gap2, table.b);
+    add(left, offer.t + 60); add(left, stops[0][1] - 60, 'S', .7, 2); run(stops, steps, 'done', 2); add(right - 40, stops[4][1], 'H', .55, 2, .92); add(right, stops[4][1] + 50, 'out', .7, 2, .98);
     add(right, ask.b - 80);
   } else {
-    add(left, world.b); add(left, dots[0][1] - 50); run(dots, chain, 'on'); add(left, dots.at(-1)[1] + 60);
-    add(left, stops[0][1] - 50); run(stops, steps, 'done'); add(left, stops[4][1] + 60);
+    add(left, world.b); add(left, dots[0][1] - 50, 'S', .7, 0); run(dots, chain, 'on', 0); add(left, dots.at(-1)[1] + 60, 'S', .7, 0, .95);
+    if (holds[1].long) { add(left, race.t + 100, 'S', .7, 1); add(left, race.b - 60, 'S', .7, 1, .9); }
+    add(left, stops[0][1] - 50, 'S', .7, 2); run(stops, steps, 'done', 2); add(left, stops[4][1] + 60, 'S', .7, 2, .95);
     add(left, box($('contact')).b + 10);
   }
   for (const row of $('asks').children) { const r = box(row); marks.push({ e: row, name: 'on', s: (r.t + r.b) / 2 - .72 * H }); }
@@ -57,6 +78,7 @@ function plan() {
   /* what each section keeps unlit until the light is level with it */
   const level = y => path.find(p => p.y >= y)?.s ?? path.at(-1).s;
   for (const e of document.querySelectorAll('#biz,.sheet,#who,#say,#figs,#jobs,.see .fine,#events,#hand,#auto,.foot,thead tr,#asks tr,.track,.qs details')) { const r = box(e); marks.push({ e, name: 'shown', s: Math.min(level(r.t + Math.min(26, (r.b - r.t) / 2)), r.t - .45 * H) }); }
+  if (holds[1].long) for (const [name, when] of [['#hand', .04], ['#auto', .42], ['.foot', .8]]) marks.find(m => m.name === 'shown' && m.e.matches(name)).s = holds[1].from + holds[1].long * when;      // one, then the other
   for (const m of marks.filter(m => m.e.matches('#chain li,.flow li'))) marks.push({ e: m.e, name: 'shown', s: m.s });
   const note = document.querySelector('.trace .fine'); marks.push({ e: note, name: 'shown', s: marks.findLast(m => m.e.parentNode === $('chain')).s + 20 });
   for (const m of marks) if (m.name === 'shown') m.e.classList.add('veil');
@@ -73,7 +95,7 @@ function plan() {
   lamps = [...document.querySelectorAll('main>section:not(.hero)')].map(e => { const h = box(e.querySelector('h2')), y = (h.t + h.b) / 2; return { e, s: Math.min(path.find(p => p.y >= y)?.s ?? dock.go, dock.go) }; });
   /* One light from each section: out of the thing it shows, down into the empty space under it, and across to the main light */
   for (const [id, thing, part, boxed = 'none'] of [['see', '.sheet', .8, '.sheet'], ['trace', '#chain', .5], ['race', '#auto', .5, '#auto .stage'], ['answers', 'table', .6], ['offer', '#flow', .5], ['questions', '.qs', .5]]) {
-    const section = document.querySelector('.' + id), from = box(section.querySelector(thing)), gap = box(section).b, beside = !wide && boxed !== 'none', x = beside ? from.r + 10 : from.l + (from.r - from.l) * part, end = path.find(p => p.y >= gap) ?? out;
+    const section = document.querySelector('.' + id), from = box(section.querySelector(thing)), gap = box(section.querySelector('.wrap')).b, inside = within(section.querySelector('.wrap')), h = holds[inside], beside = !wide && boxed !== 'none', x = beside ? from.r + 10 : from.l + (from.r - from.l) * part, end = path.find(p => p.y >= gap) ?? out;
     let y = from.b;
     for (const e of section.querySelectorAll('p,button')) { const q = document.createRange(); q.selectNodeContents(e); const t = box(q); if (t.b > y && t.l < x + 16 && t.r > x - 16) y = t.b; }      // start below any words in the way
     y = Math.min(y + 10, gap);
@@ -81,9 +103,9 @@ function plan() {
        right under its boxes, so there the light sits in the margin beside them */
     const frame = section.querySelector(boxed), e = frame && box(frame), reach = Math.min(300, W * .42);
     const rails = [-1, 1].map(d => { const at = e && (d < 0 ? e.l : e.r); if (beside && d > 0) return [[at, e.t + 16], [at, e.b - 16], [x, e.b], [x, y]]; return e ? [[at, e.t + 16], [at, e.b - 16], [at - d * 5, e.b - 5], [at - d * 16, e.b], [x, e.b], [x, y]] : [[Math.max(from.l, Math.min(from.r, x + d * reach)), y], [x, y]]; });
-    /* it starts as soon as the thing is in view, and after the light has run along its row, so it is over while there is plenty left to see */
-    const row = marks.findLast(m => m.name !== 'on' || m.e.parentNode === chain[0]?.parentNode ? section.contains(m.e) : false), go = Math.min(Math.max(y - H * .92, row && wide ? row.s : 0), dock.go - 60), sides = rails.map(rail => { const long = rail.slice(1).map((p, i) => Math.hypot(p[0] - rail[i][0], p[1] - rail[i][1])); return { rail, long, all: long.reduce((a, b) => a + b, 0) }; });
-    joins.push({ id, x, y, gap, sides, area: from, go, p: before.find(j => j.id === id)?.p ?? (now > go ? FILL + FLY : 0) });      // p: seconds into its own little show
+    /* it starts as soon as the thing is in view, and after the light has run along its row (in a held section, partway through the hold), so it is over while there is plenty left to see */
+    const row = marks.findLast(m => m.name !== 'on' || m.e.parentNode === chain[0]?.parentNode ? section.contains(m.e) : false), go = Math.min(h ? h.from + h.long * .4 : Math.max(y - H * .92, row && wide ? row.s : 0), dock.go - 60), sides = rails.map(rail => { const long = rail.slice(1).map((p, i) => Math.hypot(p[0] - rail[i][0], p[1] - rail[i][1])); return { rail, long, all: long.reduce((a, b) => a + b, 0) }; });
+    joins.push({ id, inside, x, y, gap, sides, area: from, go, p: before.find(j => j.id === id)?.p ?? (now > go ? FILL + FLY : 0) });      // p: seconds into its own little show
   }
   document.documentElement.classList.toggle('reveals', !off);
   draw();
@@ -145,24 +167,31 @@ function flash(x, y, k) {
 
 function draw() {
   const passed = Math.max(now, scrollY - H * .15);
-  for (const m of marks) if (m.name !== 'shown') m.e.classList.toggle(m.name, off || now >= m.s - 1); else if (off || passed >= m.s - 1) m.e.classList.add('shown');      // once shown, a thing stays
+  for (const m of marks) if (m.name !== 'shown') m.e.classList.toggle(m.name, off || now >= m.s - 1); else if (off || passed >= m.s - 1 || m.e.parentNode.classList.contains('again')) m.e.classList.add('shown');      // once shown, a thing stays; an example you pick (.again) plays right away
   for (const l of lamps) { if (!off && now >= l.s) l.e.classList.add('lit'); else if (off || now < l.s - H * .25) l.e.classList.remove('lit'); }      // some slack, so small scrolls don't make it blink
   if (!pen) return;
-  const top = Math.max(0, Math.min(room - tall, Math.floor(scrollY) - SPARE)), foot = top + tall;
-  canvas.style.transform = `translateY(${top}px)`; pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, W, tall); pen.translate(0, -top);      // from here on, places are places on the page
+  /* while a section is held, the canvas is held with it, so the two can't drift apart between drawings */
+  const slides = holds.map((_, i) => slide(i)), fixed = holds.some((h, i) => slides[i] > 0 && slides[i] < h.long), top = fixed ? scrollY - SPARE : Math.max(0, Math.min(room - tall, Math.floor(scrollY) - SPARE)), foot = top + tall;
+  for (const p of path) p.v = p.y + p.w[0] * slides[0] + p.w[1] * slides[1] + p.w[2] * slides[2];      // where it is now
+  canvas.style.position = fixed ? 'fixed' : ''; canvas.style.transform = `translateY(${fixed ? -SPARE : top}px)`; pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, W, tall); pen.translate(0, -top);      // from here on, places are places on the page
   if (off || now < 4 || !path.length) return;
   let n = path.findIndex(p => p.s > now); if (n < 0) n = path.length; if (n < 1) return;
   if (q > 0) n = path.length;
-  const a = path[n - 1], b = path[n] ?? a, k = b.s > a.s ? (now - a.s) / (b.s - a.s) : 0, head = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+  const a = path[n - 1], b = path[n] ?? a, k = b.s > a.s ? (now - a.s) / (b.s - a.s) : 0, head = { x: a.x + (b.x - a.x) * k, y: a.v + (b.v - a.v) * k };
   if (q > 0) [head.x, head.y] = ending(q);
   const show = Math.min(1, now / 80) * clamp(MEAL + 1 - q), eaten = q >= MEAL;
   pen.lineCap = 'round'; pen.lineJoin = 'round';
-  const line = (from, to, width, colour, tip) => { pen.beginPath(); let on = false; for (let i = Math.max(0, from); i < to; i++) { const p = path[i]; if (p.y < top - 20 || p.y > foot + 20) { on = false; continue; } on ? pen.lineTo(p.x, p.y) : pen.moveTo(p.x, p.y); on = true; } if (tip && on) pen.lineTo(q > 0 ? dock.out.x : head.x, q > 0 ? dock.out.y : head.y); pen.lineWidth = width; pen.strokeStyle = colour; pen.stroke(); };
+  const line = (from, to, width, colour, tip) => { pen.beginPath(); let on = false; for (let i = Math.max(0, from); i < to; i++) { const p = path[i]; if (p.v < top - 20 || p.v > foot + 20) { on = false; continue; } on ? pen.lineTo(p.x, p.v) : pen.moveTo(p.x, p.v); on = true; } if (tip && on) pen.lineTo(q > 0 ? dock.out.x : head.x, q > 0 ? dock.out.y : head.y); pen.lineWidth = width; pen.strokeStyle = colour; pen.stroke(); };
   const joined = joins.filter(j => j.p >= FILL + FLY);      // brighter with each one
   line(0, n, 1.2, `rgba(180,239,196,${(.17 + .025 * joined.length) * show})`, true);
   for (let i = 0; i < 5; i++) line(n - 26 + i * 5, n, 1 + i * (.42 + .04 * joined.length), `rgba(200,245,212,${.16 * show * clamp(1 - q)})`, true);
   if (q > 0 && !eaten) { pen.lineCap = 'butt'; for (let i = 0; i < 30; i++) { pen.beginPath(); pen.moveTo(...ending(Math.max(0, q - .022 * i))); pen.lineTo(...ending(Math.max(0, q - .022 * (i + 1.15)))); pen.lineWidth = 3.4 - i * .1; pen.strokeStyle = `rgba(200,245,212,${.7 * (1 - i / 30) ** 1.5})`; pen.stroke(); } }
-  for (const j of joins) if (j.p > 0 && j.p < FILL) fill(j, j.p / FILL); else if (j.p > 0 && j.p < FILL + FLY) drop(j, (j.p - FILL) / FLY, head);
+  for (const j of joins) {
+    if (j.p <= 0 || j.p >= FILL + FLY) continue;
+    const down = slides[j.inside] ?? 0; pen.save(); pen.translate(0, down);
+    if (j.p < FILL) fill(j, j.p / FILL); else drop(j, (j.p - FILL) / FLY, { x: head.x, y: head.y - down });
+    pen.restore();
+  }
   const x = head.x, y = head.y, r = 26 + joined.length * 1.6 + 7 * clamp((q - COME) / HOVER), leave = eaten ? 0 : 1, g = pen.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, `rgba(255,255,255,${show * leave})`); g.addColorStop(.14, `rgba(235,255,240,${.95 * show * leave})`); g.addColorStop(.24, `rgba(180,239,196,${.4 * show * leave})`); g.addColorStop(1, 'rgba(180,239,196,0)');
   pen.fillStyle = g; pen.fillRect(x - r, y - r, r * 2, r * 2);
@@ -176,7 +205,7 @@ function frame(time) {
   now = Math.abs(gap) < .5 ? scrollY : now + gap * (1 - Math.exp(-10 * dt));                                // the light glides after the scroll
   for (const j of joins) {
     const to = due(j), was = j.p; if (to === was) continue;
-    if (j.p === 0 && Math.abs(j.y - scrollY - H / 2) > H) { j.p = to; continue; }                          // jumped past it: nothing to see
+    if (j.p === 0 && Math.abs(j.y + slide(j.inside) - scrollY - H / 2) > H) { j.p = to; continue; }                          // jumped past it: nothing to see
     const late = 1 + 4 * clamp((scrollY - j.go) / H - .25);                                               // scrolled well past it: hurry up
     j.p = to > was ? Math.min(to, was + dt * late) : Math.max(to, was - dt * 2.5);
     if (j.p >= FILL + FLY) bursts.push(time);
@@ -192,5 +221,9 @@ addEventListener('scroll', go, { passive: true });
 document.addEventListener('motion', e => { off = !e.detail || !pen; document.documentElement.classList.toggle('reveals', !off); now = scrollY; bursts = []; for (const j of joins) j.p = due(j); q = meal(); feast(q >= MEAL, false); draw(); go(); });
 new ResizeObserver(plan).observe(main); addEventListener('resize', plan);
 new MutationObserver(plan).observe($('chain'), { childList: true });
+/* A menu link goes straight to a section, so everything in it shows on arrival */
+const land = hash => { const to = document.getElementById(hash.slice(1)); if (to) for (const e of to.closest('section')?.querySelectorAll('.veil') ?? []) e.classList.add('shown'); return to; };
+for (const a of document.querySelectorAll('a[href^="#"]')) a.addEventListener('click', () => land(a.hash));
+plan(); land(location.hash)?.scrollIntoView({ behavior: 'instant' });      // the holds moved it
 document.fonts.ready.then(plan);
 }
