@@ -21,21 +21,6 @@ $('pause').onclick = () => {
   document.dispatchEvent(new CustomEvent('motion', { detail: moving }));
 };
 
-/* A light travels along the steps as they scroll past */
-{
-  const flow = $('flow'), steps = [...flow.querySelectorAll('li')], bird = flow.querySelector('.courier');
-  const place = () => {
-    const box = flow.getBoundingClientRect(), wide = innerWidth > 900;
-    const k = still ? 1 : Math.min(1, Math.max(0, (innerHeight * (wide ? .85 : .6) - box.top) / (wide ? innerHeight * .55 : box.height)));
-    const at = k * (steps.length - 1), i = Math.min(steps.length - 2, Math.floor(at)), dot = s => { const r = s.getBoundingClientRect(), top = parseFloat(getComputedStyle(s, '::before').top); return [r.left - box.left + 17, r.top - box.top + top + 17]; };
-    const [a, b] = [dot(steps[i]), dot(steps[i + 1])];
-    bird.style.transform = `translate(${Math.round(a[0] + (b[0] - a[0]) * (at - i))}px,${Math.round(a[1] + (b[1] - a[1]) * (at - i))}px)`;
-    steps.forEach((s, j) => s.classList.toggle('done', j <= at + .05));
-  };
-  let queued = false; const ask = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; place(); }); } };
-  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); place();
-}
-
 /* The sample page: pick a business, a person, tick the jobs */
 let biz = Object.keys(SAMPLES)[0], who = 0;
 const done = new Set();
@@ -84,6 +69,7 @@ function roll() {
 }
 let drawn = false;
 draw();
+if (!still) { const seen = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { seen.disconnect(); roll(); } }, { threshold: .6 }); seen.observe($('figs')); }
 
 /* One event, followed from system to system */
 {
