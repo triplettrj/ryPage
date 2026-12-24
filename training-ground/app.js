@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i), all=(s,e=document)=>[...e.querySelectorAll(s)], add=(l,f)=>l.reduce((t,x)=>t+f(x),0);
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches, phone=matchMedia('(max-width:700px)'), wait=ms=>new Promise(r=>setTimeout(r,ms));
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches, isPhone=()=>document.documentElement.classList.contains('phone'), wait=ms=>new Promise(r=>setTimeout(r,ms));
 const baht=n=>'฿'+Math.round(n).toLocaleString('en-US'), short=n=>n>=1e6?'฿'+(n/1e6).toFixed(2)+'m':baht(n), pct=(a,b)=>Math.round(a/b*100);
 const clock=t=>{const [h,m]=t.split(':');return `${h%12||12}:${m} ${h<12?'am':'pm'}`};
 const date=n=>{const d=new Date;d.setDate(d.getDate()+n);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
@@ -153,7 +153,7 @@ function paint(){
 }
 function status(){
   const l=Object.keys(SOURCES), next=l.find(k=>!got.has(k)); document.body.classList.toggle('busy',!!next);
-  $('syncs').textContent=next?`Reading ${SOURCES[next][0]}, ${got.size} of ${l.length} in`:`Updated 6:00 am, ${l.length} systems`;
+  $('syncs').textContent=next?`${got.size} of ${l.length}, ${SOURCES[next][0]}`:'Updated 6:00 am';
 }
 async function sync(){
   const id=++run; close(); got=new Set; paint();
@@ -178,7 +178,7 @@ const KINDS={
   stream:{name:'Income',ids:()=>STREAMS.map((s,i)=>i),html:i=>{const s=STREAMS[i],t=add(STREAMS,x=>x.v);return title(s.name,s.x)+`<div><div class="num" style="font-size:44px;font-weight:700;line-height:1">${baht(s.v)}</div><p class="lead">${pct(s.v,t)}% of all income in the last 30 days</p></div>`+lines([...s.parts.map(([a,b])=>[a,baht(b)]),['Comes from',s.name==='EveryWear'?'EveryWear shop, Shopee':SOURCES[s.s][0]]])}}
 };
 function draw(focus){
-  const p=$('panel'); p.hidden=!panel; $('shade').hidden=!panel; document.body.classList.toggle('sheet',!!panel); $("page").inert=!!panel&&phone.matches;
+  const p=$('panel'); p.hidden=!panel; $('shade').hidden=!panel; document.body.classList.toggle('sheet',!!panel); $("page").inert=!!panel&&isPhone();
   all('.r.at').forEach(e=>e.classList.remove('at')); if(!panel)return;
   const K=KINDS[panel.k], ids=K.ids(), n=ids.findIndex(x=>String(x)===String(panel.i));
   $('back').hidden=!back.length; $('count').textContent=`${K.name} ${n+1} of ${ids.length}`;
@@ -195,7 +195,7 @@ function step(by){const ids=KINDS[panel.k].ids(),n=ids.findIndex(x=>String(x)===
 const slug=()=>me+(tab?'-'+V().tabs[tab][0].toLowerCase():''), save=()=>{try{history.replaceState(null,'','#'+slug())}catch{}};
 function person(h,keep){const [k,t]=h.split('-');me=PEOPLE[k]?k:Object.keys(PEOPLE)[0];tab=Math.max(0,V().tabs.findIndex(x=>x[0].toLowerCase()===t));panel=null;back=[];paint();draw();if(!keep)scrollTo(0,0)}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(PEOPLE[h.split('-')[0]]&&h!==slug())person(h)});
-phone.addEventListener('change',()=>{paint();draw()});
+let shape=isPhone();addEventListener('resize',()=>{if(shape!==isPhone()){shape=isPhone();draw()}});
 document.addEventListener('click',e=>{
   if(e.target.id==='shade')return close();
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -219,7 +219,7 @@ $('who').addEventListener('keydown',e=>{const by={ArrowLeft:-1,ArrowRight:1}[e.k
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 // Drag the sheet's top down to close it.
 let y0=null; const top=document.querySelector('.ph');
-top.addEventListener('pointerdown',e=>{if(phone.matches&&!e.target.closest('button')){y0=e.clientY;top.setPointerCapture(e.pointerId)}});
+top.addEventListener('pointerdown',e=>{if(isPhone()&&!e.target.closest('button')){y0=e.clientY;top.setPointerCapture(e.pointerId)}});
 top.addEventListener('pointermove',e=>{if(y0!=null)$('panel').style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`});
 for(const t of ['pointerup','pointercancel'])top.addEventListener(t,e=>{if(y0==null)return;const far=t==='pointerup'&&e.clientY-y0>90;y0=null;$('panel').style.transform='';if(far)close()});
 
