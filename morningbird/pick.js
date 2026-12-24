@@ -1,22 +1,33 @@
 /* Pick what you use. Tapping a system lights it up and sends its light into the bird (thread.js flies it, world.js glows);
-   tapping again brings it back. What is picked becomes a list to copy, or to send once OFFER.sendTo in content.js says where. */
+   tapping again brings it back. A tap never changes a button's size, so nothing on the page moves: which software it is gets
+   typed in one field beside "Your list", for the system tapped last, or for one tapped in the list. What is picked becomes a list to copy, or to send once OFFER.sendTo in content.js says where. */
 {
 const $ = id => document.getElementById(id), box = $('systems');
-const picked = () => [...box.children].filter(li => li.classList.contains('on')).map(li => { const which = li.querySelector('input')?.value.trim(); return li.dataset.name + (which ? ` (${which})` : ''); });
+const which = $('which'), chosen = () => [...box.children].filter(li => li.classList.contains('on')), words = li => { const said = li.dataset.which?.trim(); return li.dataset.name + (said ? ` (${said})` : ''); };
+const picked = () => chosen().map(words);
+let asking = null;      // the system the field is about
+function ask(li) {
+  asking = li; which.hidden = !li; if (!li) return;
+  const name = li.dataset.name, said = name === 'POS' ? name : name.toLowerCase();
+  which.value = li.dataset.which ?? ''; which.placeholder = `Which ${said} system?`; which.setAttribute('aria-label', `Which ${said} system do you use? You can leave this empty.`);
+}
+which.oninput = () => { if (asking) asking.dataset.which = which.value; update(); };
 const message = () => `Hello Ryan, my business uses: ${picked().join(', ')}.\nWhat my business does: \nWho should have a view: `;
 function update() {
-  const all = picked(); $('list').textContent = all.length ? all.join(', ') : 'Nothing picked yet.'; $('copy').disabled = !all.length;
+  const all = chosen(); $('list').replaceChildren(...all.length ? all.flatMap((li, i) => {
+    let item = words(li); if ('ask' in li.dataset) { const b = document.createElement('button'); b.type = 'button'; b.textContent = item; b.onclick = () => { ask(li); which.focus(); }; item = b; }
+    return i ? [', ', item] : [item];
+  }) : ['Nothing picked yet.']); $('copy').disabled = !all.length;
   const send = $('sendList'); if (send) { send.hidden = !all.length; send.href = OFFER.sendTo(message()); }
 }
 function add(name, own, exact = own) {      // own: typed in by the visitor; exact: the name already says which software it is
-  const li = document.createElement('li'), b = document.createElement('button'); li.dataset.name = name;
+  const li = document.createElement('li'), b = document.createElement('button'); li.dataset.name = name; if (!exact) li.dataset.ask = '';
   b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', 'false'); li.append(b); box.append(li);
   b.onclick = () => {
     const on = li.classList.toggle('on'); b.setAttribute('aria-pressed', on);
     document.dispatchEvent(new CustomEvent('pick', { detail: { from: b, on } }));
     if (!on && own) { (li.previousElementSibling ?? li).querySelector('button').focus(); li.remove(); }
-    else if (on && !exact) { const which = document.createElement('input'); which.type = 'text'; which.maxLength = 40; which.autocomplete = 'off'; which.placeholder = 'Which one?'; which.setAttribute('aria-label', `Which ${name} do you use? You can leave this empty.`); which.oninput = update; li.append(which); }
-    else li.querySelector('input')?.remove();
+    if (on && !exact) ask(li); else if (!on && asking === li) ask(chosen().findLast(e => 'ask' in e.dataset) ?? null);
     update();
   };
   return b;

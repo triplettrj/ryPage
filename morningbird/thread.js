@@ -189,6 +189,10 @@ function draw() {
   for (const m of marks) if (m.name !== 'shown') m.e.classList.toggle(m.name, off || now >= m.s - 1); else m.e.classList.toggle('shown', off || passed >= m.s - 1 || !!jumped?.e.contains(m.e) || m.e.parentNode.classList.contains('again'));
   for (const l of lamps) { if (!off && now >= l.s) l.e.classList.add('lit'); else if (off || now < l.s - H * .25) l.e.classList.remove('lit'); }      // some slack, so small scrolls don't make it blink
   for (const f of fades) { const o = off ? 1 : Math.min(clamp((scrollY - f.in) / (f.full - f.in)), 1 - clamp((scrollY - f.go) / (f.gone - f.go))), v = o > .995 ? '' : o.toFixed(3); if (f.v !== v) f.e.style.opacity = f.v = v; }
+  /* "You pay nothing" and its line keep level with the light from the first step to the last */
+  const [first, final] = [0, 4].map(i => marks.find(m => m.name === 'done' && m.e === $('flow').querySelectorAll('li')[i])?.s ?? 0), n5 = path.findIndex(p => p.s > now), ends = [first, final].map(s => path.find(p => p.s >= s)?.x ?? 0);
+  const paid = off || jumped?.e.contains($('flow')) || now >= final - 1 ? 1 : now <= first || n5 < 1 ? 0 : clamp((path[n5 - 1].x + (path[n5].x - path[n5 - 1].x) * (now - path[n5 - 1].s) / (path[n5].s - path[n5 - 1].s || 1) - ends[0]) / (ends[1] - ends[0] || 1));
+  $('flow').style.setProperty('--paid', paid.toFixed(4));
   if (!pen) return;
   /* while a section is held, the canvas is held with it, so the two can't drift apart between drawings */
   const slides = holds.map((_, i) => slide(i)), fixed = holds.some((h, i) => slides[i] > 0 && slides[i] < h.long), top = fixed ? scrollY - SPARE : Math.max(0, Math.min(room - tall, Math.floor(scrollY) - SPARE)), foot = top + tall;
