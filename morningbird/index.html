@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Outfit:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -91,12 +91,12 @@
     <p class="lede">The same bookings, sales, stock, shifts and bills. Two ways to get them all onto one page.</p>
     <div class="pair">
       <figure id="hand">
-        <div class="stage" role="img" aria-label="A person at a desk copies cards onto a page one at a time. More cards land on the pile, and most of the page is still empty."><canvas></canvas></div>
-        <figcaption><b>By hand</b><span>A few are done, and more keep coming in</span></figcaption>
+        <div class="stage" role="img" aria-label="A person at a desk moves cards onto a page one at a time. More cards land on the pile, and most of the page is still empty."><canvas></canvas></div>
+        <figcaption><b>By hand</b><span class="now">Two done, and more waiting</span></figcaption>
       </figure>
       <figure id="auto">
         <div class="stage" role="img" aria-label="The same cards turn into points of light, gather into the MorningBird bird, and fill in the whole page."><canvas></canvas></div>
-        <figcaption><b>By MorningBird</b><span>They go straight in, and your page is complete</span></figcaption>
+        <figcaption><b>By MorningBird</b><span class="now">All on your page</span></figcaption>
       </figure>
     </div>
   </div>
@@ -105,8 +105,8 @@
 <section class="answers" id="answers">
   <div class="wrap">
     <div class="side">
-      <h2>What you’d otherwise have to go and find out</h2>
-      <p>Your page is built around the questions you ask most. These are common ones. Each answer shows which software it came from.</p>
+      <h2>The questions your page answers</h2>
+      <p>Your page is built around what you ask most. These are common ones, with the systems each answer comes from.</p>
     </div>
     <table>
       <thead><tr><th scope="col">You ask</th><th scope="col">It looks in</th></tr></thead>
@@ -150,22 +150,25 @@
 <section class="start" id="start">
   <div class="finale" id="finale"></div>
   <div class="wrap">
-    <h2>Tell me what you run</h2>
-    <div>
-      <p class="lede">Send me three things: what your business does, the software you use, and who should have a view.</p>
-      <a class="btn" id="contact">Write to Ryan</a>
-    </div>
+    <h2>Pick what you use</h2>
+    <p class="lede">Tap the systems your business runs on. I’ll tell you which ones can be connected before anything is built.</p>
+    <ul class="systems" id="systems" aria-label="Systems"></ul>
+    <form class="other" id="other"><input id="another" type="text" maxlength="40" autocomplete="off" aria-label="Something else you use" placeholder="Something else?"><button class="btn line light" type="submit">Add</button></form>
+    <div class="list"><b>Your list</b><p id="list" aria-live="polite"></p></div>
+    <div class="send"><button class="btn" id="copy" type="button" disabled>Copy my list</button><a class="btn line light" id="contact">Write to Ryan</a></div>
+    <p class="fine" id="how" aria-live="polite">Copy your list, then paste it into your message. Say what your business does and who should have a view.</p>
   </div>
 </section>
 </main>
 
 <footer><span>MorningBird, by ryrydev</span><a href="https://ryrydev.com/morningbird/demo/">Demo</a><a href="https://ryrydev.com/">More work</a></footer>
 
-<script src="content.js?v=23"></script>
-<script src="bird.js?v=23"></script>
-<script src="world.js?v=23"></script>
-<script src="page.js?v=23"></script>
-<script src="race.js?v=23"></script>
-<script src="thread.js?v=23"></script>
+<script src="content.js?v=24"></script>
+<script src="bird.js?v=24"></script>
+<script src="world.js?v=24"></script>
+<script src="page.js?v=24"></script>
+<script src="race.js?v=24"></script>
+<script src="pick.js?v=24"></script>
+<script src="thread.js?v=24"></script>
 </body>
 </html>
