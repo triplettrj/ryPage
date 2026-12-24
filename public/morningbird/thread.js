@@ -54,6 +54,13 @@ function plan() {
   }
   for (const row of $('asks').children) { const r = box(row); marks.push({ e: row, name: 'on', s: (r.t + r.b) / 2 - .72 * H }); }
 
+  /* what each section keeps unlit until the light is level with it */
+  const level = y => path.find(p => p.y >= y)?.s ?? path.at(-1).s;
+  for (const e of document.querySelectorAll('#biz,.sheet,#who,#say,#figs,#jobs,.see .fine,#events,#hand,#auto,.foot,thead tr,#asks tr,.track,.qs details')) { const r = box(e); marks.push({ e, name: 'shown', s: Math.min(level(r.t + Math.min(26, (r.b - r.t) / 2)), r.t - .45 * H) }); }
+  for (const m of marks.filter(m => m.e.matches('#chain li,.flow li'))) marks.push({ e: m.e, name: 'shown', s: m.s });
+  const note = document.querySelector('.trace .fine'); marks.push({ e: note, name: 'shown', s: marks.findLast(m => m.e.parentNode === $('chain')).s + 20 });
+  for (const m of marks) if (m.name === 'shown') m.e.classList.add('veil');
+
   /* the page may be too short for the light to get there: squeeze the last stretch so it always arrives */
   const end = document.documentElement.scrollHeight - H - 40, over = path.at(-1).s;
   if (over > end) { const from = path.findLast(p => p.s < end - H * .5)?.s ?? 0, fit = s => s <= from ? s : from + (s - from) * (end - from) / (over - from); path.forEach(p => { p.s = fit(p.s); }); marks.forEach(m => { m.s = fit(m.s); }); }
@@ -78,6 +85,7 @@ function plan() {
     const row = marks.findLast(m => m.name !== 'on' || m.e.parentNode === chain[0]?.parentNode ? section.contains(m.e) : false), go = Math.min(Math.max(y - H * .92, row && wide ? row.s : 0), dock.go - 60), sides = rails.map(rail => { const long = rail.slice(1).map((p, i) => Math.hypot(p[0] - rail[i][0], p[1] - rail[i][1])); return { rail, long, all: long.reduce((a, b) => a + b, 0) }; });
     joins.push({ id, x, y, gap, sides, area: from, go, p: before.find(j => j.id === id)?.p ?? (now > go ? FILL + FLY : 0) });      // p: seconds into its own little show
   }
+  document.documentElement.classList.toggle('reveals', !off);
   draw();
 }
 
@@ -136,7 +144,8 @@ function flash(x, y, k) {
 }
 
 function draw() {
-  for (const m of marks) m.e.classList.toggle(m.name, off || now >= m.s - 1);
+  const passed = Math.max(now, scrollY - H * .15);
+  for (const m of marks) if (m.name !== 'shown') m.e.classList.toggle(m.name, off || now >= m.s - 1); else if (off || passed >= m.s - 1) m.e.classList.add('shown');      // once shown, a thing stays
   for (const l of lamps) { if (!off && now >= l.s) l.e.classList.add('lit'); else if (off || now < l.s - H * .25) l.e.classList.remove('lit'); }      // some slack, so small scrolls don't make it blink
   if (!pen) return;
   const top = Math.max(0, Math.min(room - tall, Math.floor(scrollY) - SPARE)), foot = top + tall;
@@ -180,7 +189,7 @@ function frame(time) {
 }
 const go = () => { if (!ticking && !off) { ticking = true; requestAnimationFrame(frame); } };
 addEventListener('scroll', go, { passive: true });
-document.addEventListener('motion', e => { off = !e.detail || !pen; now = scrollY; bursts = []; for (const j of joins) j.p = due(j); q = meal(); feast(q >= MEAL, false); draw(); go(); });
+document.addEventListener('motion', e => { off = !e.detail || !pen; document.documentElement.classList.toggle('reveals', !off); now = scrollY; bursts = []; for (const j of joins) j.p = due(j); q = meal(); feast(q >= MEAL, false); draw(); go(); });
 new ResizeObserver(plan).observe(main); addEventListener('resize', plan);
 new MutationObserver(plan).observe($('chain'), { childList: true });
 document.fonts.ready.then(plan);

@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Outfit:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -87,22 +87,16 @@
 
 <section class="race">
   <div class="wrap">
-    <h2>The weekly report, by hand and automatic</h2>
-    <p class="lede">Twelve exports from six systems, going into one sheet. Both start at the same moment.</p>
+    <h2>By hand, or by MorningBird</h2>
+    <p class="lede">Bookings, sales, stock, shifts and bills come in all day. Someone can sort them one by one, or they can go straight to one place.</p>
     <div class="pair">
       <figure id="hand">
-        <div class="stage" role="img" aria-label="A person copies twelve files into one sheet, one at a time">
-          <div class="person"></div>
-          <div class="target"></div>
-        </div>
+        <div class="stage" role="img" aria-label="A person at a desk sorts records one at a time while the pile beside them keeps growing"><canvas></canvas></div>
         <figcaption><b>By hand</b><span class="now" id="handNow"></span></figcaption>
       </figure>
       <figure id="auto">
-        <div class="stage" role="img" aria-label="Six systems fill the same sheet at once">
-          <div class="hub"><svg viewBox="0 0 100 100" aria-hidden="true"><path id="hubBird"/></svg></div>
-          <div class="target"></div>
-        </div>
-        <figcaption><b>Automatic</b><span class="now" id="autoNow"></span></figcaption>
+        <div class="stage" role="img" aria-label="Points of light stream in from every side and gather into the MorningBird bird"><canvas></canvas></div>
+        <figcaption><b>By MorningBird</b><span class="now" id="autoNow"></span></figcaption>
       </figure>
     </div>
     <div class="foot"><button class="btn line light" id="replay" type="button">Play it again</button><p class="fine">An illustration, not a timing test.</p></div>
@@ -168,10 +162,11 @@
 
 <footer><span>MorningBird, by ryrydev</span><a href="https://ryrydev.com/morningbird/demo/">Demo</a><a href="https://ryrydev.com/">More work</a></footer>
 
-<script src="content.js?v=20"></script>
-<script src="bird.js?v=20"></script>
-<script src="world.js?v=20"></script>
-<script src="page.js?v=20"></script>
-<script src="thread.js?v=20"></script>
+<script src="content.js?v=21"></script>
+<script src="bird.js?v=21"></script>
+<script src="world.js?v=21"></script>
+<script src="page.js?v=21"></script>
+<script src="race.js?v=21"></script>
+<script src="thread.js?v=21"></script>
 </body>
 </html>
