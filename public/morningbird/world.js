@@ -1,7 +1,7 @@
-/* The sphere. Thousands of points of light make a calm globe, and a small MorningBird works inside it. When something happens in a system,
-   its own patch of the globe lights up with its name, one light leaves that patch, and the bird flits over to fetch it.
-   Every few lights it does its round: a chirp, then all the systems in turn, one light from each. It is a helper, so it is kept small,
-   busy and off the middle, with no halo and nothing that makes it look worshipped.
+/* The sphere. Thousands of points of light make a calm globe, and a small MorningBird sits in the middle. When something happens in a system,
+   its own patch of the globe lights up with its name, one light leaves that patch, and the bird turns to watch it come in.
+   Every few lights it does its round: a chirp, then all the systems in turn, one light from each. It stays where it is and only turns
+   its head and body. It is a helper, so it is kept small, with no halo and nothing that makes it look worshipped.
    That small bird is a solid thing too: rounded like a ball where it is wide, lit from the upper left, and turning with the globe.
    At the end of the page the same points gather into the same bird, close up: it looks about, and pecks up each system you pick. Plain WebGL, no library: every point's place
    is worked out on the graphics chip from the time, so the page itself has almost nothing to do. */
@@ -17,13 +17,12 @@ const VERTEX = `
 attribute vec4 a;   // -1 to -6 for a system's patch of the globe, 0 for the rest of it, 6 for the source, 7 for the far sky, 8-13 for the light each system sends, 14 for the extra points of the bird, 15 for the sky round it; then three random numbers
 attribute vec4 b;   // place in the bird (x, y), and two more random numbers
 attribute vec4 c;   // for the source: how far its skin is in front of the middle, and which way the skin faces there (x, y, z)
-uniform vec2 size, at, pull, nudge; uniform vec4 pose; uniform float unit, dpr, t, turn, tilt, gather, bird, textEdge, pulse, gain; uniform float sent[6]; uniform vec2 left[6];
+uniform vec2 size, at, pull, nudge; uniform vec3 pose; uniform float unit, dpr, t, turn, tilt, gather, bird, textEdge, pulse, gain; uniform float sent[6]; uniform vec2 left[6];
 varying vec3 tint; varying float glow;
 const float TAU = 6.2831853, TRIP = 2.8, SIZE = .155;
 void body(out vec3 p, out vec3 n) {                    // where a point of the bird is, and which way its skin faces
     float cs = cos(pose.x), ss = sin(pose.x), ct = cos(pose.y), st = sin(pose.y);      // turned from side to side, then nodded, as the globe is, then its head cocked
-    vec2 q = b.xy, shoulder = vec2(sign(b.x) * .4, -.34);
-    if (a.x > 6.1 && a.x < 6.5) { float up = -sign(b.x) * pose.w; q = shoulder + mat2(cos(up), sin(up), -sin(up), cos(up)) * (q - shoulder); }      // a wing, lifted from the shoulder in flight
+    vec2 q = b.xy;
     p = vec3(q.x * cs - c.x * ss, q.y, c.x * cs + q.x * ss); n = vec3(c.y * cs - c.w * ss, c.z, c.w * cs + c.y * ss);
     p = vec3(p.x, p.y * ct - p.z * st, p.y * st + p.z * ct); n = vec3(n.x, n.y * ct - n.z * st, n.y * st + n.z * ct);
 }
@@ -62,7 +61,7 @@ void main() {
     float along = since / TRIP - a.y * .13, on = step(0., since) * step(0., along) * step(along, 1.);
     along = clamp(along, 0., 1.); float ease = along * along * (2.2 - 1.2 * along);
     float way = home.y + ease * 1.5;
-    spot = at + nudge * ease + vec2(cos(way), sin(way)) * home.x * (1. - ease) * unit;      // to wherever the bird has drifted
+    spot = at + nudge * ease + vec2(cos(way), sin(way)) * home.x * (1. - ease) * unit;      // to the bird
     float head = 1. - a.y; tint = mix(vec3(.45, .95, .62), vec3(1.), head * head);
     light = on * (a.y < .001 ? 1.6 : .55 * head * head) * smoothstep(0., .06, along); dot = a.y < .001 ? 5.2 : .8 + 2.4 * head;
   }
@@ -105,7 +104,6 @@ else {
   const pen = document.createElement('canvas').getContext('2d'), shape = new Path2D(BIRD);
   /* beside the beak or the line of a wing, which stay open: extra points there keep them easy to see */
   const { outline, skin } = BODY, lip = (x, y) => [[1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3]].some(([a, b]) => pen.isPointInPath(outline, x + a, y + b) && !pen.isPointInPath(shape, x + a, y + b));
-  const wing = (x, y) => { if (y < 38 || y > 87) return false; for (let d = 0, way = x < 50 ? 1 : -1; Math.abs(x + d - 50) > 10 && (x + d - 50) * way < 0; d += way) if (!pen.isPointInPath(shape, x + d, y)) return true; return false; };      // outside the line of the wing
   const solid = new Float32Array(data.length / 2);
   /* which system a point of the globe belongs to: the nearest, with wavering edges and a thin gap between neighbours */
   const owner = (x, y, z) => {
@@ -118,7 +116,7 @@ else {
     data.set(i >= count ? [i < count + EXTRA ? 14 : 15, rnd(), rnd(), rnd(), (x - 50) / 50, (y - 56) / 50, rnd(), rnd()] : i >= count - TAIL * 6 ? [8 + i % 6, Math.floor((i - count + TAIL * 6) / 6) / TAIL, 0, 0, 0, 0, 0, 0] : [i < GLOBE ? 0 : i < GLOBE + CORE ? 6 : 7, rnd(), rnd(), rnd(), (x - 50) / 50, (y - 56) / 50, rnd(), rnd()], i * 8);
     if (i >= GLOBE && i < GLOBE + CORE) {      // spread evenly over the skin, so they crowd together towards the edge, as on the globe
       const edge = i % 13 === 0; let s; do { do { x = rnd() * 100; y = rnd() * 100; } while (!pen.isPointInPath(shape, x, y) || edge && !lip(x, y)); s = skin(x, y, edge || rnd() < .7 ? 1 : -1); } while (rnd() > .3 / Math.max(.3, Math.abs(s[3])));
-      data[i * 8 + 4] = (x - 50) / 50; data[i * 8 + 5] = (y - 56) / 50; solid.set(s, i * 4); if (wing(x, y)) data[i * 8] = 6.2;
+      data[i * 8 + 4] = (x - 50) / 50; data[i * 8 + 5] = (y - 56) / 50; solid.set(s, i * 4);
     }
     else if (i < GLOBE || i >= count && i < count + EXTRA) solid.set(skin(x, y, i % 7 ? 1 : -1), i * 4);
     if (i < GLOBE) {
@@ -142,34 +140,24 @@ else {
   tags.replaceChildren(...SYSTEMS.map(({ name }, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.onclick = () => send(i); return b; }));
   /* one dot of the patch sets off, from wherever it is now */
   const depart = i => { const dots = SYSTEMS[i].dots, [x, y] = place(dots[Math.random() * dots.length | 0], turn + lean); left[i * 2] = Math.hypot(x, y); left[i * 2 + 1] = Math.atan2(y, x); sent[i] = 0; };
-  const send = i => { if (still || sent[i] >= 0 && sent[i] < TRIP) return; depart(i); if (t > busy) later(.8, () => collect(i)); };
+  const send = i => { if (still || sent[i] >= 0 && sent[i] < TRIP) return; depart(i); if (t > busy) later(.8, () => face(i)); };
 
-  /* The small bird: where it is (in globe units from the middle), how it is turned, and what it has to do. Quick and a bit restless, as small birds are */
-  const me = { x: 0, y: .1, yaw: 0, nod: 0, roll: 0, wing: 0, want: [0, 0, 0], fly: null, fidget: 1 };
+  /* The small bird: how it is turned (yaw, nod, roll), how it wants to be, and what it has to do. It never leaves the middle */
+  const me = { yaw: 0, nod: 0, roll: 0, want: [0, 0, 0], fidget: 1 };
   let todo = [], busy = 0;
   const later = (secs, job) => todo.push([t + secs, job]);
-  const flit = (x, y) => { const far = Math.hypot(x - me.x, y - me.y); me.fly = { x: me.x, y: me.y, dx: x - me.x, dy: y - me.y, far, k: 0, secs: .3 + far * .55 }; };
-  const collect = i => { const way = left[i * 2 + 1]; flit(Math.cos(way) * .4, Math.sin(way) * .4); me.fidget = 2.2; };      // over to the side the light comes from
+  const face = i => { const way = left[i * 2 + 1]; me.want = [-Math.cos(way) * .6, -Math.sin(way) * .24, Math.cos(way) * .1]; me.fidget = 2.4; };      // turns to the side the light comes from
   const peck = () => { me.want = [me.want[0], -.3, 0]; later(.14, () => { me.want = [me.want[0], .05, 0]; }); };
-  const chirp = () => { me.want = [0, .1, -.18]; for (const [secs, tip] of [[.16, .2], [.32, -.18], [.48, .2]]) later(secs, () => { me.want = [0, .1, tip]; flit(me.x, me.y - .001); }); };
+  const chirp = () => { me.want = [0, .1, -.18]; for (const [secs, tip] of [[.16, .2], [.32, -.18], [.48, .2]]) later(secs, () => { me.want = [0, .1, tip]; }); };
   function live(dt) {
     const due = todo.filter(j => j[0] <= t); todo = todo.filter(j => j[0] > t); for (const [, job] of due) job();
-    let bank = 0, wing = 0, yaw = me.want[0], nod = me.want[1];
-    if (me.fly) {
-      const f = me.fly; f.k = Math.min(1, f.k + dt / f.secs); const e = f.k * f.k * (3 - 2 * f.k), up = Math.sin(Math.PI * f.k);
-      me.x = f.x + f.dx * e; me.y = f.y + f.dy * e - up * (.025 + .1 * f.far);
-      if (f.far > .05) { yaw = -Math.sign(f.dx) * Math.min(.55, Math.abs(f.dx) * 3); nod = -f.dy * .5; bank = Math.sign(f.dx) * Math.min(.28, Math.abs(f.dx)) * up; wing = up ** .5 * (.45 + .4 * Math.sin(t * 38)); me.want = [yaw * .6, 0, 0]; }
-      if (f.k === 1) me.fly = null;
-    } else if ((me.fidget -= dt) < 0) {      // nothing to do: looks about, cocks its head, shuffles along
-      const r = Math.random; me.want = [(r() - .5) * 1.1, (r() - .5) * .25, (r() - .5) * .5]; me.fidget = .5 + r() * 1.3;
-      if (r() < .4 && t > busy && home === world) { const far = Math.hypot(me.x, me.y) > .22 ? .55 : 1; flit(me.x * far + (r() - .5) * .16, me.y * far + (r() - .5) * .1); }
-    }
-    const quick = 1 - Math.exp(-15 * dt); me.yaw += (yaw - me.yaw) * quick; me.nod += (nod - me.nod) * quick; me.roll += (me.want[2] * (me.fly?.far > .05 ? 0 : 1) + bank - me.roll) * quick; me.wing += (wing - me.wing) * (1 - Math.exp(-40 * dt));
+    if ((me.fidget -= dt) < 0) { const r = Math.random; me.want = [(r() - .5) * .9, (r() - .5) * .22, (r() - .5) * .36]; me.fidget = .9 + r() * 1.8; }      // nothing to do: looks about, cocks its head
+    const quick = 1 - Math.exp(-11 * dt); ['yaw', 'nod', 'roll'].forEach((k, i) => { me[k] += (me.want[i] - me[k]) * quick; });
   }
-  /* its round: a chirp, then a light from each system in turn, clockwise, and it is there for each as it comes in */
+  /* its round: a chirp, then a light from each system in turn, clockwise, and it turns to each as it comes in */
   function rounds() {
     const first = Math.random() * 6 | 0, GAP = .75; busy = t + .8 + GAP * 5 + TRIP + 1.2; chirp();
-    for (let n = 0; n < 6; n++) { const i = (first + n) % 6; later(.8 + n * GAP, () => send(i)); later(.8 + n * GAP + TRIP - .62, () => collect(i)); }
+    for (let n = 0; n < 6; n++) { const i = (first + n) % 6; later(.8 + n * GAP, () => send(i)); later(.8 + n * GAP + TRIP - .62, () => face(i)); }
   }
 
   const beat = () => { kick = Math.min(1.25, kick + .8); };      // several at once make one stronger pulse, up to a limit
@@ -187,7 +175,7 @@ else {
   }
   function draw() {
     if (home === world && world.closest('.hero').style.opacity === '0.000') return;      // faded out: nothing to see
-    const spin = turn + lean, here = home === world, nudge = here ? [(me.x - lean * .3) * unit, (me.y - tilt * .35) * unit] : [0, 0], pose = [turn * .6 + (here ? lean * 1.7 : -pull[0] * .3) + me.yaw * (here ? 1 : .6), (here ? tilt * 1.7 : -pull[1] * .3) + me.nod, me.roll, me.wing];
+    const spin = turn + lean, here = home === world, nudge = here ? [-lean * .3 * unit, -tilt * .35 * unit] : [0, 0], pose = [turn * .6 + (here ? lean * 1.7 : -pull[0] * .3) + me.yaw * (here ? 1 : .6), (here ? tilt * 1.7 : -pull[1] * .3) + me.nod, me.roll];
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(glow); gl.bindBuffer(gl.ARRAY_BUFFER, square); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(G.size, W, H); gl.uniform2f(G.at, at[0] + nudge[0], at[1] + nudge[1]); gl.uniform1f(G.reach, unit * (.62 + .6 * bird));
@@ -196,7 +184,7 @@ else {
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
     gl.bindBuffer(gl.ARRAY_BUFFER, bodies); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
     gl.uniform2f(U.size, W, H); gl.uniform2f(U.at, ...at); gl.uniform1f(U.unit, unit); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.t, t); gl.uniform1f(U.turn, spin); gl.uniform1f(U.tilt, tilt);
-    gl.uniform1f(U.gather, gather); gl.uniform1f(U.bird, bird); gl.uniform2f(U.pull, ...pull); gl.uniform2f(U.nudge, ...nudge); gl.uniform4f(U.pose, ...pose); gl.uniform1f(U.textEdge, edge); gl.uniform1f(U.pulse, pulse); gl.uniform1f(U.gain, 1 + (1 - PACE.keep) * .5); gl.uniform1fv(U.sent, sent); gl.uniform2fv(U.left, left);
+    gl.uniform1f(U.gather, gather); gl.uniform1f(U.bird, bird); gl.uniform2f(U.pull, ...pull); gl.uniform2f(U.nudge, ...nudge); gl.uniform3f(U.pose, ...pose); gl.uniform1f(U.textEdge, edge); gl.uniform1f(U.pulse, pulse); gl.uniform1f(U.gain, 1 + (1 - PACE.keep) * .5); gl.uniform1fv(U.sent, sent); gl.uniform2fv(U.left, left);
     for (const [from, n, all] of RUNS) if (n && (home === finale || from < count)) gl.drawArrays(gl.POINTS, from, all ? n : Math.ceil(n * PACE.keep));
     if (home !== world) return;
     [...tags.children].forEach((b, i) => {
@@ -214,7 +202,7 @@ else {
     if (home === finale) { const r = finale.getBoundingClientRect(), to = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.min(r.height, innerHeight) * 1.7 - .55)); bird += Math.max(-dt * .8, Math.min(dt * .8, to - bird)); live(dt); }   // and gathers the bird
     kick *= Math.exp(-2.6 * dt); pulse += (kick - pulse) * (1 - Math.exp(-13 * dt)); hit = Math.max(0, hit - dt * 1.6);
     for (let i = 0; i < 6; i++) if (sent[i] >= 0) { const was = sent[i]; sent[i] += dt; if (was < TRIP && sent[i] >= TRIP) { hit = 1; if (home === world) { kick = Math.min(.8, kick + .55); peck(); } } if (sent[i] > TRIP + 1) sent[i] = -1; }
-    if (home !== world) { busy = 0; if (me.fly) { me.fly = null; todo = []; } }
+    if (home !== world) busy = 0;
     else {
       live(dt);
       if (t > busy && sent.every(x => x < 0 || x >= TRIP) && (next -= dt) < 0) {          // one light at a time, each from another system, and after a few of them a round of all
@@ -231,8 +219,8 @@ else {
   const watch = (place, threshold) => new IntersectionObserver(es => {
     seen.set(place, es.at(-1).isIntersecting);
     const to = seen.get(finale) ? finale : seen.get(world) ? world : null;
-    if (to && canvas.parentNode !== to) { to.prepend(canvas); bird = to === finale && still ? 1 : 0; gather = 1; home = to; resize(); }
-    home = to; go();
+    if (to && canvas.parentNode !== to) { to.prepend(canvas); bird = to === finale && still ? 1 : 0; gather = 1; todo = []; home = to; resize(); }
+    if (home !== to) todo = []; home = to; go();
   }, { threshold }).observe(place);
   watch(world, .02); watch(finale, .08);
   new ResizeObserver(() => { if (home) resize(); }).observe(world);
