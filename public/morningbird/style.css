@@ -97,7 +97,7 @@ main>section{position:relative}main{overflow-x:clip}
 .target i{border-radius:3px;background:#1c2c22}.target i.on{background:var(--c)}
 .person{position:absolute;left:41%;top:41%;width:16%;aspect-ratio:1;border-radius:50%;border:2px solid #4d6a58}
 .busy .person{border-color:var(--leaf)}
-.hub{position:absolute;left:36%;top:25%;width:22%}
+.hub{position:absolute;left:34.5%;top:24%;width:25%}
 .hub svg{display:block;fill:var(--leaf);filter:drop-shadow(0 0 14px rgb(180 239 196/.35))}
 figcaption{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:space-between;align-items:baseline;margin-top:14px}
 @media(max-width:600px){figcaption{flex-direction:column}}   /* always two lines, so the page keeps its height as the words change */
