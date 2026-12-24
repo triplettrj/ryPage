@@ -20,7 +20,7 @@ const apps = [
 const phoneApps = [
   { href: './reelcap/', img: 'reelcap', name: 'ReelCap', desc: 'Puts time limits on reels apps. iPhone, not in the App Store yet.' },
   { href: 'https://github.com/triplettrj/claut', img: 'claut', end: true, name: 'Claut', desc: 'Claude on your Apple Watch and iPhone. The code is free on GitHub.' },
-  { img: 'night-noises', icon: true, name: 'Night Noises', desc: 'Records snores, farts and sleep talk, then works out why. iPhone, in private testing.' },
+  { href: './nightnoises/', img: 'night-noises', icon: true, name: 'Night Noises', desc: 'Records snores, farts and sleep talk, then works out why. Try a night here. iPhone, in private testing.' },
 ];
 
 const food = [
