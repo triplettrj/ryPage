@@ -47,8 +47,8 @@ void main() {
   }
   // the bird: every point of the globe and the source takes a place in it
   float join = max(step(a.x, 6.5), step(13.5, a.x)) * smoothstep(0., 1., clamp(bird * 1.7 - a.w * .7, 0., 1.));
-  float body = smoothstep(-.62, -.2, b.y), breath = sin(t * 1.2) * .012, flap = sin(t * 2.2) * .045 * smoothstep(.5, .95, abs(b.x)), belly = 1. - smoothstep(.1, .56, length(b.xy - vec2(0., .1)));
-  vec2 perch = at + vec2(b.x * (1. - body * (.3 - .3 * fed - breath)), b.y - body * breath * .4 - flap) * unit + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * 1.4;
+  float body = smoothstep(-.62, -.2, b.y), breath = sin(t * 1.2) * .012, belly = 1. - smoothstep(.1, .56, length(b.xy - vec2(0., .1)));
+  vec2 perch = at + vec2(b.x * (1. - body * (.3 - .3 * fed - breath)), b.y - body * breath * .4) * unit + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * 1.4;
   spot = mix(spot, perch, join);
   light = mix(light * (1. - .6 * step(.01, bird) * step(a.x, 6.5) * bird), (.62 + .6 * shine * b.z) * (1. + .8 * belly * fed), join); dot = mix(dot, .55 + .35 * b.z, join);
   light *= mix(1., .16 + .84 * smoothstep(textEdge - 60., textEdge + 130., spot.x), step(1., textEdge));   // quiet behind the words
