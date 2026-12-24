@@ -152,8 +152,8 @@ function paint(){
   status();
 }
 function status(){
-  const l=Object.keys(SOURCES), next=l.find(k=>!got.has(k)); document.body.classList.toggle('busy',!!next);
-  $('syncs').textContent=next?`${got.size} of ${l.length}, ${SOURCES[next][0]}`:'Updated 6:00 am';
+  const l=Object.keys(SOURCES), next=l.find(k=>!got.has(k)); $('sync').style.setProperty('--in',got.size/l.length*100+'%'); document.body.classList.toggle('busy',!!next);
+  $('syncs').textContent=next?SOURCES[next][0]:'Updated 6:00 am';
 }
 async function sync(){
   const id=++run; close(); got=new Set; paint();

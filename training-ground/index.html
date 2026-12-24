@@ -55,6 +55,13 @@ h1{margin-top:clamp(34px,6vw,72px);max-width:13em;font-size:clamp(38px,5.4vw,64p
 .pill:hover{background:#444}.pill i{width:10px;height:10px;border-radius:50%;background:#57c084}.busy .pill i{background:var(--flag)}
 .sample{display:inline-block;margin-top:18px;margin-right:10px;padding:0 14px;border-radius:5px;background:var(--flag);color:#1b1b1b;font-weight:600;line-height:44px;vertical-align:top}
 
+/* the label and the update button share one line, and the button keeps its width whatever it says */
+.st{display:flex;gap:8px;max-width:100%}.st .sample{flex:none;margin-right:0;white-space:nowrap}.st .sample b{font-weight:inherit}.st .sample span{display:inline-block}
+.st .pill{flex:0 0 204px;overflow:hidden}.st .pill i{flex:none}.st .pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.busy .pill{background:linear-gradient(90deg,#5a5a5a var(--in,0%),#333 0)}
+.phone .st .pill{flex:1 1 0;max-width:204px;gap:8px}.phone .st :is(.pill,.sample){font-size:14.5px;padding-inline:9px}
+.phone .st{container-type:inline-size;width:100%}@container (max-width:345px){.st .sample b{display:none}.st .sample span::first-letter{text-transform:uppercase}}
+
 /* blocks */
 .cols{position:relative;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start;padding-block:18px 28px}[data-first] .cols{padding-top:0}.full{grid-column:1/-1}
 .main,.side{display:grid;gap:18px}
@@ -218,7 +225,7 @@ h1{margin-top:clamp(34px,6vw,72px);max-width:13em;font-size:clamp(38px,5.4vw,64p
     </div>
     <h1 id="h1"></h1>
     <p class="sub" id="sub"></p>
-    <span class="sample">Concept, sample figures</span><button type="button" class="pill" id="sync"><i></i><span id="syncs" role="status"></span></button>
+    <div class="st"><span class="sample"><b>Concept, </b><span>sample figures</span></span><button type="button" class="pill" id="sync"><i></i><span id="syncs" role="status"></span></button></div>
   </div>
 </div>
 <nav id="nav" aria-label="Sections"></nav>
@@ -234,6 +241,6 @@ h1{margin-top:clamp(34px,6vw,72px);max-width:13em;font-size:clamp(38px,5.4vw,64p
   <div id="body"></div>
 </aside>
 <script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
