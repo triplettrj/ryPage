@@ -35,9 +35,11 @@ main>section{position:relative}main{overflow-x:clip}
 #thread{position:fixed;z-index:1;left:0;top:0;width:100vw;width:100%;height:100vh;pointer-events:none}
 .flat canvas,.flat #tags{display:none}.world.flat{background:url(world.jpg) right center/auto 100% no-repeat}
 #tags{opacity:0;transition:opacity 1s 1s}.ready #tags{opacity:1}
-#tags button{position:absolute;left:0;top:0;min-height:32px;padding:2px 12px;border:1px solid #3f5c4a;border-radius:16px;background:rgb(0 0 0/.72);color:var(--ink);font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;transition:border-color .5s,color .5s,box-shadow .5s}
+#tags button{position:absolute;left:0;top:0;min-height:32px;padding:2px 12px;border:1px solid #3f5c4a;border-radius:16px;background:rgb(0 0 0/.72);color:var(--ink);font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;opacity:.14;transition:opacity 1s,border-color .5s,color .5s,box-shadow .5s}   /* see-through until its own light is on the way */
+#tags .lit,#tags button:focus-visible,.paused #tags button{opacity:1;transition-duration:.3s}
 #tags button::after{content:"";position:absolute;inset:-6px}
-#tags button:hover,#tags .lit{border-color:var(--leaf);color:var(--leaf);box-shadow:0 0 18px rgb(180 239 196/.35)}
+@media(hover:hover){#tags button:hover{opacity:1;transition-duration:.3s;border-color:var(--leaf);color:var(--leaf)}}
+#tags .lit{border-color:var(--leaf);color:var(--leaf);box-shadow:0 0 18px rgb(180 239 196/.35)}
 .pitch{display:grid;gap:22px;padding-block:36px;position:relative;z-index:1}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
 .terms{font-weight:600}
@@ -174,4 +176,4 @@ footer span{margin-right:auto;line-height:44px}footer a{line-height:44px}
   .pick button{padding:0 13px}
   td:first-child{font-size:18px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#tags button{opacity:1}html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
