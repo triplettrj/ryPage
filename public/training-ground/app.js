@@ -26,10 +26,13 @@ const STREAMS=[
 const booked=add(CLASSES,c=>c[4]+c[5]), places=add(CLASSES,c=>c[6]), open=CLASSES.filter(c=>!c[3]).length;
 const inAll=add(HOURS,h=>h[0]+h[1]), inCp=add(HOURS,h=>h[1]);
 
+const change=(now,was)=>{const p=pct(now-was,was);return p?`${p>0?'Up':'Down'} ${Math.abs(p)}%`:'The same'};
+const than=n=>change(STREAMS.find(s=>s.name===n).v,BEFORE[n])+' on last month';
+
 const KPIS={
-  jasmine:()=>[['Projects under way',live.length,`${PROJECTS.length-live.length} more being planned`,'orders'],['Worth',short(add(live,p=>p.value)),'All projects under way','orders'],['Still to collect',short(owed),`${pct(owed,add(live,p=>p.value))}% of their value`,'orders'],['Equipment sales',short(sum(EQUIPMENT)),'Last 30 days','orders']],
+  jasmine:()=>[['Projects under way',live.length,`${PROJECTS.length-live.length} more being planned`,'orders'],['Worth',short(add(live,p=>p.value)),'All projects under way','orders'],['Still to collect',short(owed),`${pct(owed,add(live,p=>p.value))}% of their value`,'orders'],['Equipment sales',short(sum(EQUIPMENT)),than('Equipment sales'),'orders']],
   ron:()=>[['Check-ins yesterday',inAll,`${inCp} came with ClassPass`,'app'],['Places booked today',pct(booked,places)+'%',`${booked} of ${places}`,'app'],['Classes with a coach',`${CLASSES.length-open} of ${CLASSES.length}`,open?`${count(open,'class','classes')} to cover`:'All covered','rota'],['Out of use',REPAIRS.filter(r=>r[2]==='Out of use').length,'Machines on the floor','log']],
-  kheng:()=>[['Members',members,`${PLANS[0][1]} on All access`,'app'],['Members pay',short(plan+drop),'Last 30 days','app'],['ClassPass pays',short(cpay),'Last 30 days','cp'],['Spa slots booked',`${SPADAY.filter(s=>s[2]).length} of ${SPADAY.length}`,'Today','spa']]
+  kheng:()=>[['Members',members,`${PLANS[0][1]} on All access`,'app'],['Members pay',short(plan+drop),than('Memberships'),'app'],['ClassPass pays',short(cpay),than('ClassPass'),'cp'],['Spa slots booked',`${SPADAY.filter(s=>s[2]).length} of ${SPADAY.length}`,'Today','spa']]
 };
 const SUB={
   jasmine:()=>`${count(live.length,'gym')} being built, with ${short(owed)} still to collect.`,
@@ -80,12 +83,54 @@ const down=k=>FEEDS[k].stop&&!done.has(FEEDS[k].stop), stale=(k,it)=>down(k)?'Wa
 const state=k=>down(k)?'down':FEEDS[k].items.some(it=>it[4])?'part':'ok', rank=k=>FEEDS[k].stop?0:FEEDS[k].items.some(it=>it[4])?1:2;
 const when=(k,it)=>it?.[3]?date(-it[3]):!down(k)&&(fresh.has(k)||FEEDS[k].stop)?'Just now':FEEDS[k].at;
 const working=()=>SYS.filter(k=>!down(k)).length, pieces=k=>(k?[k]:SYS).flatMap(k=>FEEDS[k].items.map(it=>[k,it,stale(k,it)]));
-const plainName=id=>({profit:'Profit',streams:'All income'})[id]||BLOCKS[id]()[0].replace(/<[^>]*>/g,'');
-const uses=id=>id==='todo'?mine().map(t=>t.s):id==='week'?['orders','log','books','rota','docs','app','pay']:SYS.filter(k=>FEEDS[k].items.some(it=>it[1].includes(id)));
+const plainName=id=>({profit:'Profit',streams:'All income',compare:'Month by month'})[id]||BLOCKS[id]()[0].replace(/<[^>]*>/g,'');
+// Some cards take their figures from other cards
+const covers=id=>id==='mygoals'?GOALS.filter(g=>g[0]===me).flatMap(g=>MEASURES[g[1]]()[3]):id==='report'?['streams','profit','running','payroll','bills','owed','cash']:[id];
+const uses=id=>id==='todo'||id==='morning'?mine().map(t=>t.s):id==='alerts'?alertsFor(me).map(x=>TODOS.find(t=>t.id===x[3])?.s||'books'):id==='week'?['orders','log','books','rota','docs','app','pay']:SYS.filter(k=>FEEDS[k].items.some(it=>it[1].some(x=>covers(id).includes(x))));
 // A line on any card whose figures are old, so an old number never passes for a new one
-const oldNote=id=>[...new Map(pieces().filter(([,it,x])=>x&&it[1].includes(id)).map(x=>[x[0],x])).values()].map(([k,it])=>`<button type="button" class="old" data-link="${k}"><i class="lamp part"></i><span>${down(k)?SOURCES[k][0]+' figures are':it[0]+' is'} from ${when(k,it).replace('Yest','yest')}</span>${GO}</button>`).join('');
+const oldNote=id=>[...new Map(pieces().filter(([,it,x])=>x&&it[1].some(b=>covers(id).includes(b))).map(x=>[x[0],x])).values()].map(([k,it])=>`<button type="button" class="old" data-link="${k}"><i class="lamp part"></i><span>${down(k)?SOURCES[k][0]+' figures are':it[0]+' is'} from ${when(k,it).replace('Yest','yest')}</span>${GO}</button>`).join('');
+
+// Goals: [name, value now, how to write it, the blocks the figure comes from]
+const stream=n=>STREAMS.find(s=>s.name===n).v, money=n=>n>=1e6?short(n):baht(n), whole=n=>Math.round(n).toLocaleString('en-US');
+const MEASURES={
+  income:()=>['Income',income,money,['streams']], profit:()=>['Profit',profit,money,['profit']],
+  projects:()=>['Paid for gym projects',stream('Gym projects'),money,['projects']], equipment:()=>['Equipment sales',stream('Equipment sales'),money,['equipment']], everywear:()=>['EveryWear sales',stream('EveryWear'),money,['everywear']],
+  checkins:()=>['Check-ins this week',WEEKS.at(-1)[0]+WEEKS.at(-1)[1],whole,['visits']], full:()=>['How full classes are',add(FILL.flatMap(f=>f[1]),x=>x)/FILL.flatMap(f=>f[1]).length,n=>Math.round(n)+'%',['fill']], upkeep:()=>['Maintenance jobs on time',UPKEEP.filter(u=>u[2]>=0).length,whole,['upkeep']],
+  members:()=>['Members',members,whole,['plans']], spa:()=>['Spa sales',stream('Spa'),money,['treatments']], trials:()=>['Trials that join',pct(TRIALS[2][1],TRIALS[0][1]),n=>n+'%',['trials']]
+};
+const goalRows=who=>`<ul class="hb goals">${GOALS.filter(g=>g[0]===who).map(([,m,goal])=>{const [n,v,f]=MEASURES[m]();return `<li><div class="r still"><b>${n}</b>${pct1(v,goal)}<span class="right"><b>${f(v)}</b> of ${f(goal)}</span></div></li>`}).join('')}</ul>`;
+const twoBars=(now,was,top)=>`<span class="duo"><i style="width:${now/top*100}%"></i><i style="width:${was/top*100}%"></i></span>`;
+// The morning message, as it would have gone out at 7 am: ticking things off later does not change it
+const MORNING={
+  jasmine:()=>[`${live.length} gyms being built, ${short(owed)} still to collect.`,...COMING.filter(e=>e[0]<2&&e[3]==='jasmine').map(e=>`${late(e[0])}: ${e[1]}, ${e[2]}.`)],
+  ron:()=>[`${CLASSES.length} classes today, ${booked} of ${places} places booked.`,`${inAll} check-ins yesterday.`,...UPKEEP.filter(u=>u[2]===0).map(u=>`Due today: ${u[0]}.`)],
+  kheng:()=>[`Till yesterday: ${baht(sum(TILL))}, and the cash matched.`,`Spa today: ${SPADAY.filter(s=>s[2]).length} of ${SPADAY.length} slots booked.`,`${members} members.`]
+};
+const message=()=>{const l=mine();return `<div class="chat"><p class="from">Training Ground dashboard, 7:00 am</p><div class="bubble"><p><b>Good morning ${V().name}</b></p>${MORNING[me]().map(x=>`<p>${x}</p>`).join('')}<p>Cash in the bank: ${baht(BANK)}.</p><p><b>${l.length} things need you today</b></p><ul>${l.slice(0,3).map(t=>`<li>${t.t}</li>`).join('')}<li>and ${l.length-3} more</li></ul></div></div>`};
+const alertsFor=who=>ALERTS.map((x,i)=>[i,...x]).filter(x=>x[2].includes(who)), alertOn=(i,on)=>done.has('alert-'+i)!==!!on;
+
+// What the accountant gets: the same figures as the screens, as tables
+function report(){
+  const day=n=>{const x=new Date;x.setDate(x.getDate()+n);return x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}, iso=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const olds=SYS.filter(down).map(k=>`${SOURCES[k][0]} figures are from ${FEEDS[k].at.replace('Yest','yest')}.`);
+  return {file:`training-ground-SAMPLE-${iso}`,title:'Training Ground, for the accountant',lines:[`Made on ${day(0)}. The last 30 days start on ${day(-30)}. Amounts in baht.`,'A concept by ryrydev. Every figure, customer and member of staff is made up.','Pay for Jasmine, Ron and Kheng is not included.',...olds],sheets:[
+    {name:'Income',cols:['Income','Last 30 days','30 days before'],rows:STREAMS.map(s=>[s.name,s.v,BEFORE[s.name]]),total:[1,2]},
+    {name:'Profit',cols:['Part of the business','Income','Direct costs','Pay','Left'],rows:[...parts.map(p=>[p.n,p.i,p.cost,p.w,p.left]),['Shared costs',0,sum(RUNNING),shared-sum(RUNNING),-shared]],total:[1,2,3,4]},
+    {name:'Shared costs',cols:['Cost','Last 30 days'],rows:RUNNING,total:[1]},
+    {name:'Pay',cols:['Staff','Job','Base pay','Extras','Total before tax'],rows:STAFF.map(p=>[p[0],p[1],p[3],extras(p),wage(p)]),total:[2,3,4]},
+    {name:'Bills to pay',cols:['Supplier','For','Due','Amount'],rows:BILLS.filter(b=>!(b[4]&&done.has(b[4]))).map(b=>[b[0],b[1],day(b[3]),b[2]]),total:[3]},
+    {name:'Money to come in',cols:['From','Stage','Amount'],rows:[...live.filter(p=>p.value>p.paid).map(p=>[p.name,STAGES[p.stage],p.value-p.paid]),['ClassPass','Monthly payout',cpay]],total:[2]},
+    {name:'Cash ahead',cols:['Week ending','Money in','Money out','In the bank'],rows:CASHFLOW.map(([i,o],n)=>[day(n*7+7),i,o,balance[n]]),total:[1,2]}
+  ]};
+}
 
 const BLOCKS={
+  goals:()=>['Goals','Now, and the goal',[['all','The business'],...Object.entries(PEOPLE).map(([k,p])=>[k,p.name])].map(([k,n])=>`<h3 class="g">${n}</h3>${goalRows(k)}`).join('')],
+  mygoals:()=>['Your goals','Now, and the goal',goalRows(me)],
+  compare:()=>{const top=Math.max(...STREAMS.map(s=>Math.max(s.v,BEFORE[s.name]))),was=add(STREAMS,s=>BEFORE[s.name]);return ['This month and last','Last 30 days, and the 30 before',`<div class="pay first"><div><div class="num">${short(income)}</div><p>Income. ${change(income,was)} from ${short(was)}</p></div><div><div class="num">${short(profit)}</div><p>Profit. ${change(profit,BEFORE.Profit)} from ${short(BEFORE.Profit)}</p></div></div><p class="key two-k"><span>This month</span><span>Last month</span></p><ul class="hb">${STREAMS.map(s=>`<li><div class="r still"><span><b>${s.name}</b></span>${twoBars(s.v,BEFORE[s.name],top)}<span class="right">${s.v<BEFORE[s.name]?`<span class="tag flag">${change(s.v,BEFORE[s.name])}</span>`:change(s.v,BEFORE[s.name])}</span></div></li>`).join('')}</ul>`]},
+  morning:()=>['Morning summary','Every day at 7:00 am, by LINE',`${message()}<p class="foot">Sample message for ${V().name}. Nothing is sent. Jasmine, Ron and Kheng would each get their own.</p>`],
+  alerts:()=>{const l=alertsFor(me),n=l.filter(([i,,,,,on])=>alertOn(i,on)).length;return ['Alerts',`${n} of ${l.length} on`,`<ul class="rows sw">${l.map(([i,t,,todo,at,on])=>{const y=alertOn(i,on),T=TODOS.find(x=>x.id===todo);return `<li><button type="button" class="r" role="switch" data-do="alert-${i}" aria-checked="${y}"><span><b>${t}</b><small>${!y?'Off':T?`Last one ${at}: ${T.t}`:`Lowest point ahead is ${baht(balance[low])}`}</small></span><i class="sw-i"></i></button></li>`}).join('')}</ul><p class="foot">Alerts for ${V().name}, sent by LINE as soon as it happens. Sample only, nothing is sent.</p>`]},
+  report:()=>['For the accountant','Last 30 days',`<p>Income, profit, costs, pay, bills, money to come in and cash, in one file.</p><div class="dl"><button type="button" class="do" data-save="xlsx">Download Excel</button><button type="button" class="do un" data-save="pdf">Download PDF</button></div><p class="foot">Real files, made from the sample figures and marked as a sample on every page.</p>`],
   kpis:()=>null,
   index:()=>['Everything you keep track of','',Object.entries(INDEX).map(([g,ids])=>`<h3 class="g">${g}</h3><ul class="rows ix">${ids.map(id=>{const [h,x,,f]=BLOCKS[id]();return row('board',id,`<b>${h.replace(/<[^>]*>/g,'')}</b><span class="right">${f?`<span class="tag flag">${f}</span>`:x.startsWith('<p')?'':x}</span>${GO}`)}).join('')}</ul>`).join('')+`<h3 class="g">Connections</h3><ul class="rows ix"><li><button type="button" class="r" data-link=""><b>Business systems</b><span class="right">${working()<SYS.length?`<span class="tag flag">${SYS.length-working()} to fix</span>`:'All working'}</span>${GO}</button></li></ul>`],
   week:()=>{const l=COMING.filter(e=>e[3].includes(me));return ['Next 7 days',count(l.length,'date'),list(l.map(e=>[e[1],e[2],late(e[0])]))]},
@@ -150,6 +195,7 @@ const BLOCKS={
 const loading=s=>s.length&&![...new Set(s)].every(x=>got.has(x))?' load':'';
 function block(id){
   if(id==='kpis')return `<dl class="card" id="kpis">${KPIS[me]().map(([n,v,x,s])=>`<div class="${loading([s])}"><dt>${n}</dt><dd class="num">${v}</dd><dd><small>${x}</small></dd></div>`).join('')}</dl>`;
+  if(id==='brief')return `<ul class="card rows ix" id="b-brief">${[['morning','Morning summary','7:00 am'],['alerts','Alerts',BLOCKS.alerts()[1]]].map(([k,n,x])=>row('board',k,`<b>${n}</b><span class="right">${x}</span>${GO}`)).join('')}</ul>`;
   const [h,x,html]=BLOCKS[id]();
   return `<section class="card${loading(uses(id))}" id="b-${id}"><header><h2>${h}</h2>${!x?'':x.startsWith('<p')?x:`<p>${x}</p>`}</header>${html}${oldNote(id)}</section>`;
 }
@@ -193,7 +239,7 @@ const KINDS={
   class:{name:'Class',ids:()=>CLASSES.map((c,i)=>i),html:i=>{const c=CLASSES[i],n=c[4]+c[5];return title(`${c[1]}, ${clock(c[0])}`,`${c[2]}, ${c[3]?'coach '+c[3]:'no coach yet'}`)+linked('class',i)
     +`<div><span class="bar" style="margin-bottom:8px"><i class="m" style="width:${c[4]/c[6]*100}%"></i><i class="c" style="width:${c[5]/c[6]*100}%"></i></span>${KEY}</div>`
     +lines([['Members booked',c[4]],['ClassPass booked',c[5]],['Places open',c[6]-n],['Waiting',c[7]],['ClassPass pays',baht(c[5]*VISITS.payout)]])}},
-  stream:{name:'Income',ids:()=>STREAMS.map((s,i)=>i),html:i=>{const s=STREAMS[i],t=add(STREAMS,x=>x.v);return title(s.name,s.x)+`<div><div class="num" style="font-size:44px;font-weight:700;line-height:1">${baht(s.v)}</div><p class="lead">${pct(s.v,t)}% of all income in the last 30 days</p></div>`+lines([...s.parts.map(([a,b])=>[a,baht(b)]),['Comes from',s.name==='EveryWear'?'EveryWear shop, Shopee':SOURCES[s.s][0]]])}}
+  stream:{name:'Income',ids:()=>STREAMS.map((s,i)=>i),html:i=>{const s=STREAMS[i],t=add(STREAMS,x=>x.v);return title(s.name,s.x)+`<div><div class="num" style="font-size:44px;font-weight:700;line-height:1">${baht(s.v)}</div><p class="lead">${pct(s.v,t)}% of all income in the last 30 days</p></div>`+lines([...s.parts.map(([a,b])=>[a,baht(b)]),['The 30 days before',baht(BEFORE[s.name])],['Comes from',s.name==='EveryWear'?'EveryWear shop, Shopee':SOURCES[s.s][0]]])}}
 };
 function draw(focus){
   const p=$('panel'); p.hidden=!panel; $('shade').hidden=!panel; document.body.classList.toggle('sheet',!!panel); $("page").inert=!!panel&&isPhone();
@@ -226,6 +272,7 @@ document.addEventListener('click',e=>{
   if(d.close!=null)return close();
   if(d.step)return step(+d.step);
   if(d.do){done.has(d.do)?done.delete(d.do):done.add(d.do);const y=$('body').scrollTop,where=b.closest('#cols')?$('cols'):$('body');paint();draw();$('body').scrollTop=y;return where.querySelector(`[data-do="${d.do}"]`)?.focus({preventScroll:true})}
+  if(d.save)return saveReport(d.save,report());
   if(b.id==='sync'||d.check!=null)return sync();
   if(b.closest('.cc'))pickBar(b);
 });
