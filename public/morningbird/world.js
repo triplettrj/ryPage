@@ -1,4 +1,4 @@
-/* The sphere. Thousands of points of light make a calm globe around one source, the dashboard. When something happens
+/* The sphere. Thousands of points of light make a calm globe around one source, a small MorningBird. When something happens
    in a system, its own patch of the globe lights up with its name, and one light leaves that patch and glides in to the source.
    Further down the page the same points gather into the MorningBird bird, which fills out until it is plump, its belly glowing, under a sky that swirls round it. Plain WebGL, no library: every point's place
    is worked out on the graphics chip from the time, so the page itself has almost nothing to do. */
@@ -26,11 +26,12 @@ void main() {
     spot = at + vec2(cos(spin) * round_, up * cos(tilt) - deep * sin(tilt)) * shell * unit * near;
     float lit = 0., mine = step(a.x, -.5);
     for (int i = 0; i < 6; i++) if (abs(a.x + 1. + float(i)) < .5 && sent[i] >= 0.) lit = smoothstep(0., .4, sent[i]) * (1. - smoothstep(TRIP - .1, TRIP + .9, sent[i]));
-    light = (.4 + .3 * front) * (.4 + .9 * b.z) * (.75 + .4 * shine) * gather * mix(.5, 1.05, mine) * (1. + 1.5 * lit); dot = .75 + .95 * b.z + .5 * lit;
+    light = mix(.05, 1., smoothstep(.36, .56, length(spot - at) / unit)) * (.4 + .3 * front) * (.4 + .9 * b.z) * (.75 + .4 * shine) * gather * mix(.5, 1.05, mine) * (1. + 1.5 * lit); dot = .75 + .95 * b.z + .5 * lit;
     tint = mix(tint, vec3(.5, 1., .66), lit * .75);
-  } else if (a.x < 6.5) {                              // the source
-    float r = .085 * pow(a.y, 1.7), way = a.z * TAU + turn * 2. + t * .3;
-    spot = at + vec2(cos(way), sin(way)) * r * unit; light = (.45 + .4 * shine) * gather; dot = .9 + b.z;
+  } else if (a.x < 6.5) {                              // the source: a small MorningBird in the middle, gathering as the page opens
+    float way = a.z * TAU, belly_ = 1. - smoothstep(.1, .56, length(b.xy - vec2(0., .1)));
+    spot = at + (b.xy * (1. + sin(t * 1.2) * .012) * .54 + vec2(0., -.02) + vec2(cos(way), sin(way)) * (1. - gather) * (.3 + .5 * a.y)) * unit;
+    light = (1.35 + .7 * shine * b.z + .5 * belly_) * gather; dot = .5 + .3 * b.z;
   } else if (a.x < 7.5) {                              // the far sky, fine dots turning slowly
     float way = t * .006 * (.4 + b.z);
     light = .2 + .35 * shine * b.z; dot = .7 + b.z * .8;
@@ -95,7 +96,7 @@ else {
   const G = {}; for (const n of ['size', 'at', 'reach', 'power']) G[n] = gl.getUniformLocation(glow, n);
 
   /* The points. The random numbers are seeded, so the still picture is the same every time */
-  const small = Math.min(innerWidth, innerHeight) < 700, GLOBE = small ? 5400 : 9000, CORE = small ? 260 : 420, SKY = small ? 220 : 620, TAIL = 44, EXTRA = small ? 5000 : 11000, SWIRL = small ? 2000 : 6500, FALL = 10, FALLING = (small ? 20 : 34) * FALL;   // the bird is made of finer points, so it takes more of them
+  const small = Math.min(innerWidth, innerHeight) < 700, GLOBE = small ? 5400 : 9000, CORE = small ? 2600 : 5200, SKY = small ? 220 : 620, TAIL = 44, EXTRA = small ? 2700 : 6200, SWIRL = small ? 2000 : 6500, FALL = 10, FALLING = (small ? 20 : 34) * FALL;   // the bird is made of finer points, so it takes more of them
   const count = GLOBE + CORE + SKY + TAIL * 6, data = new Float32Array((count + EXTRA + SWIRL + FALLING) * 8);
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const pen = document.createElement('canvas').getContext('2d'), shape = new Path2D(BIRD);
@@ -148,7 +149,7 @@ else {
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(glow); gl.bindBuffer(gl.ARRAY_BUFFER, square); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(G.size, W, H); gl.uniform2f(G.at, ...at); gl.uniform1f(G.reach, unit * (.62 + .6 * bird));
-    gl.uniform1f(G.power, gather * gather * (1 - (.75 - .3 * fed) * bird) * (.8 + .05 * Math.sin(t * 1.3) + (.5 + 1.6 * bird) * hit + (since < 0 ? 0 : 1.6 * Math.min(1, since / .14) * Math.exp(-2.4 * Math.max(0, since - .14))))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(G.power, gather * gather * (home === world ? .34 : 1 - (.75 - .3 * fed) * bird) * (.8 + .05 * Math.sin(t * 1.3) + (.5 + 1.6 * bird) * hit + (since < 0 ? 0 : 1.6 * Math.min(1, since / .14) * Math.exp(-2.4 * Math.max(0, since - .14))))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.useProgram(stars); gl.bindBuffer(gl.ARRAY_BUFFER, points); gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
     gl.uniform2f(U.size, W, H); gl.uniform2f(U.at, ...at); gl.uniform1f(U.unit, unit); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.t, t); gl.uniform1f(U.turn, spin); gl.uniform1f(U.tilt, tilt);
