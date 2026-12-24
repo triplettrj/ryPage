@@ -232,8 +232,8 @@ function wires(){
 }
 function pulse(id,ms){
   const p=$('w-'+id); if(!p||still)return;
-  const c=document.createElementNS('http://www.w3.org/2000/svg','circle'),len=p.getTotalLength(),t0=performance.now();c.setAttribute('r',4.5);c.setAttribute('cx',-20);p.parentNode.append(c);
-  const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms)),q=p.getPointAtLength(len*k);c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);k<1&&c.isConnected&&p.isConnected?requestAnimationFrame(step):c.remove()};
+  const c=document.createElementNS('http://www.w3.org/2000/svg','rect'),len=p.getTotalLength(),t0=performance.now(),S=10;c.setAttribute('width',S);c.setAttribute('height',S);c.setAttribute('x',-40);p.parentNode.append(c);
+  const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms)),q=p.getPointAtLength(len*k);c.setAttribute('x',q.x-S/2);c.setAttribute('y',q.y-S/2);k<1&&c.isConnected&&p.isConnected?requestAnimationFrame(step):c.remove()};
   requestAnimationFrame(step);
 }
 async function pull(s,me){
