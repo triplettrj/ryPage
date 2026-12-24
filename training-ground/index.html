@@ -156,6 +156,7 @@ h1{margin-top:clamp(34px,6vw,72px);max-width:13em;font-size:clamp(38px,5.4vw,64p
 
 /* phone: one job per screen, tabs under the thumb */
 @container(max-width:540px){
+  .hb .duo{grid-row:2;grid-column:1/-1}
   .proj .r{grid-template-columns:minmax(0,1fr) auto;padding:11px 8px}.proj .r>:nth-child(2){grid-row:2;grid-column:1/-1;margin-top:4px}
   .class .r{grid-template-columns:50px minmax(0,1fr) auto;padding:9px 8px}.class .r>.fill{grid-row:2;grid-column:2/-1}
   .hb .r{grid-template-columns:minmax(0,1fr) auto;padding:8px}.hb .bar{grid-row:2;grid-column:1/-1}
@@ -210,6 +211,14 @@ h1{margin-top:clamp(34px,6vw,72px);max-width:13em;font-size:clamp(38px,5.4vw,64p
 
 .phone .card{padding:14px}.phone .card>header{margin-bottom:6px}.phone #kpis{padding:0}.phone #kpis div{padding:10px 14px}.phone #kpis .num{font-size:30px;margin:1px 0}.phone #cols{gap:10px;padding:10px 10px 16px}.phone .sub{margin-top:6px}.phone .pill,.phone .sample{margin-top:10px;min-height:40px;line-height:40px}.phone .wrap{padding-inline:14px}
 .phone body:not([data-first]) .sample{min-height:0;margin:0;line-height:30px}.phone body:not([data-first]) .logo b{display:none}.phone body:not([data-first]) .logo{padding:0;margin:0}.phone body:not([data-first]) .head{flex-wrap:nowrap;gap:14px}.phone body:not([data-first]) .who{flex:1;order:0;width:auto;background:#333}.phone body:not([data-first]) .hero .wrap{padding-top:8px;gap:8px 12px}
+/* goals, alerts and the accountant's file */
+.goals .r{grid-template-columns:minmax(0,1fr) auto;gap:6px 14px}.goals .bar{grid-row:2;grid-column:1/-1}.goals .right b{font-weight:600}.goals .right{color:var(--muted)}.goals .right b{color:var(--ink)}
+.duo{display:grid;gap:2px}.duo i{height:8px;border-radius:0 3px 3px 0;background:var(--a)}.duo i+i{background:var(--rule)}.two-k{margin:14px 0 4px}.two-k span::before{background:var(--a)!important}.two-k span+span::before{background:var(--rule)!important}.pay.first{margin-top:0;padding-top:0;border-top:0}
+.chat{padding:14px;border-radius:5px;background:light-dark(#dfe6ee,#26303b)}.from{margin-bottom:6px;font-size:14px;color:var(--muted)}.bubble{position:relative;max-width:420px;padding:12px 14px;border-radius:4px 14px 14px 14px;background:var(--panel);display:grid;gap:7px;line-height:1.4}.bubble b{font-weight:600}.bubble ul{padding-left:18px;list-style:disc}#body .bubble li+li{border:0}.chat+.foot{margin-top:12px}
+.sw .r{grid-template-columns:minmax(0,1fr) 46px;min-height:58px}.sw-i{width:46px;height:26px;border-radius:13px;background:var(--rule);position:relative;transition:background .15s}.sw-i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}[aria-checked=true] .sw-i{background:var(--ok)}[aria-checked=true] .sw-i::after{transform:translateX(20px)}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.dl .do{flex:1 1 150px}#b-brief{padding-block:6px}
+.phone #b-mygoals{order:1}.phone #b-brief,.phone #b-report{order:3}
+
 /* connections */
 .lamp{flex:none}.lamp.wait{background:none;border:2px solid var(--rule)}.lamp:is(.down,.part){background:var(--flag);box-shadow:inset 0 0 0 1px #0003}.lamp.down{border-radius:2px}
 .linkbar{grid-column:1/-1;display:flex;gap:12px;align-items:center;width:100%;padding-block:12px}.linkbar:hover{background:var(--soft)}.linkbar span{flex:1;line-height:1.3}.linkbar b{font-weight:600}.linkbar small{display:block;font-size:15px;color:var(--muted)}
@@ -252,7 +261,8 @@ h1{margin-top:clamp(34px,6vw,72px);max-width:13em;font-size:clamp(38px,5.4vw,64p
     <button type="button" data-close aria-label="Close"><svg viewBox="0 0 18 18"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div>
   <div id="body"></div>
 </aside>
-<script src="data.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="data.js?v=6"></script>
+<script src="files.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
