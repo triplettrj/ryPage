@@ -1,7 +1,8 @@
 /* By hand, or by MorningBird: the same job done two ways, on two plain canvases laid out alike. The same named cards come in
-   on the left, someone deals with them in the middle, and they end up on the page on the right. By hand, a person made of
-   points of light carries one card at a time while more land on the pile, so most of the page stays empty. By MorningBird,
-   the cards turn into light, the light makes the bird, and the whole page fills in. */
+   on the left, someone deals with them in the middle, and they end up on the page on the right. By hand, a person at a desk
+   carries one card at a time while more land on the pile, so most of the page stays empty. By MorningBird, the cards turn
+   into light, the light makes the bird, and the whole page fills in. Only MorningBird is drawn in light. The two are told one
+   after the other, on a clock that follows the scroll but never runs too fast to read (see the end of this file). */
 race: {
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, small = innerWidth < 700;
 const clamp = x => Math.max(0, Math.min(1, x)), ease = x => (x = clamp(x)) * x * (3 - 2 * x), mix = (a, b, k) => a + (b - a) * k;
@@ -17,10 +18,6 @@ function stage(id) {
 }
 const L = stage('hand'), R = stage('auto');
 function fit(s) { const dpr = Math.min(devicePixelRatio || 1, 2), w = s.box.clientWidth, h = s.box.clientHeight; if (s.canvas.width !== Math.round(w * dpr)) { s.canvas.width = Math.round(w * dpr); s.canvas.height = Math.round(h * dpr); } s.dpr = dpr; s.W = w; s.unit = h / 100; }      // everything is drawn on a grid 160 wide and 100 high
-
-/* ---- The person: a round head, shoulders, and two arms that bend at the elbow ---- */
-const bust = new Path2D('M62 90C62 80 58 70 60 63C62 58.5 68 57.5 73 55C75.5 53.5 76 52 76 47L84 47C84 52 84.5 53.5 87 55C92 57.5 98 58.5 100 63C102 70 98 80 98 90z'), headShape = new Path2D('M12 1C19 1 21.5 6 21 11C22.8 10.5 23 15 20.5 15.5C19.5 20 16 23.5 12 23.5C8 23.5 4.5 20 3.5 15.5C1 15 1.2 10.5 3 11C2.5 6 5 1 12 1z');
-const body = sample(bust, small ? 700 : 1400, 160, 100), head = sample(headShape, small ? 420 : 800, 24, 24), arms = [0, 1].map(() => Array.from({ length: small ? 300 : 560 }, () => [rnd() * 2, rnd() * 2 - 1, rnd(), rnd() * 6.3]));
 
 /* ---- What both pictures share: the cards, and the page they should end up on ---- */
 const DESK = 88, CARD = 29, TALL = 7.4, PAGE = { x: 119, y: 27, w: 38, row: i => 43.5 + i * 8.7 };
@@ -43,77 +40,112 @@ function page(pen, done, all) {                       // done: how far each row 
   pen.globalAlpha = 1;
 }
 
-/* By hand: what is on the pile, bottom first, when each new card lands, and when the person picks up the top one */
-const TURN = 2.7, LONG = TURN * 2, FALL = .8, START = [4, 3, 2, 1, 0], COMING = [[1.2, 4], [2.2, 1], [4, 2], [5, 3], [6.2, 0], [7.2, 4]], TAKEN = [0, 1];
-const spot = i => [20 + (i * 7 % 5 - 2) * .8, DESK - TALL / 2 - .6 - i * (TALL + .5)], lean = i => (i * 11 % 7 - 3) * .018;
+/* ---- By hand. The cards land, the person takes the top one to the page, then a second, and more have landed meanwhile ---- */
+const BEGIN = 2.5, TURN = 2.6, LONG = BEGIN + TURN * 2, FALL = .6, TAKEN = [0, 1];            // seconds: when they start, and how long one card takes
+const COMING = [[.5, 4], [.9, 3], [1.3, 2], [1.7, 1], [2.1, 0], [3.9, 4], [4.9, 1], [6.3, 3], [7.2, 2], [8.3, 0]];      // when each card lands, and which
+const spot = i => [20 + (i * 7 % 5 - 2) * .8, DESK - TALL / 2 - .3 - i * (TALL + .5)], lean = i => (i * 11 % 7 - 3) * .018;
+const takes = TAKEN.map((_, i) => BEGIN + (i + .22) * TURN);
+const pileAt = t => { const pile = []; for (const [, kind] of [...COMING.filter(c => c[0] <= t), ...takes.filter(x => x <= t).map(x => [x, -1])].sort((a, b) => a[0] - b[0])) kind < 0 ? pile.pop() : pile.push(kind); return pile; };
+const SKIN = '#d79f7b', SHADE = '#b97f5e', HAIR = '#7a4f3a', WOOL = '#4f7f86', WOOL2 = '#3d666d', DARK = '#3a231a';
+const shape = (pen, fill, path) => { pen.fillStyle = fill; pen.beginPath(); path(pen); pen.fill(); };
+const line = (pen, colour, width, path) => { pen.strokeStyle = colour; pen.lineWidth = width; pen.lineCap = pen.lineJoin = 'round'; pen.beginPath(); path(pen); pen.stroke(); };
+/* a head about 20 wide and 25 high, its chin at 0, 0. look: -1 to the pile, 1 to the page; tired: 0 to 1 */
+function face(pen, look, tired, blink) {
+  shape(pen, HAIR, p => { p.ellipse(0, -14.5, 11.4, 11.6, 0, 0, 7); });
+  shape(pen, SHADE, p => { p.ellipse(-10 + look * .8, -10.5, 1.9, 2.7, 0, 0, 7); p.ellipse(10 + look * .8, -10.5, 1.9, 2.7, 0, 0, 7); });
+  shape(pen, SKIN, p => { p.moveTo(-9.4, -14); p.bezierCurveTo(-9.6, -4, -5.5, .4, 0, .4); p.bezierCurveTo(5.5, .4, 9.6, -4, 9.4, -14); p.bezierCurveTo(9, -22, -9, -22, -9.4, -14); });
+  shape(pen, HAIR, p => { p.moveTo(-10.6, -11.5); p.bezierCurveTo(-13, -22, -6, -27.5, 1, -26.6); p.bezierCurveTo(9, -27, 13, -20, 10.6, -11.5); p.bezierCurveTo(9.8, -14, 9.6, -16.5, 7.6, -18.6); p.bezierCurveTo(3, -16.4, -2, -16.8, -4.6, -19.4); p.bezierCurveTo(-7, -17.4, -9.4, -15, -10.6, -11.5); });
+  const x = look * 1.9, low = -10 + tired * .5;
+  for (const d of [-1, 1]) {
+    line(pen, DARK, .75, p => { p.moveTo(x + d * 2.4, low - 3.1 - tired * .9); p.lineTo(x + d * 5.6, low - 2.9 + tired * .7); });                     // brows
+    if (tired > .5 || blink) line(pen, DARK, .7, p => { p.moveTo(x + d * 2.6, low); p.quadraticCurveTo(x + d * 4, low + 1, x + d * 5.4, low); });
+    else shape(pen, DARK, p => { p.ellipse(x + d * 4 + look * .5, low + .2, .95, 1.15, 0, 0, 7); });
+    if (tired > 0) line(pen, `rgba(140,85,60,${.7 * tired})`, .45, p => { p.moveTo(x + d * 2.9, low + 2.1); p.quadraticCurveTo(x + d * 4.1, low + 2.8, x + d * 5.2, low + 2); });
+  }
+  line(pen, SHADE, .7, p => { p.moveTo(x * 1.25, -8.6); p.quadraticCurveTo(x * 1.25 + 1.3, -6.6, x * 1.25 - .2, -6.2); });
+  line(pen, '#8c4a3a', .75, p => { p.moveTo(x - 1.9, -3.4 + tired * .5); p.quadraticCurveTo(x, -3.2 - tired * 1.1, x + 1.9, -3.4 + tired * .5); });
+}
+/* a sleeve bent at the elbow, and the hand at the end of it */
+function arm(pen, s, el, h, side) {
+  const way = Math.atan2(h[1] - el[1], h[0] - el[0]), cuff = [h[0] - Math.cos(way) * 4.4, h[1] - Math.sin(way) * 4.4], sleeve = p => { p.moveTo(...s); p.quadraticCurveTo(mix(s[0], el[0], .7), mix(s[1], el[1], .7), ...el); p.lineTo(...cuff); };
+  pen.save(); pen.translate(...h); pen.rotate(way);
+  line(pen, SKIN, 4.2, p => { p.moveTo(-4, 0); p.lineTo(-1, 0); });
+  shape(pen, SKIN, p => { p.ellipse(.4, 0, 3.5, 2.8, 0, 0, 7); });
+  line(pen, SKIN, 1.7, p => { for (const y of [-1.8, -.6, .6, 1.8]) { p.moveTo(2, y); p.lineTo(5.2 - Math.abs(y) * .5, y * 1.05); } });
+  line(pen, SHADE, .3, p => { for (const y of [-1.2, 0, 1.2]) { p.moveTo(2.8, y); p.lineTo(5, y); } });
+  pen.restore();
+  line(pen, WOOL2, 9.6, sleeve); line(pen, WOOL, 8.4, sleeve);
+  line(pen, '#6b9ca2', 2.2, p => { p.moveTo(cuff[0] + Math.sin(way) * 3.2, cuff[1] - Math.cos(way) * 3.2); p.lineTo(cuff[0] - Math.sin(way) * 3.2, cuff[1] + Math.cos(way) * 3.2); });
+}
 function person(t, life) {
   const { pen, W, unit, dpr } = L; if (!W) return;
-  const px = 1 / unit, off = (W - 160 * unit) / 2;
+  const off = (W - 160 * unit) / 2;
   pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, W, 100 * unit); pen.setTransform(dpr * unit, 0, 0, dpr * unit, dpr * off, 0);
-  const work = Math.min(t, LONG), turns = Math.min(2, Math.floor(work / TURN)), k = work / TURN - turns, busy = t < LONG, held = TAKEN[turns];
-  const pileAt = when => { const pile = [...START], takes = TAKEN.map((_, i) => (i + .22) * TURN).filter(x => x <= when); let c = 0; for (const x of [...takes, when]) { while (c < COMING.length && COMING[c][0] <= x) pile.push(COMING[c++][1]); if (takes.includes(x) && takes.indexOf(x) === takes.length - takes.filter(q => q >= x).length) pile.pop(); } return pile; };
-  const pile = pileAt(t), left = pile.length - (busy && k < .22 ? 1 : 0);
-  /* the desk */
-  pen.fillStyle = 'rgb(180 239 196 / .5)'; for (let x = 3; x < 158; x += 1.7) pen.fillRect(x, DESK, px * 1.3, px * 1.3);
-  page(pen, KINDS.map((_, i) => { const n = TAKEN.indexOf(i); return n < 0 ? 0 : ease((t - (n + .84) * TURN) / .4); }), 0);
-  /* the pile, and what is still falling onto it */
+  const work = clamp((t - BEGIN) / (LONG - BEGIN)) * TAKEN.length, turns = Math.min(TAKEN.length - 1, Math.floor(work)), k = work - turns, busy = t > BEGIN && t < LONG, held = TAKEN[turns];
+  const pile = pileAt(t), top = spot(Math.max(0, pile.length - (k < .22 ? 1 : 0))), tired = ease((t - LONG - .2) / 1), rested = ease((t - LONG) / .6);
+  page(pen, KINDS.map((_, i) => { const n = TAKEN.indexOf(i); return n < 0 ? 0 : ease((t - BEGIN - (n + .84) * TURN) / .4); }), 0);
+
+  /* where the hands are: reach for the top card, bring it in, pass it across, put it on its row */
+  const near = [73, 78], pass = [86, 78], rest = [92, 84], take = [top[0] + 9, top[1] + 3], put = [PAGE.x - 1, PAGE.row(held) + 3];
+  const go = (a, b, from, to) => { const e = ease((k - from) / (to - from)); return [mix(a[0], b[0], e), mix(a[1], b[1], e)]; };
+  const lh = k < .22 ? go(near, take, .02, .2) : go(take, near, .25, .46), rh = k < .62 ? go(rest, pass, .36, .5) : k < .86 ? go(pass, put, .62, .8) : go(put, rest, .88, 1);
+  lh[0] = mix(lh[0], 70, rested); lh[1] = mix(lh[1], 84, rested); rh[0] = mix(rh[0], 91.5, tired); rh[1] = mix(rh[1], 46, tired);      // in the end, head in hand
+  const seq = [[0, -.4], [.12, -1], [.42, -.6], [.56, 0], [.7, 1], [.9, .8], [1, turns ? 0 : -.4]], at = seq.findIndex(q => q[0] >= k) || 1, [a, b] = [seq[at - 1], seq[at]], look = mix(t < BEGIN ? -1 + .6 * ease((t - BEGIN + .5) / .5) : mix(a[1], b[1], ease((k - a[0]) / (b[0] - a[0]))), .1, tired);
+  const breath = Math.sin(life * 1.6) * .3, sag = tired * 2.2;
+
+  /* chair back, body, head */
+  shape(pen, '#16241b', p => { p.roundRect(58, 50, 44, 42, 8); });
+  shape(pen, WOOL, p => { p.moveTo(60, 90); p.bezierCurveTo(60, 80, 57, 70, 59, 63 + sag); p.bezierCurveTo(61, 57 + sag, 68, 56 + sag + breath, 73, 54.5 + sag + breath); p.lineTo(87, 54.5 + sag + breath); p.bezierCurveTo(92, 56 + sag + breath, 99, 57 + sag, 101, 63 + sag); p.bezierCurveTo(103, 70, 100, 80, 100, 90); });
+  shape(pen, SHADE, p => { p.moveTo(75.4, 46 + sag); p.lineTo(84.6, 46 + sag); p.lineTo(85.4, 55.4 + sag + breath); p.quadraticCurveTo(80, 60 + sag + breath, 74.6, 55.4 + sag + breath); });
+  line(pen, '#6b9ca2', 1.7, p => { p.moveTo(73.6, 54.8 + sag + breath); p.quadraticCurveTo(80, 61.6 + sag + breath, 86.4, 54.8 + sag + breath); });
+  pen.save(); pen.translate(80 + look * 1.2 + tired * 1.2, 51 + sag + breath + Math.abs(look) * .6); pen.rotate(look * .05 + tired * .16); face(pen, look, tired, life % 4.3 < .13); pen.restore();
+
+  /* the desk, the pile, and what is still falling onto it */
+  shape(pen, '#22382b', p => { p.roundRect(2, DESK, 156, 3.4, 1.2); }); shape(pen, '#16241b', p => { p.rect(9, DESK + 3.4, 4, 9); p.rect(147, DESK + 3.4, 4, 9); });
   pile.forEach((kind, i) => card(pen, kind, ...spot(i), 1, lean(i)));
   COMING.filter(([at]) => at > t && at - t < FALL).forEach(([at, kind], i) => { const u = 1 - (at - t) / FALL, [x, y] = spot(pile.length + i); card(pen, kind, mix(x + (i % 2 ? 8 : -5), x, u), mix(-8, y, u * u), 1, (1 - u) * .35); });
-  /* where the hands are: take one, look at it, set it down on the other side */
-  const top = spot(Math.max(0, left)), take = [top[0] + 16, top[1]], look = [72, 74], put = [PAGE.x, PAGE.row(held ?? 0)];
-  const lx = k < .22 ? [mix(look[0], take[0], ease(k / .22)), mix(look[1], take[1], ease(k / .22))] : [mix(take[0], look[0], ease((k - .22) / .26)), mix(take[1], look[1], ease((k - .22) / .26))];
-  const rest = [93, 83], reach = [put[0] - 2, put[1] + 1], rx = k < .62 ? [mix(rest[0], 82, ease((k - .4) / .2)), mix(rest[1], 76, ease((k - .4) / .2))] : k < .84 ? [mix(82, reach[0], ease((k - .62) / .22)), mix(76, reach[1], ease((k - .62) / .22))] : [mix(reach[0], rest[0], ease((k - .84) / .16)), mix(reach[1], rest[1], ease((k - .84) / .16))];
-  const brow = ease((t - LONG - .3) / .9); rx[0] = mix(rx[0], 89, brow); rx[1] = mix(rx[1], 31, brow);      // in the end, a hand to the forehead
-  const hands = busy ? [lx, rx] : [[70, 85], rx];
-  const turnHead = busy ? (k < .3 ? -1 : k < .6 ? 0 : 1) : -.8 * brow, was = k < .3 ? (turns ? 1 : 0) : k < .6 ? -1 : 0, look_ = busy ? mix(was, turnHead, ease((k < .3 ? k : k < .6 ? k - .3 : k - .6) / .16)) : turnHead + (1 - brow) * ease(1 - (t - LONG) / .3), breath = Math.sin(life * 2) * .35;
-  const dot = (x, y, a, r, light = 1) => { const s = px * (1.15 + .75 * a); pen.globalAlpha = light * (.5 + .5 * a) * (.72 + .28 * Math.sin(life * 2.2 + r)); pen.fillRect(x, y, s, s); };
-  pen.fillStyle = '#a5e8b8';
-  for (const [x, y, a, r] of body) if (y < DESK) dot(x + look_ * .5 * (90 - y) / 40, y + breath * (90 - y) / 40, a, r, .74);
-  pen.fillStyle = '#e6fcec';
-  for (const [x, y, a, r] of head) dot(68 + x + look_ * 2.6, 23.5 + y * 1.08 + breath + Math.abs(look_) * .9, a, r, y + Math.abs(x - 12) * .35 < 8.5 ? 1 : .66);      // hair brighter than the face
-  /* the arms: shoulder, elbow, hand */
-  arms.forEach((points, side) => {
-    const s = side ? [97, 62] : [63, 62], h = hands[side], dx = h[0] - s[0], dy = h[1] - s[1], far = Math.min(43, Math.hypot(dx, dy)), out = clamp((side ? dx : -dx) / 12), a = mix(21.7, Math.min(21.7, far * .54), out), up = Math.atan2(dy, dx), bend = Math.acos(clamp(far / 2 / a)), way = up + (side ? -bend : bend), el = [s[0] + Math.cos(way) * a, s[1] + Math.sin(way) * a], end = [s[0] + Math.cos(up) * far, s[1] + Math.sin(up) * far];
-    if (side && brow) { el[0] = mix(el[0], 110, brow); el[1] = mix(el[1], 48, brow); }
-    pen.fillStyle = '#f0fff4';
-    for (const [u, v, b, r] of points) { const [p, q, f] = u < 1 ? [s, el, u] : [el, end, u - 1], ang = Math.atan2(q[1] - p[1], q[0] - p[0]), w = v * mix(3.7, 2.5, u / 2); dot(mix(p[0], q[0], f) - Math.sin(ang) * w, mix(p[1], q[1], f) + Math.cos(ang) * w, b, r); }
-    for (const [u, v, b, r] of points.slice(0, points.length / 5)) dot(end[0] + Math.cos(u * 3.1416) * Math.sqrt(Math.abs(v)) * 2.9, end[1] + Math.sin(u * 3.1416) * Math.sqrt(Math.abs(v)) * 2.9, b, r, 1.1); hands[side] = end;
+
+  /* the arms, and the card in hand */
+  [lh, rh].forEach((h, side) => {
+    const s = side ? [96, 63 + sag] : [64, 63 + sag], dx = h[0] - s[0], dy = h[1] - s[1], far = Math.min(43, Math.hypot(dx, dy)), out = clamp((side ? dx : -dx) / 12), a = mix(21.7, Math.min(21.7, far * .54), out), up = Math.atan2(dy, dx), bend = Math.acos(clamp(far / 2 / a)), way = up + (side ? -bend : bend), el = [s[0] + Math.cos(way) * a, s[1] + Math.sin(way) * a];
+    if (side) { el[0] = mix(el[0], 110, tired); el[1] = mix(el[1], 74, tired); }
+    el[1] = Math.min(el[1], DESK - 4); arm(pen, s, el, h, side);
   });
-  pen.globalAlpha = 1;
-  if (busy && k > .22 && k < .9) {                                                          // the card in hand: from the pile, to the chest, to its row
-    const pass = ease((k - .48) / .14), [ax, ay] = hands[0], [bx, by] = hands[1];
-    card(pen, held, mix(ax - 14 * (1 - ease((k - .22) / .26)) + 7 * ease((k - .22) / .26), bx - 6 * (1 - ease((k - .62) / .2)) + 4, pass), mix(ay, by, pass) - 1, 1 - ease((k - .82) / .08), -.05);
+  if (busy && k >= .22 && k < .9) {
+    const over = ease((k - .5) / .12), [lx, ly] = [lh[0] - 9 * (1 - ease((k - .25) / .21)) + 3, lh[1] - 3], [rx, ry] = [rh[0] - 6 + 16 * ease((k - .62) / .18), rh[1] - 3], x = mix(lx, rx, over), y = mix(ly, ry, over), light = 1 - ease((k - .82) / .08), hold = k < .56 ? lh : rh;
+    card(pen, held, x, y, light, -.03);
+    pen.globalAlpha = light; line(pen, SKIN, 1.9, p => { p.moveTo(hold[0], hold[1] + 1.4); p.lineTo(hold[0] + (k < .56 ? -.5 : .5), hold[1] - .3); }); pen.globalAlpha = 1;      // a thumb over its edge
   }
 }
 
 /* ---- The bird: each card breaks up into points of light, more light joins from every side, and it all settles into the bird ---- */
-const GATHER = 3.4, FILLED = 3, SMALL = .62, slot = i => [20, 22 + i * 14], leaves = i => .7 + i * .22;
+const GATHER = 5.4, FILLED = 5.9, EACH = .5, SMALL = .62, slot = i => [20, 22 + i * 14], leaves = i => 2 + i * .35;      // seconds: when the bird is whole, when the page starts to fill, and how far apart its rows are
 const flock = sample(new Path2D(BIRD), small ? 1700 : 3400, 100, 100).map(([x, y, a, r], n) => {
   const side = rnd() * 6.3, out = 95 + rnd() * 30, i = n % 10, own = i < 5, [cx, cy] = slot(i % 5);
-  return { x: x - 50, y: y - 56, a, r, sx: own ? cx - 80 + (rnd() - .5) * CARD : Math.cos(side) * out, sy: own ? cy - 52 + (rnd() - .5) * TALL : Math.sin(side) * out * .75, late: own ? leaves(i) + rnd() * .5 : .5 + rnd() * 1.5, spin: own ? 0 : .5 + rnd() * .5, arc: own ? (rnd() - .5) * 26 : 0 };
+  return { x: x - 50, y: y - 56, a, r, sx: own ? cx - 80 + (rnd() - .5) * CARD : Math.cos(side) * out, sy: own ? cy - 52 + (rnd() - .5) * TALL : Math.sin(side) * out * .75, late: own ? leaves(i) + rnd() * .5 : 2.3 + rnd() * 1.6, spin: own ? 0 : .5 + rnd() * .5, arc: own ? (rnd() - .5) * 26 : 0 };
 });
 const AGAIN = 2.4, sparks = Array.from({ length: 60 }, () => [rnd() - .5, rnd() - .5, rnd(), rnd() - .5]);      // afterwards: one more card every so often
 function bird(t, life) {
   const { pen, W, unit, dpr } = R; if (!W) return;
   const px = 1 / unit, off = (W - 160 * unit) / 2, more = R.idle - 1.5, stay = clamp((t - R.end + .3) / .3), n = more > 0 ? Math.floor(more / AGAIN) : -1, u2 = more > 0 ? more / AGAIN - n : 0, kind = (n * 2 + 5) % 5, bump = more > 0 ? Math.exp(-(((u2 - .72) / .08) ** 2)) : 0;
-  const full = ease((t - 1.8) / 1.7), glow = full + .55 * Math.exp(-(((t - GATHER) / .4) ** 2)) + .3 * bump, breath = Math.sin(life * 1.2) * .012;
+  const full = ease((t - 3.6) / 1.8), glow = full + .55 * Math.exp(-(((t - GATHER) / .4) ** 2)) + .3 * bump, breath = Math.sin(life * 1.2) * .012;
   const grid = (x, y) => pen.setTransform(dpr * unit, 0, 0, dpr * unit, dpr * (off + x * unit), dpr * y * unit);
   pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, W, 100 * unit); grid(0, 0);
-  page(pen, KINDS.map((_, i) => ease((t - FILLED - .55 - i * .22) / .4)), ease((t - FILLED - 1.6) / .5));
-  for (let i = 0; i < 5; i++) card(pen, i, ...slot(i), ease(t / .3) * (1 - ease((t - leaves(i)) / .5)));
+  page(pen, KINDS.map((_, i) => ease((t - FILLED - .55 - i * EACH) / .4)), ease((t - FILLED - EACH * 4 - 1) / .5));
+  for (let i = 0; i < 5; i++) { const e = ease((t - .1 - i * .2) / .5), [x, y] = slot(i); card(pen, i, x - 40 * (1 - e), y, 1 - ease((t - leaves(i)) / .5)); }
   if (n >= 0) card(pen, kind, ...slot(2), stay * ease(u2 / .1) * (1 - ease((u2 - .3) / .15)));
   grid(80, 52);
   const shine = pen.createRadialGradient(0, 5, 0, 0, 5, 17); shine.addColorStop(0, `rgba(180,239,196,${.3 * glow})`); shine.addColorStop(1, 'rgba(180,239,196,0)'); pen.fillStyle = shine; pen.fillRect(-20, -18, 40, 42);
   pen.globalCompositeOperation = 'lighter';
   for (const p of flock) {
-    const u = clamp((t - p.late) / 1.3); if (u <= 0) continue;
+    const u = clamp((t - p.late) / 1.6); if (u <= 0) continue;
     const e = p.arc ? ease(u) : 1 - (1 - u) ** 3, low = clamp((p.y + 30) / 20), tx = p.x * SMALL * (1 - low * (.3 - .3 * full - breath)), ty = p.y * SMALL, way = (1 - e) * p.spin, c = Math.cos(way), s = Math.sin(way), X = mix(p.sx, tx, e), Y = mix(p.sy, ty, e) + Math.sin(Math.PI * e) * p.arc * (u < 1), belly = clamp(1 - Math.hypot(p.x, p.y - 5) / 27);
     pen.fillStyle = p.r > 3 ? '#a9ecbc' : '#eafdef'; pen.globalAlpha = Math.min(1, (.36 + .42 * p.a * (.6 + .4 * Math.sin(life * 2 + p.r)) + .5 * belly * glow) * clamp(u * 5) * (u < 1 ? 1.4 : 1));
     const size = px * (1.05 + .6 * p.a); pen.fillRect(X * c - Y * s, X * s + Y * c, size, size);
   }
   /* out of the bird and onto the page, a light for each row */
   const fly = (row, u) => { if (u <= 0 || u >= 1) return; const to = [PAGE.x + 6 - 80, PAGE.row(row) - 52]; for (let q = 0; q < 9; q++) { const e = ease(u - q * .02), z = px * (4.2 - q * .35); pen.globalAlpha = 1 - q / 9; pen.fillStyle = '#eafdef'; pen.fillRect(mix(14, to[0], e) - z / 2, mix(5, to[1], e) - z / 2, z, z); } };
-  for (let i = 0; i < 5; i++) fly(i, (t - FILLED - i * .22) / .6);
+  for (let i = 0; i < 5; i++) fly(i, (t - FILLED - i * EACH) / .6);
   if (n >= 0) {
     const [cx, cy] = slot(2);
     for (const [a, b, c, d] of sparks) { const u = clamp((u2 - .3 - c * .14) / .3); if (u <= 0 || u >= 1) continue; const e = ease(u); pen.globalAlpha = .9; pen.fillStyle = '#eafdef'; const z = px * (1.2 + c); pen.fillRect(mix(cx - 80 + a * CARD, a * 8, e), mix(cy - 52 + b * TALL, 5 + b * 8, e) + Math.sin(Math.PI * e) * d * 22, z, z); }
@@ -122,31 +154,44 @@ function bird(t, life) {
   pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over';
 }
 
-/* ---- Running it. Scrolling moves both pictures, forwards and backwards: through the hold when the section is held (see
-   thread.js), and otherwise as each picture comes up the screen. They glide after the scroll, so a mouse wheel looks smooth ---- */
-const section = document.querySelector('.race'), wrap = section.querySelector('.wrap');
-L.end = LONG + 1.3; L.span = [.02, .6]; R.end = FILLED + 2.2; R.span = [.36, .9];
+/* ---- Running it. The story has a clock that heads for wherever the scroll says it should be, forwards or backwards, but not
+   faster than it can be followed: a quick flick starts it off and it plays on from there. MorningBird's half waits for the other to finish. On a phone the
+   two share one place, so the second takes over from the first ---- */
+const section = document.querySelector('.race'), wrap = section.querySelector('.wrap'), pair = section.querySelector('.pair'), PAUSE = 1.3, QUICK = 1.7, BACK = 4;
+L.end = LONG + 1.8; R.end = FILLED + EACH * 4 + 1.6;
+L.words = [[0, 'Everything lands on one desk'], [BEGIN, 'One person, one card at a time'], [LONG + .4, 'Two done, and more waiting']];
+R.words = [[0, 'The same five come in'], [2, 'They all go in together'], [FILLED, 'MorningBird puts each in its place'], [FILLED + EACH * 4 + 1, 'All on your page']];
+for (const s of [L, R]) { s.say = s.box.parentNode.querySelector('.now'); s.t = 0; }
+R.box.parentNode.classList.add('veil');
 let last = 0, life = 0, seen = false, paused = false, ticking = false;
-function target(s) {
-  if (still || paused) return s.end;
-  if (section.classList.contains('held')) { const p = (wrap.getBoundingClientRect().top - section.getBoundingClientRect().top) / (section.offsetHeight - wrap.offsetHeight); return s.end * clamp((p - s.span[0]) / (s.span[1] - s.span[0])); }
-  const b = s.box.getBoundingClientRect(); return s.end * clamp((innerHeight * .92 - (b.top + b.bottom) / 2) / (innerHeight * .5));
+const all = L.end + PAUSE + R.end;
+const rise = (e, from, over) => { const b = e.getBoundingClientRect(); return clamp((innerHeight * from - (b.top + b.bottom) / 2) / (innerHeight * over)); };
+/* how far through the story the scroll is, 0 to 1 */
+const told = () => section.classList.contains('held') ? clamp(((wrap.getBoundingClientRect().top - section.getBoundingClientRect().top) / (section.offsetHeight - wrap.offsetHeight) - .01) / .84) : rise(pair, .95, .6);
+const step = (t, to, dt) => { const gap = to - t; return Math.abs(gap) < .004 ? to : t + Math.max(-BACK * dt, Math.min(QUICK * dt, gap * (1 - Math.exp(-6 * dt)))); };
+let story = 0;
+const split = () => { L.t = Math.min(story, L.end); R.t = clamp((story - L.end - PAUSE) / R.end) * R.end; };
+function show() {
+  person(L.t, life); bird(R.t, life);
+  for (const s of [L, R]) { const text = s.words.findLast(w => s.t >= w[0])[1]; if (s.say.textContent !== text) s.say.textContent = text; }
+  L.box.parentNode.classList.toggle('told', !still && !paused && story > L.end + PAUSE * .7);
+  R.box.parentNode.classList.toggle('shown', still || paused || story > L.end + PAUSE * .7);
 }
-function show() { person(L.t, life); bird(R.t, life); }
-const jump = () => { for (const s of [L, R]) s.t = target(s); R.idle = 0; };
+const finish = () => { story = all; L.t = L.end; R.t = R.end; R.idle = 0; };
 const size = () => { fit(L); fit(R); show(); };
 function frame(time) {
   if (!seen || paused || document.hidden) { ticking = false; last = 0; return; }
   requestAnimationFrame(frame); const dt = Math.min(.05, last ? (time - last) / 1000 : .016); last = time; life += dt;
-  for (const s of [L, R]) { const to = target(s), gap = to - s.t; s.t = Math.abs(gap) < .004 ? to : s.t + gap * (1 - Math.exp(-6 * dt)); }
+  story = step(story, told() * all, dt); split();
   R.idle = R.t > R.end - .3 ? R.idle + dt : 0;
   show();
 }
 const go = () => { if (!ticking && seen && !paused && !still) { ticking = true; requestAnimationFrame(frame); } };
-jump();
-new IntersectionObserver(es => { const was = seen; seen = es.at(-1).isIntersecting; if (seen && !was) jump(); go(); }, { threshold: .02 }).observe(document.querySelector('.pair'));
+R.idle = 0; if (still) finish();
+/* coming into view from above it starts at the beginning; from below, at the end */
+new IntersectionObserver(es => { const was = seen; seen = es.at(-1).isIntersecting; if (seen && !was && !still) { if (pair.getBoundingClientRect().top < 0) finish(); else { story = L.t = R.t = 0; } } go(); }, { threshold: .02 }).observe(pair);
 document.addEventListener('visibilitychange', go);
-document.addEventListener('motion', e => { paused = !e.detail; if (paused) { jump(); show(); } go(); });
+document.addEventListener('motion', e => { paused = !e.detail; if (paused) { finish(); show(); } go(); });
 for (const s of [L, R]) new ResizeObserver(size).observe(s.box);
 size(); document.fonts.ready.then(show);
 }

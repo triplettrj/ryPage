@@ -2,8 +2,12 @@
 const OFFER = {
   slogan: 'A little bird told me how business is doing.', // also in the link preview, in index.html
   trial: 'one month',                    // the flow in index.html also says "free month" and "two weeks"
-  contact: 'https://ryrydev.com/#ryan',  // where "Write to Ryan" goes
+  contact: 'https://ryrydev.com/#ryan',  // where "Write to Ryan" goes,
+  sendTo: null,      // where a visitor's list goes: a function from the message to a link, such as text => 'https://line.me/R/oaMessage/ID/?' + encodeURIComponent(text). Until it is set, visitors copy their list
 };
+/* The systems to tap under "Pick what you use" */
+const PICKS = ['POS', 'Booking', 'Accounting', 'Scheduling', 'Payroll', 'Maintenance', 'Stock', 'Shopee', 'Lazada'];
+
 
 // Sample businesses. Each view: [person, [figure, label, source] x3, [job, source] x3]
 const SAMPLES = {

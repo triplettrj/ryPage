@@ -11,7 +11,7 @@ const canvas = world.querySelector('canvas'), still = matchMedia('(prefers-reduc
 const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
 
 const VERTEX = `
-attribute vec4 a;   // -1 to -6 for a system's patch of the globe, 0 for the rest of it, 6 for the source, 7 for the far sky, 8-13 for the light each system sends, 14 for the extra points of the bird, 15 for the sky that swirls round it; then three random numbers
+attribute vec4 a;   // -1 to -6 for a system's patch of the globe, 0 for the rest of it, 6 for the source, 7 for the far sky, 8-13 for the light each system sends, 14 for the extra points of the bird, 15 for the sky that swirls round it, 16 for the stars that fall into it; then three random numbers
 attribute vec4 b;   // place in the bird (x, y), and two more random numbers
 uniform vec2 size, at, pull; uniform float unit, dpr, t, turn, tilt, gather, bird, fed, since, textEdge; uniform float sent[6]; uniform vec2 left[6];
 varying vec3 tint; varying float glow;
@@ -63,6 +63,15 @@ void main() {
     spot = perch + vec2(cos(way), sin(way)) * far * (.18 + .95 * a.w * a.w + .25 * b.w) * unit + vec2(0., k * k * 16.);
     light = k < 1. ? 1.5 * pow(1. - k, 1.4) * smoothstep(0., .06, since) : light * smoothstep(2.2, 3.4, since); dot = mix(dot, 1.05 + .5 * b.z, 1. - k);
   }
+  if (a.x > 15.5) {                                                    // stars that come loose now and then and fall into the bird, each time from somewhere else, with a small glow where they land
+    float every = 8. + 9. * b.z, c = t / every + b.w, turnNo = floor(c), took = 2.8 + 2. * a.w, age = fract(c) * every - a.z * .4, k = clamp(age / took, 0., 1.), e = pow(k, 2.6);
+    float r1 = fract(sin(turnNo * 12.9898 + a.y * 78.233) * 43758.5453), r2 = fract(sin(turnNo * 39.346 + a.y * 11.135) * 24634.6345), side = r2 > .5 ? 1. : -1.;
+    float way = mix(1.5708, 0., step(1., textEdge)) + (r1 * 2. - 1.) * mix(1.3, 1.95, step(1., textEdge)) + side * (e * 1.1 + age * .03);      // never from behind the words
+    spot = at + vec2(cos(way), sin(way)) * (1.45 + 1.1 * r2) * (1. - e) * unit + (perch - at) * e;
+    float head = 1. - a.z, land = (age - took) / .9, on = step(0., age) * smoothstep(0., .25, k);
+    light = k < 1. ? on * (a.z < .001 ? 1.3 : .5 * head * head * k) : a.z < .001 && land < 1. ? .8 * pow(1. - land, 2.) : 0.; dot = a.z < .001 ? (k < 1. ? 1.7 + 1.3 * e : 3. + 7. * sqrt(clamp(land, 0., 1.))) : .8 + 1.1 * head;
+    light *= smoothstep(.5, 1., bird); tint = mix(vec3(.6, 1., .72), vec3(1.), head * .7);
+  }
   light *= mix(1., .16 + .84 * smoothstep(textEdge - 60., textEdge + 130., spot.x), step(1., textEdge));   // quiet behind the words
   glow = light;
   gl_Position = vec4(spot / size * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
@@ -86,8 +95,8 @@ else {
   const G = {}; for (const n of ['size', 'at', 'reach', 'power']) G[n] = gl.getUniformLocation(glow, n);
 
   /* The points. The random numbers are seeded, so the still picture is the same every time */
-  const small = Math.min(innerWidth, innerHeight) < 700, GLOBE = small ? 5400 : 9000, CORE = small ? 260 : 420, SKY = small ? 220 : 620, TAIL = 44, EXTRA = small ? 5000 : 11000, SWIRL = small ? 2000 : 6500;   // the bird is made of finer points, so it takes more of them
-  const count = GLOBE + CORE + SKY + TAIL * 6, data = new Float32Array((count + EXTRA + SWIRL) * 8);
+  const small = Math.min(innerWidth, innerHeight) < 700, GLOBE = small ? 5400 : 9000, CORE = small ? 260 : 420, SKY = small ? 220 : 620, TAIL = 44, EXTRA = small ? 5000 : 11000, SWIRL = small ? 2000 : 6500, FALL = 10, FALLING = (small ? 20 : 34) * FALL;   // the bird is made of finer points, so it takes more of them
+  const count = GLOBE + CORE + SKY + TAIL * 6, data = new Float32Array((count + EXTRA + SWIRL + FALLING) * 8);
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const pen = document.createElement('canvas').getContext('2d'), shape = new Path2D(BIRD);
   /* which system a point of the globe belongs to: the nearest, with wavering edges and a thin gap between neighbours */
@@ -103,6 +112,10 @@ else {
       const [, , lon, lat, , , , stray] = data.subarray(i * 8, i * 8 + 8), up = lat * 2 - 1, flat = Math.sqrt(1 - up * up), way = lon * Math.PI * 2, who = owner(Math.cos(way) * flat, up, Math.sin(way) * flat);
       if (who >= 0) { data[i * 8] = -1 - who; if (stray < .8 && Math.hypot(Math.cos(way) * flat, up) > .6) SYSTEMS[who].dots.push([way, up, flat]); }
     }
+  }
+  for (let i = 0, one; i < FALLING; i++) {                                    // one star and the tail behind it, FALL points in all
+    if (i % FALL === 0) { let x, y; do { x = rnd() * 100; y = rnd() * 100; } while (!pen.isPointInPath(shape, x, y)); one = [16, rnd(), 0, rnd(), (x - 50) / 50, (y - 56) / 50, rnd(), rnd()]; }
+    data.set(one.with(2, i % FALL / FALL), (count + EXTRA + SWIRL + i) * 8);
   }
   const points = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, points); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
   const square = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, square); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -135,12 +148,12 @@ else {
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(glow); gl.bindBuffer(gl.ARRAY_BUFFER, square); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(G.size, W, H); gl.uniform2f(G.at, ...at); gl.uniform1f(G.reach, unit * (.62 + .6 * bird));
-    gl.uniform1f(G.power, gather * gather * (1 - (.75 - .3 * fed) * bird) * (.8 + .05 * Math.sin(t * 1.3) + .5 * hit + (since < 0 ? 0 : 1.6 * Math.min(1, since / .14) * Math.exp(-2.4 * Math.max(0, since - .14))))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(G.power, gather * gather * (1 - (.75 - .3 * fed) * bird) * (.8 + .05 * Math.sin(t * 1.3) + (.5 + 1.6 * bird) * hit + (since < 0 ? 0 : 1.6 * Math.min(1, since / .14) * Math.exp(-2.4 * Math.max(0, since - .14))))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.useProgram(stars); gl.bindBuffer(gl.ARRAY_BUFFER, points); gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
     gl.uniform2f(U.size, W, H); gl.uniform2f(U.at, ...at); gl.uniform1f(U.unit, unit); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.t, t); gl.uniform1f(U.turn, spin); gl.uniform1f(U.tilt, tilt);
     gl.uniform1f(U.gather, gather); gl.uniform1f(U.bird, bird); gl.uniform1f(U.fed, still ? 1 : fed); gl.uniform1f(U.since, since); gl.uniform2f(U.pull, ...pull); gl.uniform1f(U.textEdge, edge); gl.uniform1fv(U.sent, sent); gl.uniform2fv(U.left, left);
-    gl.drawArrays(gl.POINTS, 0, home === finale ? count + EXTRA + SWIRL : count);
+    gl.drawArrays(gl.POINTS, 0, home === finale ? count + EXTRA + SWIRL + (still ? 0 : FALLING) : count);
     if (home !== world) return;
     [...tags.children].forEach((b, i) => {
       const q = SYSTEMS[i], way = Math.atan2(tip(q.y, q.x * Math.sin(spin) + q.z * Math.cos(spin))[0], q.x * Math.cos(spin) - q.z * Math.sin(spin)), c = Math.cos(way), half = b.offsetWidth / 2, side = Math.max(-1, Math.min(1, c * 1.8));   // beside its patch
@@ -182,6 +195,7 @@ else {
   const ending = document.getElementById('start');
   ending.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5].map(v => v * 1.6); });
   ending.addEventListener('pointerleave', () => { mouse = [0, 0]; });
+  document.addEventListener('landed', () => { hit = 1; });      // a system picked in the last section has arrived
   document.addEventListener('feast', e => { full = e.detail.fed; since = full && e.detail.burst ? 0 : -1; if (!e.detail.burst) fed = full ? 1 : 0; });      // thread.js: the travelling light has been eaten
   document.addEventListener('motion', e => { paused = !e.detail; go(); });
   canvas.addEventListener('webglcontextlost', () => { world.classList.add('flat'); finale.classList.add('flat'); });
