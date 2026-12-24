@@ -42,7 +42,7 @@ function plan() {
   } else {
     add(left, world.b); add(left, dots[0][1] - 50); run(dots, chain, 'on'); add(left, dots.at(-1)[1] + 60);
     add(left, stops[0][1] - 50); run(stops, steps, 'done'); add(left, stops[4][1] + 60);
-    add(left, box($('contact')).b + 10); add(W / 2, start.b - W * .36);
+    add(left, box($('contact')).b + 10); add(W / 2, start.b - W * .46);
   }
   for (const row of $('asks').children) { const r = box(row); marks.push({ e: row, name: 'on', s: (r.t + r.b) / 2 - .6 * H }); }
 

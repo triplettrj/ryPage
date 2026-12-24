@@ -47,7 +47,7 @@ void main() {
   }
   // the bird: every point of the globe and the source takes a place in it
   float join = step(a.x, 6.5) * smoothstep(0., 1., clamp(bird * 1.7 - a.w * .7, 0., 1.));
-  float beat = sin(t * 1.5) * .1 * b.x * b.x;
+  float beat = sin(t * 1.5) * .07 * b.x * b.x;
   vec2 perch = at + vec2(b.x * (1. - abs(beat) * .3), b.y - beat) * unit * 1.02 + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * 1.4;
   spot = mix(spot, perch, join);
   light = mix(light * (1. - .6 * step(.01, bird) * step(a.x, 6.5) * bird), .34 + .5 * shine * b.z, join); dot = mix(dot, .8 + .7 * b.z, join);
@@ -85,8 +85,8 @@ else {
     return near[0][0] < .95 && near[1][0] - near[0][0] > .13 ? near[0][1] : -1;
   };
   for (let i = 0; i < count; i++) {
-    let x, y; do { x = rnd() * 100; y = rnd() * 56; } while (!pen.isPointInPath(shape, x, y));
-    data.set(i >= count - TAIL * 6 ? [8 + i % 6, Math.floor((i - count + TAIL * 6) / 6) / TAIL, 0, 0, 0, 0, 0, 0] : [i < GLOBE ? 0 : i < GLOBE + CORE ? 6 : 7, rnd(), rnd(), rnd(), (x - 50) / 50, (y - 28) / 50, rnd(), rnd()], i * 8);
+    let x, y; do { x = rnd() * 100; y = rnd() * 100; } while (!pen.isPointInPath(shape, x, y));
+    data.set(i >= count - TAIL * 6 ? [8 + i % 6, Math.floor((i - count + TAIL * 6) / 6) / TAIL, 0, 0, 0, 0, 0, 0] : [i < GLOBE ? 0 : i < GLOBE + CORE ? 6 : 7, rnd(), rnd(), rnd(), (x - 50) / 50, (y - 52) / 50, rnd(), rnd()], i * 8);
     if (i < GLOBE) {
       const [, , lon, lat, , , , stray] = data.subarray(i * 8, i * 8 + 8), up = lat * 2 - 1, flat = Math.sqrt(1 - up * up), way = lon * Math.PI * 2, who = owner(Math.cos(way) * flat, up, Math.sin(way) * flat);
       if (who >= 0) { data[i * 8] = -1 - who; if (stray < .8 && Math.hypot(Math.cos(way) * flat, up) > .6) SYSTEMS[who].dots.push([way, up, flat]); }
@@ -114,7 +114,7 @@ else {
       const words = document.querySelector('.pitch').getBoundingClientRect(), room = wide ? W - words.right : W;
       at = wide ? [words.right + room * .5, H * .5] : [W / 2, H * .5];
       unit = wide ? Math.min(room * .5, H * .52) : Math.min(W, H) * .48; edge = wide ? words.right : 0;
-    } else { at = wide ? [W * .72, H * .5] : [W / 2, H - W * .36]; unit = wide ? Math.min(W * .2, H * .62) : W * .4; edge = wide ? W * .44 : 0; }
+    } else { at = wide ? [W * .72, H * .5] : [W / 2, H - W * .46]; unit = wide ? Math.min(W * .2, H * .62) : W * .4; edge = wide ? W * .44 : 0; }
     draw();
   }
   function draw() {
