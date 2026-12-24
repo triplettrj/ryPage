@@ -89,25 +89,29 @@ function bird(t) {
   pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over';
 }
 
-/* ---- Running it ---- */
-let t = 0, last = 0, on = false, seen = false, paused = false, ticking = false;
+/* ---- Running it. Each picture has its own clock, which starts once thread.js has let it show ---- */
+let last = 0, seen = false, paused = false, ticking = false;
+const DONE = LONG + 5.2; L.t = R.t = still ? DONE : 0;
 const say = (s, text) => { if (s.now.textContent !== text) s.now.textContent = text; };
-function words() {
-  say(L, t < 2.5 ? 'One record at a time' : t < LONG ? 'More coming in than going out' : 'Still a pile to get through');
-  say(R, t < GATHER ? 'Coming in from every system' : 'All in one place');
+const ready = s => !document.documentElement.classList.contains('reveals') || s.box.parentNode.classList.contains('shown');
+function show() {
+  person(L.t); bird(R.t);
+  say(L, L.t < 2.5 ? 'One record at a time' : L.t < LONG ? 'More coming in than going out' : 'Still a pile to get through');
+  say(R, R.t < GATHER ? 'Coming in from every system' : 'All in one place');
 }
-function show() { fit(L); fit(R); person(t); bird(t); words(); }
+const size = () => { fit(L); fit(R); show(); };
 function frame(time) {
-  if (!seen || paused || !on || document.hidden) { ticking = false; last = 0; return; }
-  requestAnimationFrame(frame); t += Math.min(.05, last ? (time - last) / 1000 : .016); last = time; person(t); bird(t); words();
+  if (!seen || paused || document.hidden) { ticking = false; last = 0; return; }
+  requestAnimationFrame(frame); const dt = Math.min(.05, last ? (time - last) / 1000 : .016); last = time;
+  for (const s of [L, R]) if (ready(s)) s.t += dt;
+  show();
 }
-const go = () => { if (!ticking && seen && on && !paused && !still) { ticking = true; requestAnimationFrame(frame); } };
-if (still) { t = LONG + 5.2; $('replay').hidden = true; }
-$('replay').onclick = () => { t = 0; on = true; show(); go(); };
+const go = () => { if (!ticking && seen && !paused && !still) { ticking = true; requestAnimationFrame(frame); } };
+if (still) $('replay').hidden = true;
+$('replay').onclick = () => { L.t = R.t = 0; show(); go(); };
 new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; go(); }, { threshold: .05 }).observe(document.querySelector('.pair'));
-const start = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { start.disconnect(); on = true; go(); } }, { threshold: .35 }); start.observe(R.box);
 document.addEventListener('visibilitychange', go);
-document.addEventListener('motion', e => { paused = !e.detail; if (paused && t < GATHER + 1) { t = LONG + 5.2; show(); } go(); });
-new ResizeObserver(show).observe(L.box); new ResizeObserver(show).observe(R.box);
-show();
+document.addEventListener('motion', e => { paused = !e.detail; if (paused) { for (const s of [L, R]) if (s.t < GATHER + 1) s.t = DONE; show(); } go(); });
+for (const s of [L, R]) new ResizeObserver(size).observe(s.box);
+size();
 }
