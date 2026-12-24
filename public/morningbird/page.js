@@ -9,7 +9,38 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 for (const e of document.querySelectorAll('[data-trial]')) e.textContent = e.dataset.trial === 'cap' ? cap(OFFER.trial) : OFFER.trial;
 $('slogan').textContent = OFFER.slogan;
 $('contact').href = OFFER.contact;
-for (const [ask, from] of ASKS) { const tr = el('tr'); tr.append(el('td', '', ask), el('td', '', from)); $('asks').append(tr); }
+for (const [ask, from] of ASKS) { const tr = el('tr'); const cell = el('td'), box = el('span', 'from-cell'); box.innerHTML = sprite(ICONS[from.split(/[ ,]/)[0]]); box.append(from); cell.append(box);
+  tr.append(el('td', '', ask), cell); $('asks').append(tr); }
+
+/* Pixel pieces: flapping birds, stepped edges between sections, and the pause button */
+for (const e of document.querySelectorAll('[data-bird]')) e.innerHTML = flyingBird();
+$('worker').innerHTML = WORKER.map(w => sprite(w)).join('');
+for (const e of document.querySelectorAll('.edge')) {
+  let n = e.dataset.c.length * 7919; const rnd = () => (n = n * 16807 % 2147483647) / 2147483647;
+  e.innerHTML = Array.from({ length: 280 }, (_, i) => `<i style="height:${1 + (rnd() * 3 | 0)}em"></i>${rnd() < .22 ? `<b style="left:${i}em;bottom:${3 + (rnd() * 3 | 0)}em;animation-delay:${-rnd() * 6}s"></b>` : ''}`).join('');
+}
+let moving = !still;
+$('pause').hidden = still;
+$('pause').onclick = () => {
+  moving = !moving; $('pause').textContent = moving ? 'Pause motion' : 'Play motion';
+  document.documentElement.classList.toggle('paused', !moving);
+  document.dispatchEvent(new CustomEvent('motion', { detail: moving }));
+};
+
+/* The bird travels along the steps as they scroll past */
+{
+  const flow = $('flow'), steps = [...flow.querySelectorAll('li')], bird = flow.querySelector('.courier');
+  const place = () => {
+    const box = flow.getBoundingClientRect(), wide = innerWidth > 900;
+    const k = still ? 1 : Math.min(1, Math.max(0, (innerHeight * (wide ? .85 : .6) - box.top) / (wide ? innerHeight * .55 : box.height)));
+    const at = k * (steps.length - 1), i = Math.min(steps.length - 2, Math.floor(at)), dot = s => { const r = s.getBoundingClientRect(), top = parseFloat(getComputedStyle(s, '::before').top); return [r.left - box.left + 15, r.top - box.top + top]; };
+    const [a, b] = [dot(steps[i]), dot(steps[i + 1])];
+    bird.style.transform = `translate(${Math.round(a[0] + (b[0] - a[0]) * (at - i))}px,${Math.round(a[1] + (b[1] - a[1]) * (at - i))}px)`;
+    steps.forEach((s, j) => s.classList.toggle('done', j <= at + .05));
+  };
+  let queued = false; const ask = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; place(); }); } };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); place();
+}
 
 /* The sample page: pick a business, a person, tick the jobs */
 let biz = Object.keys(SAMPLES)[0], who = 0;
@@ -43,12 +74,25 @@ function draw() {
     c.onchange = () => { done[c.checked ? 'add' : 'delete'](key(i)); headline(); };
     l.append(c, el('span', '', job), el('span', 'from', from)); li.append(l); return li;
   }));
-  headline();
+  headline(); roll();
 }
+let rolls = 0;
+function roll() {
+  const me = ++rolls, cells = [...document.querySelectorAll('#figs .n')], real = cells.map(c => c.textContent);
+  if (still || !drawn) { drawn = true; return; }
+  cells.forEach(c => c.setAttribute('aria-label', c.textContent));
+  let n = 0; const tick = () => {
+    if (me !== rolls) return;
+    cells.forEach((c, i) => { c.textContent = [...real[i]].map((ch, k) => /\d/.test(ch) && n < 4 + k * 2 ? Math.random() * 10 | 0 : ch).join(''); });
+    if (n++ < 18) setTimeout(tick, 40);
+  };
+  tick();
+}
+let drawn = false;
 draw();
 
 /* The race: the same twelve files, by hand and all at once */
-const TINT = ['#a9ccb2', '#e8a78f', '#e4efe6', '#7fb8a4', '#b7cfe0', '#efe3b8'];
+const TINT = ['#e8a78f', '#efd37a', '#7fc4a2', '#8fb8d8', '#c98f63', '#b9b3e0'];
 const at = (e, x, y) => { e.style.left = x + '%'; e.style.top = y + '%'; };
 const home = i => [4 + (i % 2) * 10, 8 + (i >> 1) * 14.5];
 const slot = i => [74, 11 + i * 6.4];

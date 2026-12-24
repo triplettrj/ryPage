@@ -4,27 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MorningBird: your whole business on one page</title>
-<meta name="claude:search" content="A sales website for MorningBird, a connected business dashboard for small businesses. Visitors pick a type of business and a person to see a sample morning page, compare a weekly report made by hand with an automatic one, and read the free setup and free month offer. Calm sage and deep green, with a working sample at the top.">
+<meta name="claude:search" content="A sales website for MorningBird, a connected business dashboard for small businesses. Visitors pick a type of business and a person to see a sample morning page, compare a weekly report made by hand with an automatic one, and read the free setup and free month offer. Calm sage and deep green, with a moving 3D pixel world at the top.">
 <meta name="description" content="MorningBird is one page with the numbers and jobs from the software you already use. Free setup and a free month.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://ryrydev.com/morningbird/">
 <meta property="og:title" content="MorningBird: your whole business on one page">
 <meta property="og:description" content="A little bird told me how business is doing. Keep the software you already use. Free setup and a free month.">
 <meta property="og:url" content="https://ryrydev.com/morningbird/">
-<meta property="og:image" content="https://ryrydev.com/morningbird/share.jpg?v=2">
+<meta property="og:image" content="https://ryrydev.com/morningbird/share.jpg?v=3">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#a9ccb2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Jersey+10&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
-  <a class="mark" href="#top"><svg viewBox="0 0 120 64" aria-hidden="true"><path d="M3 25L18 18C22 7 32 2 43 4C57 6 62 18 74 25L117 39L82 46C75 57 63 62 49 62C29 62 17 50 18 32Z" fill="#fff"/><circle cx="36" cy="17" r="3.5" fill="#17392e"/></svg><span>MorningBird</span></a>
+  <a class="mark" href="#top"><svg viewBox="0 0 23 12" aria-hidden="true" shape-rendering="crispEdges"><path d="M11 0h1v1h-1zM10 1h3v1h-3zM0 2h4v1h-4zM10 2h3v1h-3zM19 2h4v1h-4zM0 3h7v1h-7zM10 3h3v1h-3zM16 3h7v1h-7zM1 4h21v1h-21zM3 5h17v1h-17zM6 6h11v1h-11zM9 7h5v1h-5zM10 8h3v1h-3zM10 9h3v1h-3zM9 10h5v1h-5zM8 11h7v1h-7z" fill="#fff"/></svg><span>MorningBird</span></a>
   <nav aria-label="Page">
+    <a href="#see">See a morning</a>
     <a href="#answers">What it shows</a>
     <a href="#offer">What to expect</a>
     <a href="#questions">Questions</a>
@@ -45,40 +46,49 @@
     <p class="terms">Free setup. <span data-trial="cap">One month</span> free. Zero risk.</p>
   </div>
 
-  <div class="sample">
-    <div class="pick" id="biz" role="group" aria-label="Kind of business"></div>
-    <div class="sheet">
-      <div class="who" id="who" role="group" aria-label="Whose view"></div>
+  <div class="world" id="world">
+    <canvas role="img" aria-label="A small pixel world where bookings, payments, messages, staff, stock and accounts each send blocks of data to one dashboard, with a white bird flying above it"></canvas>
+    <div id="tags"></div>
+  </div>
+  <button class="pause" id="pause" type="button">Pause motion</button>
+</section>
+
+<section class="see" id="see">
+  <div class="edge" data-c="mist"></div>
+  <div class="wrap">
+    <div class="side">
+      <h2>One page, a different view for each person</h2>
+      <p class="lede">Pick a business, then switch between the people who run it. Everyone opens on what they need first.</p>
+    </div>
+    <div class="sample">
+      <div class="pick" id="biz" role="group" aria-label="Kind of business"></div>
+      <div class="sheet">
+        <div class="who" id="who" role="group" aria-label="Whose view"></div>
       <h2 id="say" aria-live="polite"></h2>
       <dl id="figs"></dl>
       <ul id="jobs"></ul>
     </div>
     <p class="fine">A made-up business with sample figures. Tick a job, or switch person.</p>
   </div>
+  </div>
 </section>
 
 <section class="race">
+  <div class="edge" data-c="pine"></div>
   <div class="wrap">
     <h2>The weekly report, by hand and automatic</h2>
     <p class="lede">Twelve exports from six systems, going into one sheet. Both start at the same moment.</p>
     <div class="pair">
       <figure id="hand">
         <div class="stage" role="img" aria-label="A person copies twelve files into one sheet, one at a time">
-          <svg class="person" viewBox="0 0 200 170" aria-hidden="true">
-            <path d="M78 60q22-14 44 0l6 58H72z" fill="#e8a78f"/>
-            <circle cx="100" cy="40" r="18" fill="#c98f63"/>
-            <path d="M82 36q2-20 18-20t18 20q-8-8-18-8t-18 8z" fill="#0f2720"/>
-            <g class="arms" fill="none" stroke="#e8a78f" stroke-width="12" stroke-linecap="round"><path d="M80 72q-6 30 22 44"/><path d="M120 72q6 30-14 44"/></g>
-            <rect x="74" y="98" width="56" height="20" rx="3" fill="#e4efe6"/>
-            <path d="M24 118h152v9H24zM36 127h8v38h-8zM156 127h8v38h-8z" fill="#6f9a84"/>
-          </svg>
+          <div class="person" id="worker"></div>
           <div class="target"></div>
         </div>
         <figcaption><b>By hand</b><span class="now" id="handNow"></span></figcaption>
       </figure>
       <figure id="auto">
         <div class="stage" role="img" aria-label="Six systems fill the same sheet at once">
-          <div class="hub"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 19a14 14 0 0 1 24-3m0 13a14 14 0 0 1-24 3M37 8v9h-9M11 40v-9h9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="hub" data-bird></div>
           <div class="target"></div>
         </div>
         <figcaption><b>Automatic</b><span class="now" id="autoNow"></span></figcaption>
@@ -89,6 +99,7 @@
 </section>
 
 <section class="answers" id="answers">
+  <div class="edge" data-c="white"></div>
   <div class="wrap">
     <div class="side">
       <h2>What you’d otherwise have to go and find out</h2>
@@ -102,10 +113,12 @@
 </section>
 
 <section class="offer" id="offer">
+  <div class="edge" data-c="mist"></div>
   <div class="wrap">
     <h2>What to expect, from first call to your decision</h2>
     <p class="lede">You see it working with your own numbers for <span data-trial="low">one month</span> before you decide anything.</p>
-    <div class="flow">
+    <div class="flow" id="flow">
+      <div class="courier" data-bird></div>
       <div class="track"><b>You pay nothing up to here</b></div>
       <ol>
         <li><h3>We talk</h3><p>You tell me what software you use and who needs a view. I tell you what can be connected and what it would cost each month if you keep it.</p></li>
@@ -120,6 +133,7 @@
 </section>
 
 <section class="questions" id="questions">
+  <div class="edge" data-c="white"></div>
   <div class="wrap">
     <h2>Questions</h2>
     <div class="qs">
@@ -134,6 +148,8 @@
 </section>
 
 <section class="start" id="start">
+  <div class="edge" data-c="sage"></div>
+  <div class="flock"><i data-bird></i><i data-bird></i><i data-bird></i></div>
   <div class="wrap">
     <h2>Tell me what you run</h2>
     <div>
@@ -147,6 +163,8 @@
 <footer><span>MorningBird, by ryrydev</span><a href="https://ryrydev.com/morningbird/demo/">Demo</a><a href="https://ryrydev.com/">More work</a></footer>
 
 <script src="content.js"></script>
+<script src="pixels.js"></script>
+<script src="world.js"></script>
 <script src="page.js"></script>
 </body>
 </html>
