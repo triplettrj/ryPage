@@ -1,8 +1,8 @@
 /* By hand, or by MorningBird: the same job done two ways, on two plain canvases laid out alike. The same named cards come in
    on the left, someone deals with them in the middle, and they end up on the page on the right. By hand, a person at a desk
    carries one card at a time while more land on the pile, so most of the page stays empty. By MorningBird, the cards turn
-   into light, the waiting bird takes it in, and the whole page fills in. Only MorningBird is drawn in light. The two are told one
-   after the other, on a clock that follows the scroll but never runs too fast to read (see the end of this file). */
+   into light, the waiting bird takes it in, and the whole page fills in. Only MorningBird is drawn in light. The two are told
+   side by side, or one above the other on a phone, and play by themselves once they are on screen (see the end of this file). */
 race: {
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, small = innerWidth < 700;
 const clamp = x => Math.max(0, Math.min(1, x)), ease = x => (x = clamp(x)) * x * (3 - 2 * x), mix = (a, b, k) => a + (b - a) * k;
@@ -122,7 +122,8 @@ function person(t, life) {
 const GATHER = 5.4, FILLED = 5.9, EACH = .5, SMALL = .62, slot = i => [20, 22 + i * 14], leaves = i => 2 + i * .35;      // seconds: when the bird is whole, when the page starts to fill, and how far apart its rows are
 const flock = sample(new Path2D(BIRD), small ? 1700 : 3400, 100, 100).map(([x, y, a, r], n) => {
   const i = n % 10, own = i < 5, [cx, cy] = slot(i % 5);      // half of the points come out of the cards
-  return { x: x - 50, y: y - 56, a, r, own, sx: cx - 80 + (rnd() - .5) * CARD, sy: cy - 52 + (rnd() - .5) * TALL, late: own ? leaves(i) + rnd() * .5 : -9, arc: (rnd() - .5) * 26 };
+  const [, nx, ny, nz] = BODY.skin(x, y), sun = Math.max(0, -.5 * nx - .62 * ny + .6 * nz);
+  return { x: x - 50, y: y - 56, a, r, own, lit: .42 + 1.05 * sun * sun + .3 * (1 - nz) ** 3, sx: cx - 80 + (rnd() - .5) * CARD, sy: cy - 52 + (rnd() - .5) * TALL, late: own ? leaves(i) + rnd() * .5 : -9, arc: (rnd() - .5) * 26 };
 });
 const AGAIN = 2.4, sparks = Array.from({ length: 60 }, () => [rnd() - .5, rnd() - .5, rnd(), rnd() - .5]);      // afterwards: one more card every so often
 function bird(t, life) {
@@ -141,7 +142,7 @@ function bird(t, life) {
     const p = flock[i];
     const u = clamp((t - p.late) / 1.6); if (u <= 0) continue;
     const e = ease(u), low = clamp((p.y + 30) / 20), tx = p.x * SMALL * (1 + low * breath), ty = p.y * SMALL, X = mix(p.sx, tx, e), Y = mix(p.sy, ty, e) + Math.sin(Math.PI * e) * p.arc * (u < 1), belly = clamp(1 - Math.hypot(p.x, p.y - 5) / 27);
-    pen.fillStyle = p.r > 3 ? '#a9ecbc' : '#eafdef'; pen.globalAlpha = Math.min(1, (.36 + .42 * p.a * (.6 + .4 * Math.sin(life * 2 + p.r)) + .5 * belly * glow) * clamp(u * 5) * (u < 1 ? 1.4 : p.own ? 1 : 1.35 - .35 * full));
+    pen.fillStyle = p.r > 3 ? '#a9ecbc' : '#eafdef'; pen.globalAlpha = Math.min(1, (.36 + .42 * p.a * (.6 + .4 * Math.sin(life * 2 + p.r)) + .25 * belly * glow) * mix(1, p.lit, e) * clamp(u * 5) * (u < 1 ? 1.4 : p.own ? 1 : 1.35 - .35 * full));
     const size = px * (1.05 + .6 * p.a); pen.fillRect(X, Y, size, size);
   }
   /* out of the bird and onto the page, a light for each row */
@@ -156,27 +157,23 @@ function bird(t, life) {
 }
 
 /* ---- Running it. The story has a clock that heads for wherever the scroll says it should be, forwards or backwards, but not
-   faster than it can be followed: a quick flick starts it off and it plays on from there. Side by side, MorningBird's half sets off
-   while the person is still at it. On a phone the two share one place, so the second takes over from the first ---- */
-const section = document.querySelector('.race'), wrap = section.querySelector('.wrap'), pair = section.querySelector('.pair'), PAUSE = 1.3, QUICK = 1.5, BACK = 4;
+   faster than it can be followed. It sets off when the pictures are on screen and plays to the end, so nobody has to keep scrolling to see it.
+   MorningBird's half sets off while the person is still at it ---- */
+const section = document.querySelector('.race'), wrap = section.querySelector('.wrap'), pair = section.querySelector('.pair'), QUICK = 1.5, BACK = 4;
 L.end = LONG + 1.8; R.end = FILLED + EACH * 4 + 1.6;
 L.words = [[0, 'Everything lands on one desk'], [BEGIN, 'One person, one card at a time'], [LONG + .4, 'Two done, and more waiting']];
 R.words = [[0, 'The same five come in'], [2, 'They all go in together'], [FILLED, 'MorningBird puts each in its place'], [FILLED + EACH * 4 + 1, 'All on your page']];
 for (const s of [L, R]) { s.say = s.box.parentNode.querySelector('.now'); s.t = 0; }
-R.box.parentNode.classList.add('veil');
 let last = 0, life = 0, seen = false, paused = false, ticking = false;
-const beside = () => innerWidth > 900, later = () => beside() ? .3 : L.end + PAUSE, all = () => Math.max(L.end, later() + R.end);
-const rise = (e, from, over) => { const b = e.getBoundingClientRect(); return clamp((innerHeight * from - (b.top + b.bottom) / 2) / (innerHeight * over)); };
-/* how far through the story the scroll is, 0 to 1 */
-const told = () => section.classList.contains('held') ? clamp(((wrap.getBoundingClientRect().top - section.getBoundingClientRect().top) / (section.offsetHeight - wrap.offsetHeight) - .01) / .84) : rise(pair, .95, .6);
+const later = () => .3, all = () => Math.max(L.end, later() + R.end);
+/* on screen: the top of the pictures is well up the window */
+const told = () => pair.getBoundingClientRect().top < innerHeight * .62 ? 1 : 0;
 const step = (t, to, dt) => { const gap = to - t; return Math.abs(gap) < .004 ? to : t + Math.max(-BACK * dt, Math.min(QUICK * dt, gap * (1 - Math.exp(-6 * dt)))); };
 let story = 0;
 const split = () => { L.t = Math.min(story, L.end); R.t = clamp((story - later()) / R.end) * R.end; };
 function show() {
   person(L.t, life); bird(R.t, life);
   for (const s of [L, R]) { const text = s.words.findLast(w => s.t >= w[0])[1]; if (s.say.textContent !== text) s.say.textContent = text; }
-  L.box.parentNode.classList.toggle('told', !still && !paused && !beside() && story > L.end + PAUSE * .7);
-  R.box.parentNode.classList.toggle('shown', still || paused || beside() || story > L.end + PAUSE * .7);
 }
 const finish = () => { story = all(); L.t = L.end; R.t = R.end; R.idle = 0; };
 const size = () => { fit(L); fit(R); show(); };

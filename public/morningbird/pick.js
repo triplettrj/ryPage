@@ -1,6 +1,6 @@
 /* Pick what you use. Tapping a system lights it up and sends its light into the bird (thread.js flies it, world.js glows);
    tapping again brings it back. A tap never changes a button's size, so nothing on the page moves: which software it is gets
-   typed in one field beside "Your list", for the system tapped last, or for one tapped in the list. What is picked becomes a list to copy, or to send once OFFER.sendTo in content.js says where. */
+   typed in one field beside "Your list", for the system tapped last, or for one tapped in the list. What is picked becomes a list to email (to OFFER.email in content.js) or to copy. */
 {
 const $ = id => document.getElementById(id), box = $('systems');
 const which = $('which'), chosen = () => [...box.children].filter(li => li.classList.contains('on')), words = li => { const said = li.dataset.which?.trim(); return li.dataset.name + (said ? ` (${said})` : ''); };
@@ -12,13 +12,13 @@ function ask(li) {
   which.value = li.dataset.which ?? ''; which.placeholder = `Which ${said} system?`; which.setAttribute('aria-label', `Which ${said} system do you use? You can leave this empty.`);
 }
 which.oninput = () => { if (asking) asking.dataset.which = which.value; update(); };
-const message = () => `Hello Ryan, my business uses: ${picked().join(', ')}.\nWhat my business does: \nWho should have a view: `;
+const message = () => `Hello Ryan, I’d like to try MorningBird.\nMy business uses: ${picked().join(', ')}\nWhat my business does: \nWho should have a view: `;
 function update() {
   const all = chosen(); $('list').replaceChildren(...all.length ? all.flatMap((li, i) => {
     let item = words(li); if ('ask' in li.dataset) { const b = document.createElement('button'); b.type = 'button'; b.textContent = item; b.onclick = () => { ask(li); which.focus(); }; item = b; }
     return i ? [', ', item] : [item];
   }) : ['Nothing picked yet.']); $('copy').disabled = !all.length;
-  const send = $('sendList'); if (send) { send.hidden = !all.length; send.href = OFFER.sendTo(message()); }
+  $('contact').href = `mailto:${OFFER.email}?subject=${encodeURIComponent('MorningBird free month')}&body=${encodeURIComponent(message().replaceAll('\n', '\r\n'))}`;
 }
 function add(name, own, exact = own) {      // own: typed in by the visitor; exact: the name already says which software it is
   const li = document.createElement('li'), b = document.createElement('button'); li.dataset.name = name; if (!exact) li.dataset.ask = '';
@@ -45,6 +45,5 @@ $('copy').onclick = async () => {
   catch { const t = document.createElement('textarea'); t.value = message(); t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); done = document.execCommand('copy'); t.remove(); $('copy').focus(); }
   $('how').textContent = done ? 'Copied. Paste it into your message to Ryan, and add what your business does and who should have a view.' : 'Your browser didn’t allow copying. Select the list above and copy it by hand.';
 };
-if (OFFER.sendTo) { const a = document.createElement('a'); a.className = 'btn'; a.id = 'sendList'; a.textContent = 'Send my list'; $('copy').before(a); $('copy').classList.add('line', 'light'); }
 update();
 }

@@ -7,7 +7,6 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* The offer */
 for (const e of document.querySelectorAll('[data-trial]')) e.textContent = e.dataset.trial === 'cap' ? cap(OFFER.trial) : OFFER.trial;
 $('slogan').textContent = OFFER.slogan;
-$('contact').href = OFFER.contact;
 for (const [ask, from] of ASKS) { const tr = el('tr'); tr.append(el('td', '', ask), el('td', '', from)); $('asks').append(tr); }
 
 /* The pause button */
