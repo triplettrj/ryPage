@@ -92,13 +92,11 @@ main>section{position:relative}main{overflow-x:clip}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px}
 .stage{position:relative;aspect-ratio:16/10;border-radius:16px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
 /* short enough on a wide screen for the whole section to fit the window, so it can be held */
-@media(min-width:901px){.stage{width:100%;max-height:max(260px,calc(100svh - 440px))}}
+@media(min-width:901px){.stage{width:100%;max-height:max(260px,calc(100svh - 400px))}}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 figcaption{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:space-between;align-items:baseline;margin-top:14px}
-@media(max-width:600px){figcaption{flex-direction:column}}   /* always two lines, so the page keeps its height as the words change */
 figcaption b{font:300 25px/1.2 var(--sign)}
-.now{color:var(--soft);min-height:1.55em}
-.foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:28px}
+figcaption span{color:var(--soft)}
 
 .answers .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(32px,6vw,88px);align-items:start}
 .side p{max-width:44ch;color:var(--soft)}
@@ -179,7 +177,7 @@ footer span{margin-right:auto;line-height:44px}footer a{line-height:44px}
 main>section.held::before{bottom:var(--hold)}
 
 /* Things stay unlit until the travelling light reaches them. thread.js sets .reveals once it runs; without it everything shows */
-.reveals .veil{opacity:0}.reveals .veil.shown,.reveals .veil:focus-within{opacity:1;transition:opacity .55s ease-out}
+.reveals .veil{opacity:0;transition:opacity .4s ease-out}.reveals .veil:not(.shown,:focus-within){pointer-events:none}.reveals .veil.shown,.reveals .veil:focus-within{opacity:1;transition:opacity .55s ease-out}
 .reveals .shown{animation:wake .8s ease-out}.reveals #chain li{animation:none}.reveals #chain .shown{animation:wake .8s ease-out}
 /* another example, picked after the light has gone by: its stops come one after another */
 .reveals #chain.again .shown{animation:arrive .5s calc(var(--i)*.55s) both}
