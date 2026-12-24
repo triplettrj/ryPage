@@ -49,6 +49,8 @@
     ['#9A2C2C', 'This rug takes three hours to clean. Watch it all.', '<path d="M18 14h64v72H18z" fill="#FFD0C2"/><path d="M28 24h44v52H28z" fill="#9A2C2C"/><path class="bob" d="M38 36h24v28H38z" fill="#FFD0C2"/>']
   ];
 
+  window.reelPosts = posts; // motion.js builds the scroll story's feed from these
+
   var S;
   function reset() {
     S = { plan: null, value: {}, picked: { loopo: true, zipreel: true, glimmr: true }, started: false, left: 0, total: 0, clock: 19 * 60, blocked: false, snoozed: false, snoozesLeft: 0, rate: 1, open: null, view: 'plan', breakEnds: 0 };
