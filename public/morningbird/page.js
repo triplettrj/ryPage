@@ -48,7 +48,7 @@ function draw() {
 draw();
 
 /* The race: the same twelve files, by hand and all at once */
-const TINT = ['#ffc53d', '#ff8a73', '#f7dfe8', '#9ed8c6', '#b9a5ff', '#ffe2a0'];
+const TINT = ['#a9ccb2', '#e8a78f', '#e4efe6', '#7fb8a4', '#b7cfe0', '#efe3b8'];
 const at = (e, x, y) => { e.style.left = x + '%'; e.style.top = y + '%'; };
 const home = i => [4 + (i % 2) * 10, 8 + (i >> 1) * 14.5];
 const slot = i => [74, 11 + i * 6.4];
