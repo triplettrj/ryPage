@@ -13,7 +13,7 @@ const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
 const VERTEX = `
 attribute vec4 a;   // -1 to -6 for a system's patch of the globe, 0 for the rest of it, 6 for the source, 7 for the far sky, 8-13 for the light each system sends, 14 for the extra points of the bird, 15 for the sky that swirls round it, 16 for the stars that fall into it; then three random numbers
 attribute vec4 b;   // place in the bird (x, y), and two more random numbers
-uniform vec2 size, at, pull; uniform float unit, dpr, t, turn, tilt, gather, bird, fed, since, textEdge; uniform float sent[6]; uniform vec2 left[6];
+uniform vec2 size, at, pull; uniform float unit, dpr, t, turn, tilt, gather, bird, fed, since, textEdge, pulse, gain; uniform float sent[6]; uniform vec2 left[6];
 varying vec3 tint; varying float glow;
 const float TAU = 6.2831853, TRIP = 2.8;
 void main() {
@@ -26,12 +26,12 @@ void main() {
     spot = at + vec2(cos(spin) * round_, up * cos(tilt) - deep * sin(tilt)) * shell * unit * near;
     float lit = 0., mine = step(a.x, -.5);
     for (int i = 0; i < 6; i++) if (abs(a.x + 1. + float(i)) < .5 && sent[i] >= 0.) lit = smoothstep(0., .4, sent[i]) * (1. - smoothstep(TRIP - .1, TRIP + .9, sent[i]));
-    light = mix(.05, 1., smoothstep(.36, .56, length(spot - at) / unit)) * (.4 + .3 * front) * (.4 + .9 * b.z) * (.75 + .4 * shine) * gather * mix(.5, 1.05, mine) * (1. + 1.5 * lit); dot = .75 + .95 * b.z + .5 * lit;
+    light = mix(.05, 1., smoothstep(.17, .32, length(spot - at) / unit)) * (.4 + .3 * front) * (.4 + .9 * b.z) * (.75 + .4 * shine) * gather * mix(.5, 1.05, mine) * (1. + 1.5 * lit); dot = .75 + .95 * b.z + .5 * lit;
     tint = mix(tint, vec3(.5, 1., .66), lit * .75);
   } else if (a.x < 6.5) {                              // the source: a small MorningBird in the middle, gathering as the page opens
     float way = a.z * TAU, belly_ = 1. - smoothstep(.1, .56, length(b.xy - vec2(0., .1)));
-    spot = at + (b.xy * (1. + sin(t * 1.2) * .012) * .54 + vec2(0., -.02) + vec2(cos(way), sin(way)) * (1. - gather) * (.3 + .5 * a.y)) * unit;
-    light = (1.35 + .7 * shine * b.z + .5 * belly_) * gather; dot = .5 + .3 * b.z;
+    spot = at + (b.xy * (1. + sin(t * 1.2) * .012) * .23 + vec2(0., -.02) + vec2(cos(way), sin(way)) * (1. - gather) * (.3 + .5 * a.y)) * unit;
+    light = (.8 + .5 * shine * b.z + .5 * belly_) * gather; dot = .46 + .22 * b.z;
   } else if (a.x < 7.5) {                              // the far sky, fine dots turning slowly
     float way = t * .006 * (.4 + b.z);
     light = .2 + .35 * shine * b.z; dot = .7 + b.z * .8;
@@ -56,25 +56,25 @@ void main() {
   float join = max(step(a.x, 6.5), step(13.5, a.x) * step(a.x, 14.5)) * smoothstep(0., 1., clamp(bird * 1.7 - a.w * .7, 0., 1.));
   float body = smoothstep(-.62, -.2, b.y), breath = sin(t * 1.2) * .012, belly = 1. - smoothstep(.1, .56, length(b.xy - vec2(0., .1)));
   float surge = since < 0. ? 0. : smoothstep(0., .14, since) * exp(-2.4 * max(0., since - .14));      // the light going in: one soft swell
-  vec2 perch = at + vec2(b.x * (1. - body * (.3 - (.3 + .1 * surge) * fed - breath)), b.y - body * breath * .4) * unit + pull * 7. + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * 1.4;
+  vec2 perch = at + vec2(b.x * (1. - body * (.3 - (.3 + .1 * surge + .03 * pulse) * fed - breath)), b.y - body * breath * .4) * unit + pull * 7. + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * 1.4;
   spot = mix(spot, perch, join);
-  light = mix(light * (1. - .6 * step(.01, bird) * step(a.x, 6.5) * bird), (.62 + .6 * shine * b.z) * (1. + .8 * belly * fed + (.7 + 1.6 * belly) * surge), join); dot = mix(dot, .55 + .35 * b.z + .25 * surge, join);
+  light = mix(light * (1. - .6 * step(.01, bird) * step(a.x, 6.5) * bird), (.62 + .6 * shine * b.z) * (1. + .8 * belly * fed + (.7 + 1.6 * belly) * surge + (.3 + 1.3 * belly) * pulse), join); dot = mix(dot, .55 + .35 * b.z + .25 * surge + .14 * pulse * (.4 + belly), join);
   if (a.x > 13.5 && a.x < 14.5 && a.y < .4 && since >= 0.) {         // some of the points are thrown out, fade away, and quietly come back
     float k = clamp(since / (1.3 + .9 * b.z), 0., 1.), far = 1. - pow(1. - k, 3.), way = atan(b.y - .1, b.x) + (a.z - .5) * .9;
     spot = perch + vec2(cos(way), sin(way)) * far * (.18 + .95 * a.w * a.w + .25 * b.w) * unit + vec2(0., k * k * 16.);
     light = k < 1. ? 1.5 * pow(1. - k, 1.4) * smoothstep(0., .06, since) : light * smoothstep(2.2, 3.4, since); dot = mix(dot, 1.05 + .5 * b.z, 1. - k);
   }
-  if (a.x > 15.5) {                                                    // stars that come loose now and then and fall into the bird, each time from somewhere else, with a small glow where they land
-    float every = 8. + 9. * b.z, c = t / every + b.w, turnNo = floor(c), took = 2.8 + 2. * a.w, age = fract(c) * every - a.z * .4, k = clamp(age / took, 0., 1.), e = pow(k, 2.6);
+  if (a.x > 15.5) {                                                    // stars that come loose now and then and fall into the middle of the bird, each time from somewhere else. landings() below works out the same times, so the bird pulses as each one gets there
+    float every = 12. + 10. * b.z, c = t / every + b.w, turnNo = floor(c), took = 2.8 + 2. * a.w, age = fract(c) * every - a.z * .4, k = clamp(age / took, 0., 1.), e = pow(k, 2.6);
     float r1 = fract(sin(turnNo * 12.9898 + a.y * 78.233) * 43758.5453), r2 = fract(sin(turnNo * 39.346 + a.y * 11.135) * 24634.6345), side = r2 > .5 ? 1. : -1.;
     float way = mix(1.5708, 0., step(1., textEdge)) + (r1 * 2. - 1.) * mix(1.3, 1.95, step(1., textEdge)) + side * (e * 1.1 + age * .03);      // never from behind the words
-    spot = at + vec2(cos(way), sin(way)) * (1.45 + 1.1 * r2) * (1. - e) * unit + (perch - at) * e;
+    spot = at + vec2(cos(way), sin(way)) * (1.45 + 1.1 * r2) * (1. - e) * unit + (vec2(0., .1) * unit + pull * 7.) * e;
     float head = 1. - a.z, land = (age - took) / .9, on = step(0., age) * smoothstep(0., .25, k);
     light = k < 1. ? on * (a.z < .001 ? 1.3 : .5 * head * head * k) : a.z < .001 && land < 1. ? .8 * pow(1. - land, 2.) : 0.; dot = a.z < .001 ? (k < 1. ? 1.7 + 1.3 * e : 3. + 7. * sqrt(clamp(land, 0., 1.))) : .8 + 1.1 * head;
     light *= smoothstep(.5, 1., bird); tint = mix(vec3(.6, 1., .72), vec3(1.), head * .7);
   }
   light *= mix(1., .16 + .84 * smoothstep(textEdge - 60., textEdge + 130., spot.x), step(1., textEdge));   // quiet behind the words
-  glow = light;
+  glow = light * gain;
   gl_Position = vec4(spot / size * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
   gl_PointSize = dot * near * dpr * 3.1;
 }`;
@@ -92,11 +92,11 @@ function program(v, f) {
 const stars = gl && program(VERTEX, PIXEL), glow = stars && program(GLOW_V, GLOW_P);
 if (!glow) { world.classList.add('flat'); finale.classList.add('flat'); }
 else {
-  const U = {}; for (const n of ['size', 'at', 'pull', 'unit', 'dpr', 't', 'turn', 'tilt', 'gather', 'bird', 'fed', 'since', 'textEdge', 'sent', 'left']) U[n] = gl.getUniformLocation(stars, n);
+  const U = {}; for (const n of ['size', 'at', 'pull', 'unit', 'dpr', 't', 'turn', 'tilt', 'gather', 'bird', 'fed', 'since', 'textEdge', 'pulse', 'gain', 'sent', 'left']) U[n] = gl.getUniformLocation(stars, n);
   const G = {}; for (const n of ['size', 'at', 'reach', 'power']) G[n] = gl.getUniformLocation(glow, n);
 
   /* The points. The random numbers are seeded, so the still picture is the same every time */
-  const small = Math.min(innerWidth, innerHeight) < 700, GLOBE = small ? 5400 : 9000, CORE = small ? 2600 : 5200, SKY = small ? 220 : 620, TAIL = 44, EXTRA = small ? 2700 : 6200, SWIRL = small ? 2000 : 6500, FALL = 10, FALLING = (small ? 20 : 34) * FALL;   // the bird is made of finer points, so it takes more of them
+  const small = Math.min(innerWidth, innerHeight) < 700, GLOBE = small ? 5400 : 9000, CORE = small ? 1100 : 2200, SKY = small ? 220 : 620, TAIL = 44, EXTRA = small ? 4200 : 9200, SWIRL = small ? 2000 : 6500, FALL = 10, FALLING = (small ? 18 : 26) * FALL;   // the bird is made of finer points, so it takes more of them
   const count = GLOBE + CORE + SKY + TAIL * 6, data = new Float32Array((count + EXTRA + SWIRL + FALLING) * 8);
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const pen = document.createElement('canvas').getContext('2d'), shape = new Path2D(BIRD);
@@ -118,12 +118,14 @@ else {
     if (i % FALL === 0) { let x, y; do { x = rnd() * 100; y = rnd() * 100; } while (!pen.isPointInPath(shape, x, y)); one = [16, rnd(), 0, rnd(), (x - 50) / 50, (y - 56) / 50, rnd(), rnd()]; }
     data.set(one.with(2, i % FALL / FALL), (count + EXTRA + SWIRL + i) * 8);
   }
+  /* On a slow device each kind of point is thinned out alike (pace.js): [first, how many, always all of them] */
+  const RUNS = [[0, GLOBE], [GLOBE, CORE], [GLOBE + CORE, SKY], [count - TAIL * 6, TAIL * 6, true], [count, EXTRA], [count + EXTRA, SWIRL], [count + EXTRA + SWIRL, still ? 0 : FALLING, true]];
   const points = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, points); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
   const square = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, square); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
 
   let W = 0, H = 0, dpr = 1, at = [0, 0], unit = 1, edge = 0, home = world;
-  let t = 20, turn = 0, lean = 0, aim = 0, tilt = 0, nod = 0, pull = [0, 0], mouse = [0, 0], gather = still ? 1 : 0, bird = 0, fed = 0, full = false, since = -1, paused = false, ticking = false, last = 0, next = 2.4, hit = 0, from = -1;
+  let t = 20, turn = 0, lean = 0, aim = 0, tilt = 0, nod = 0, pull = [0, 0], mouse = [0, 0], gather = still ? 1 : 0, bird = 0, fed = 0, full = false, since = -1, paused = false, ticking = false, last = 0, next = 2.4, hit = 0, kick = 0, pulse = 0, from = -1;
   const sent = new Float32Array(6).fill(-1), left = new Float32Array(12), TRIP = 2.8;
   const tip = (y, z) => [y * Math.cos(tilt) - z * Math.sin(tilt), y * Math.sin(tilt) + z * Math.cos(tilt)];      // the globe nodding: height and depth after the tilt
   const place = ([way, up, flat], spin) => { const [y, z] = tip(up, Math.sin(way + spin) * flat), near = .74 / (1 - .16 * z); return [Math.cos(way + spin) * flat * near, y * near]; };
@@ -133,9 +135,13 @@ else {
   const depart = i => { const dots = SYSTEMS[i].dots, [x, y] = place(dots[Math.random() * dots.length | 0], turn + lean); left[i * 2] = Math.hypot(x, y); left[i * 2 + 1] = Math.atan2(y, x); sent[i] = 0; };
   const send = i => { if (!still && (sent[i] < 0 || sent[i] >= TRIP)) depart(i); };
 
+  /* how many falling stars reach the middle of the bird between two moments: the same sums as in VERTEX */
+  const landings = (a, b) => { let n = 0; for (let i = count + EXTRA + SWIRL; i < count + EXTRA + SWIRL + FALLING; i += FALL) { const w = data[i * 8 + 3], every = 12 + 10 * data[i * 8 + 6], shift = data[i * 8 + 7] - (2.8 + 2 * w) / every; n += Math.floor(b / every + shift) - Math.floor(a / every + shift); } return n; };
+  const beat = () => { kick = Math.min(1.25, kick + .8); };      // several at once make one stronger pulse, up to a limit
+
   function resize() {
     W = home.clientWidth; H = home.clientHeight; if (!W || !H) return;
-    dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height);
+    dpr = Math.min(devicePixelRatio || 1, PACE.sharp); canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height);
     const wide = innerWidth > 900;
     if (home === world) {
       const words = document.querySelector('.pitch').getBoundingClientRect(), room = wide ? W - words.right : W;
@@ -145,16 +151,17 @@ else {
     draw();
   }
   function draw() {
+    if (home === world && world.closest('.hero').style.opacity === '0.000') return;      // faded out: nothing to see
     const spin = turn + lean;
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(glow); gl.bindBuffer(gl.ARRAY_BUFFER, square); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(G.size, W, H); gl.uniform2f(G.at, ...at); gl.uniform1f(G.reach, unit * (.62 + .6 * bird));
-    gl.uniform1f(G.power, gather * gather * (home === world ? .34 : 1 - (.75 - .3 * fed) * bird) * (.8 + .05 * Math.sin(t * 1.3) + (.5 + 1.6 * bird) * hit + (since < 0 ? 0 : 1.6 * Math.min(1, since / .14) * Math.exp(-2.4 * Math.max(0, since - .14))))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(G.power, gather * gather * (home === world ? .34 : 1 - (.75 - .3 * fed) * bird) * (.8 + .05 * Math.sin(t * 1.3) + (.5 + 1.6 * bird) * hit + 1.5 * bird * pulse + (since < 0 ? 0 : 1.6 * Math.min(1, since / .14) * Math.exp(-2.4 * Math.max(0, since - .14))))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.useProgram(stars); gl.bindBuffer(gl.ARRAY_BUFFER, points); gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
     gl.uniform2f(U.size, W, H); gl.uniform2f(U.at, ...at); gl.uniform1f(U.unit, unit); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.t, t); gl.uniform1f(U.turn, spin); gl.uniform1f(U.tilt, tilt);
-    gl.uniform1f(U.gather, gather); gl.uniform1f(U.bird, bird); gl.uniform1f(U.fed, still ? 1 : fed); gl.uniform1f(U.since, since); gl.uniform2f(U.pull, ...pull); gl.uniform1f(U.textEdge, edge); gl.uniform1fv(U.sent, sent); gl.uniform2fv(U.left, left);
-    gl.drawArrays(gl.POINTS, 0, home === finale ? count + EXTRA + SWIRL + (still ? 0 : FALLING) : count);
+    gl.uniform1f(U.gather, gather); gl.uniform1f(U.bird, bird); gl.uniform1f(U.fed, still ? 1 : fed); gl.uniform1f(U.since, since); gl.uniform2f(U.pull, ...pull); gl.uniform1f(U.textEdge, edge); gl.uniform1f(U.pulse, pulse); gl.uniform1f(U.gain, 1 + (1 - PACE.keep) * .5); gl.uniform1fv(U.sent, sent); gl.uniform2fv(U.left, left);
+    for (const [from, n, all] of RUNS) if (n && (home === finale || from < count)) gl.drawArrays(gl.POINTS, from, all ? n : Math.ceil(n * PACE.keep));
     if (home !== world) return;
     [...tags.children].forEach((b, i) => {
       const q = SYSTEMS[i], way = Math.atan2(tip(q.y, q.x * Math.sin(spin) + q.z * Math.cos(spin))[0], q.x * Math.cos(spin) - q.z * Math.sin(spin)), c = Math.cos(way), half = b.offsetWidth / 2, side = Math.max(-1, Math.min(1, c * 1.8));   // beside its patch
@@ -165,11 +172,12 @@ else {
   }
   function frame(now) {
     if (!home || paused || document.hidden) { ticking = false; last = 0; return; }
-    requestAnimationFrame(frame);
+    requestAnimationFrame(frame); PACE.beat(now);
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
     t += dt; turn = Math.sin(t * .3) * .16; lean += (aim - lean) * dt * 2.5; tilt += (nod - tilt) * dt * 2.5; pull = pull.map((p, i) => p + (mouse[i] - p) * dt * 2.5); gather = Math.min(1, gather + dt / 1.8);
     if (home === finale) { const r = finale.getBoundingClientRect(), to = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.min(r.height, innerHeight) * 1.7 - .55)); bird += Math.max(-dt * .8, Math.min(dt * .8, to - bird)); fed += ((full ? 1 : 0) - fed) * dt * 2.4; if (since >= 0 && (since += dt) > 4) since = -1; }   // and gathers the bird, which fills out once it is fed
-    hit = Math.max(0, hit - dt * 1.6);
+    if (home === finale && bird > .8 && landings(t - dt, t)) beat();
+    kick *= Math.exp(-2.6 * dt); pulse += (kick - pulse) * (1 - Math.exp(-13 * dt)); hit = Math.max(0, hit - dt * 1.6);
     for (let i = 0; i < 6; i++) if (sent[i] >= 0) { const was = sent[i]; sent[i] += dt; if (was < TRIP && sent[i] >= TRIP) hit = 1; if (sent[i] > TRIP + 1) sent[i] = -1; }
     if (home === world && sent.every(x => x < 0 || x >= TRIP) && (next -= dt) < 0) {          // one light at a time, each from another system
       from = (from + 1 + (Math.random() * 5 | 0)) % 6; send(from); next = .5;
@@ -190,13 +198,14 @@ else {
   new ResizeObserver(() => { if (home) resize(); }).observe(world);
   document.fonts.ready.then(() => { if (home) resize(); });
   document.addEventListener('visibilitychange', go);
+  document.addEventListener('lighter', () => { if (home) resize(); });
   const hero = document.querySelector('.hero');
   hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { aim = (e.clientX / innerWidth - .5) * -.36; nod = (e.clientY / innerHeight - .5) * -.24; } });
   hero.addEventListener('pointerleave', () => { aim = nod = 0; });
   const ending = document.getElementById('start');
   ending.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5].map(v => v * 1.6); });
   ending.addEventListener('pointerleave', () => { mouse = [0, 0]; });
-  document.addEventListener('landed', () => { hit = 1; });      // a system picked in the last section has arrived
+  document.addEventListener('landed', beat);      // a system picked in the last section has arrived
   document.addEventListener('feast', e => { full = e.detail.fed; since = full && e.detail.burst ? 0 : -1; if (!e.detail.burst) fed = full ? 1 : 0; });      // thread.js: the travelling light has been eaten
   document.addEventListener('motion', e => { paused = !e.detail; go(); });
   canvas.addEventListener('webglcontextlost', () => { world.classList.add('flat'); finale.classList.add('flat'); });
