@@ -190,7 +190,7 @@ footer span{margin-right:auto;line-height:44px}footer a{line-height:44px}
   .track{display:none}
   .flow .upto{display:block;position:relative;margin-left:54px}.upto b{display:block}
   .ways{grid-template-columns:minmax(0,1fr);gap:14px}.five{width:44px;height:44px;line-height:44px;font-size:20px;margin-bottom:12px}
-  .upto::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:2px;background:var(--leaf);box-shadow:var(--lit);transform-origin:left}
+  .upto::before{content:"";position:absolute;top:0;bottom:-24px;left:calc(var(--dot)/2 - 58px);width:8px;background:var(--leaf);clip-path:polygon(0 0,100% 0,100% calc(100% - 44px),69% 100%,31% 100%,0 calc(100% - 44px))}      /* the free month runs on past these words and narrows into the line that leads to step 5 (link in thread.js) */
   .start .wrap{width:100%;padding-right:var(--edge)}.systems{margin-top:min(42vw,210px)}      /* the bird sits in this gap, right above the systems (world.js) */
 }
 @media(max-width:700px){
