@@ -1,7 +1,7 @@
 /* By hand, or by MorningBird: the same job done two ways, on two plain canvases laid out alike. The same named cards come in
    on the left, someone deals with them in the middle, and they end up on the page on the right. By hand, a person at a desk
    carries one card at a time while more land on the pile, so most of the page stays empty. By MorningBird, each card turns
-   into one point of light, the waiting bird takes them in one after another, and the whole page fills in. Only MorningBird is drawn in light. The two are told
+   into one point of light, the waiting bird takes them in one after another, and then fills in the whole page at once. Only MorningBird is drawn in light. The two are told
    side by side, or one above the other on a phone, and play by themselves once they are on screen (see the end of this file). */
 race: {
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, small = innerWidth < 700;
@@ -119,7 +119,7 @@ function person(t, life) {
 }
 
 /* ---- The bird sits there from the start, at its full shape, the same as the logo. Each card draws together into a single point of light, which flies into it. It lights up at each one and grows denser, but never changes shape ---- */
-const FILLED = 5.9, EACH = .5, SMALL = .62, slot = i => [20, 22 + i * 14], leaves = i => 1.9 + i * .62, DRAW = .35, TRIP = .75, HEART = [0, 5];      // seconds: when the page starts to fill, how far apart its rows are, and for a card to draw together and its light to fly
+const FILLED = 6, OUT = .7, SMALL = .62, slot = i => [20, 22 + i * 14], leaves = i => 1.9 + i * .62, DRAW = .35, TRIP = .75, HEART = [0, 5];      // seconds: when the bird, with all five in, fills the page; how long that takes to get there; and for a card to draw together and its light to fly
 const flock = sample(new Path2D(BIRD), small ? 1700 : 3400, 100, 100).map(([x, y, a, r], n) => {
   const [, nx, ny, nz] = BODY.skin(x, y), sun = Math.max(0, -.5 * nx - .62 * ny + .6 * nz);
   return { x: x - 50, y: y - 56, a, r, own: n % 10 < 5, lit: .42 + 1.05 * sun * sun + .3 * (1 - nz) ** 3 };      // own: comes up only as the lights go in
@@ -130,10 +130,11 @@ function bird(t, life) {
   const px = 1 / unit, off = (W - 160 * unit) / 2, more = R.idle - 1.5, stay = clamp((t - R.end + .3) / .3), n = more > 0 ? Math.floor(more / AGAIN) : -1, u2 = more > 0 ? more / AGAIN - n : 0, kind = (n * 2 + 5) % 5, after = d => d < 0 ? 0 : Math.min(1, d / .07) * Math.exp(-3.4 * Math.max(0, d - .07));      // since a light went in: up at once, then fading
   const lands = i => leaves(i) + DRAW + TRIP, back = .3 + (DRAW + TRIP) / AGAIN;
   let pulse = more > 0 ? after((u2 - back) * AGAIN) : 0, full = 0; for (let i = 0; i < 5; i++) { pulse = Math.max(pulse, after(t - lands(i))); full += ease((t - lands(i)) / .3) / 5; }
+  pulse = Math.max(pulse, after(t - FILLED));
   const glow = full * .8 + 1.5 * pulse, breath = Math.sin(life * 1.2) * .012;
   const grid = (x, y) => pen.setTransform(dpr * unit, 0, 0, dpr * unit, dpr * (off + x * unit), dpr * y * unit);
   pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, W, 100 * unit); grid(0, 0);
-  page(pen, KINDS.map((_, i) => ease((t - FILLED - .55 - i * EACH) / .4)), ease((t - FILLED - EACH * 4 - 1) / .5));
+  page(pen, KINDS.map(() => ease((t - FILLED - OUT * .92) / .35)), ease((t - FILLED - OUT * .92) / .5));
   for (let i = 0; i < 5; i++) { const e = ease((t - .1 - i * .2) / .5), [x, y] = slot(i); const k = ease((t - leaves(i)) / DRAW); card(pen, i, x - 40 * (1 - e), y, 1 - k * k, 0, 1 - .85 * k); }
   if (n >= 0) { const k = ease((u2 - .3) * AGAIN / DRAW); card(pen, kind, ...slot(2), stay * ease(u2 / .1) * (1 - k * k), 0, 1 - .85 * k); }
   grid(80, 52);
@@ -153,8 +154,8 @@ function bird(t, life) {
     pen.lineCap = 'butt'; pen.strokeStyle = '#c8f5d4'; for (let q = 0; q < 12; q++) { pen.globalAlpha = .6 * (1 - q / 12) ** 1.5; pen.lineWidth = 1.2 - q * .08; pen.beginPath(); pen.moveTo(...at(u - q * .025)); pen.lineTo(...at(u - (q + 1) * .025)); pen.stroke(); }
     g.addColorStop(0, '#fff'); g.addColorStop(.2, '#f0fff4'); g.addColorStop(.34, 'rgba(180,239,196,.45)'); g.addColorStop(1, 'rgba(180,239,196,0)'); pen.globalAlpha = Math.min(1, u * 8); pen.fillStyle = g; pen.fillRect(x - 6, y - 6, 12, 12);
   };
-  const into = (i, u) => { const [x, y] = slot(i); point([x - 80, y - 52], HEART, u, 7); }, fly = (row, u) => point([14, 5], [PAGE.x + 6 - 80, PAGE.row(row) - 52], u, 2);
-  for (let i = 0; i < 5; i++) { into(i, (t - leaves(i) - DRAW * .7) / (TRIP + DRAW * .3)); fly(i, (t - FILLED - i * EACH) / .6); }      // in from each card, then out to each row
+  const into = (i, u) => { const [x, y] = slot(i); point([x - 80, y - 52], HEART, u, 7); }, fly = (row, u) => point(HEART, [PAGE.x + 6 - 80, PAGE.row(row) - 52], u, 2);
+  for (let i = 0; i < 5; i++) { into(i, (t - leaves(i) - DRAW * .7) / (TRIP + DRAW * .3)); fly(i, (t - FILLED) / OUT); }      // in from each card, one by one, then out to every row together
   if (n >= 0) { into(2, ((u2 - .3) * AGAIN - DRAW * .7) / (TRIP + DRAW * .3)); fly(kind, (u2 - .8) / .19); }
   pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over';
 }
@@ -163,9 +164,9 @@ function bird(t, life) {
    faster than it can be followed. It sets off when the pictures are on screen and plays to the end, so nobody has to keep scrolling to see it.
    MorningBird's half sets off while the person is still at it ---- */
 const section = document.querySelector('.race'), wrap = section.querySelector('.wrap'), pair = section.querySelector('.pair'), QUICK = 1.5, BACK = 4;
-L.end = LONG + 1.8; R.end = FILLED + EACH * 4 + 1.6;
+L.end = LONG + 1.8; R.end = FILLED + 2.4;
 L.words = [[0, 'Everything lands on one desk'], [BEGIN, 'One person, one card at a time'], [LONG + .4, 'Two done, and more waiting']];
-R.words = [[0, 'The same five come in'], [1.9, 'Each becomes one point of light'], [FILLED, 'MorningBird puts each in its place'], [FILLED + EACH * 4 + 1, 'All on your page']];
+R.words = [[0, 'The same five come in'], [1.9, 'Each becomes one point of light'], [FILLED, 'Then it fills in your page at once'], [FILLED + 1.6, 'All on your page']];
 for (const s of [L, R]) { s.say = s.box.parentNode.querySelector('.now'); s.t = 0; }
 let last = 0, life = 0, seen = false, paused = false, ticking = false;
 const later = () => .3, all = () => Math.max(L.end, later() + R.end);
