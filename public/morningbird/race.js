@@ -1,7 +1,7 @@
 /* By hand, or by MorningBird: the same job done two ways, on two plain canvases laid out alike. The same named cards come in
    on the left, someone deals with them in the middle, and they end up on the page on the right. By hand, a person at a desk
    carries one card at a time while more land on the pile, so most of the page stays empty. By MorningBird, the cards turn
-   into light, the light makes the bird, and the whole page fills in. Only MorningBird is drawn in light. The two are told one
+   into light, the waiting bird takes it in, and the whole page fills in. Only MorningBird is drawn in light. The two are told one
    after the other, on a clock that follows the scroll but never runs too fast to read (see the end of this file). */
 race: {
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, small = innerWidth < 700;
@@ -17,7 +17,7 @@ function stage(id) {
   return { box, canvas, pen, W: 0 };
 }
 const L = stage('hand'), R = stage('auto');
-function fit(s) { const dpr = Math.min(devicePixelRatio || 1, 2), w = s.box.clientWidth, h = s.box.clientHeight; if (s.canvas.width !== Math.round(w * dpr)) { s.canvas.width = Math.round(w * dpr); s.canvas.height = Math.round(h * dpr); } s.dpr = dpr; s.W = w; s.unit = h / 100; }      // everything is drawn on a grid 160 wide and 100 high
+function fit(s) { const dpr = Math.min(devicePixelRatio || 1, PACE.sharp), w = s.box.clientWidth, h = s.box.clientHeight; if (s.canvas.width !== Math.round(w * dpr)) { s.canvas.width = Math.round(w * dpr); s.canvas.height = Math.round(h * dpr); } s.dpr = dpr; s.W = w; s.unit = h / 100; }      // everything is drawn on a grid 160 wide and 100 high
 
 /* ---- What both pictures share: the cards, and the page they should end up on ---- */
 const DESK = 88, CARD = 29, TALL = 7.4, PAGE = { x: 119, y: 27, w: 38, row: i => 43.5 + i * 8.7 };
@@ -118,11 +118,11 @@ function person(t, life) {
   }
 }
 
-/* ---- The bird: each card breaks up into points of light, more light joins from every side, and it all settles into the bird ---- */
+/* ---- The bird sits there from the start, slim. Each card breaks up into points of light, which it takes in: it fills out and lights up ---- */
 const GATHER = 5.4, FILLED = 5.9, EACH = .5, SMALL = .62, slot = i => [20, 22 + i * 14], leaves = i => 2 + i * .35;      // seconds: when the bird is whole, when the page starts to fill, and how far apart its rows are
 const flock = sample(new Path2D(BIRD), small ? 1700 : 3400, 100, 100).map(([x, y, a, r], n) => {
-  const side = rnd() * 6.3, out = 95 + rnd() * 30, i = n % 10, own = i < 5, [cx, cy] = slot(i % 5);
-  return { x: x - 50, y: y - 56, a, r, sx: own ? cx - 80 + (rnd() - .5) * CARD : Math.cos(side) * out, sy: own ? cy - 52 + (rnd() - .5) * TALL : Math.sin(side) * out * .75, late: own ? leaves(i) + rnd() * .5 : 2.3 + rnd() * 1.6, spin: own ? 0 : .5 + rnd() * .5, arc: own ? (rnd() - .5) * 26 : 0 };
+  const i = n % 10, own = i < 5, [cx, cy] = slot(i % 5);      // half of the points come out of the cards
+  return { x: x - 50, y: y - 56, a, r, own, sx: cx - 80 + (rnd() - .5) * CARD, sy: cy - 52 + (rnd() - .5) * TALL, late: own ? leaves(i) + rnd() * .5 : -9, arc: (rnd() - .5) * 26 };
 });
 const AGAIN = 2.4, sparks = Array.from({ length: 60 }, () => [rnd() - .5, rnd() - .5, rnd(), rnd() - .5]);      // afterwards: one more card every so often
 function bird(t, life) {
@@ -137,11 +137,12 @@ function bird(t, life) {
   grid(80, 52);
   const shine = pen.createRadialGradient(0, 5, 0, 0, 5, 17); shine.addColorStop(0, `rgba(180,239,196,${.3 * glow})`); shine.addColorStop(1, 'rgba(180,239,196,0)'); pen.fillStyle = shine; pen.fillRect(-20, -18, 40, 42);
   pen.globalCompositeOperation = 'lighter';
-  for (const p of flock) {
+  for (let i = Math.ceil(flock.length * PACE.keep); i--;) {
+    const p = flock[i];
     const u = clamp((t - p.late) / 1.6); if (u <= 0) continue;
-    const e = p.arc ? ease(u) : 1 - (1 - u) ** 3, low = clamp((p.y + 30) / 20), tx = p.x * SMALL * (1 - low * (.3 - .3 * full - breath)), ty = p.y * SMALL, way = (1 - e) * p.spin, c = Math.cos(way), s = Math.sin(way), X = mix(p.sx, tx, e), Y = mix(p.sy, ty, e) + Math.sin(Math.PI * e) * p.arc * (u < 1), belly = clamp(1 - Math.hypot(p.x, p.y - 5) / 27);
-    pen.fillStyle = p.r > 3 ? '#a9ecbc' : '#eafdef'; pen.globalAlpha = Math.min(1, (.36 + .42 * p.a * (.6 + .4 * Math.sin(life * 2 + p.r)) + .5 * belly * glow) * clamp(u * 5) * (u < 1 ? 1.4 : 1));
-    const size = px * (1.05 + .6 * p.a); pen.fillRect(X * c - Y * s, X * s + Y * c, size, size);
+    const e = ease(u), low = clamp((p.y + 30) / 20), tx = p.x * SMALL * (1 - low * (.3 - .3 * full - breath)), ty = p.y * SMALL, X = mix(p.sx, tx, e), Y = mix(p.sy, ty, e) + Math.sin(Math.PI * e) * p.arc * (u < 1), belly = clamp(1 - Math.hypot(p.x, p.y - 5) / 27);
+    pen.fillStyle = p.r > 3 ? '#a9ecbc' : '#eafdef'; pen.globalAlpha = Math.min(1, (.36 + .42 * p.a * (.6 + .4 * Math.sin(life * 2 + p.r)) + .5 * belly * glow) * clamp(u * 5) * (u < 1 ? 1.4 : p.own ? 1 : 1.35 - .35 * full));
+    const size = px * (1.05 + .6 * p.a); pen.fillRect(X, Y, size, size);
   }
   /* out of the bird and onto the page, a light for each row */
   const fly = (row, u) => { if (u <= 0 || u >= 1) return; const to = [PAGE.x + 6 - 80, PAGE.row(row) - 52]; for (let q = 0; q < 9; q++) { const e = ease(u - q * .02), z = px * (4.2 - q * .35); pen.globalAlpha = 1 - q / 9; pen.fillStyle = '#eafdef'; pen.fillRect(mix(14, to[0], e) - z / 2, mix(5, to[1], e) - z / 2, z, z); } };
@@ -155,34 +156,34 @@ function bird(t, life) {
 }
 
 /* ---- Running it. The story has a clock that heads for wherever the scroll says it should be, forwards or backwards, but not
-   faster than it can be followed: a quick flick starts it off and it plays on from there. MorningBird's half waits for the other to finish. On a phone the
-   two share one place, so the second takes over from the first ---- */
-const section = document.querySelector('.race'), wrap = section.querySelector('.wrap'), pair = section.querySelector('.pair'), PAUSE = 1.3, QUICK = 1.7, BACK = 4;
+   faster than it can be followed: a quick flick starts it off and it plays on from there. Side by side, MorningBird's half sets off
+   while the person is still at it. On a phone the two share one place, so the second takes over from the first ---- */
+const section = document.querySelector('.race'), wrap = section.querySelector('.wrap'), pair = section.querySelector('.pair'), PAUSE = 1.3, QUICK = 1.5, BACK = 4;
 L.end = LONG + 1.8; R.end = FILLED + EACH * 4 + 1.6;
 L.words = [[0, 'Everything lands on one desk'], [BEGIN, 'One person, one card at a time'], [LONG + .4, 'Two done, and more waiting']];
 R.words = [[0, 'The same five come in'], [2, 'They all go in together'], [FILLED, 'MorningBird puts each in its place'], [FILLED + EACH * 4 + 1, 'All on your page']];
 for (const s of [L, R]) { s.say = s.box.parentNode.querySelector('.now'); s.t = 0; }
 R.box.parentNode.classList.add('veil');
 let last = 0, life = 0, seen = false, paused = false, ticking = false;
-const all = L.end + PAUSE + R.end;
+const beside = () => innerWidth > 900, later = () => beside() ? .3 : L.end + PAUSE, all = () => Math.max(L.end, later() + R.end);
 const rise = (e, from, over) => { const b = e.getBoundingClientRect(); return clamp((innerHeight * from - (b.top + b.bottom) / 2) / (innerHeight * over)); };
 /* how far through the story the scroll is, 0 to 1 */
 const told = () => section.classList.contains('held') ? clamp(((wrap.getBoundingClientRect().top - section.getBoundingClientRect().top) / (section.offsetHeight - wrap.offsetHeight) - .01) / .84) : rise(pair, .95, .6);
 const step = (t, to, dt) => { const gap = to - t; return Math.abs(gap) < .004 ? to : t + Math.max(-BACK * dt, Math.min(QUICK * dt, gap * (1 - Math.exp(-6 * dt)))); };
 let story = 0;
-const split = () => { L.t = Math.min(story, L.end); R.t = clamp((story - L.end - PAUSE) / R.end) * R.end; };
+const split = () => { L.t = Math.min(story, L.end); R.t = clamp((story - later()) / R.end) * R.end; };
 function show() {
   person(L.t, life); bird(R.t, life);
   for (const s of [L, R]) { const text = s.words.findLast(w => s.t >= w[0])[1]; if (s.say.textContent !== text) s.say.textContent = text; }
-  L.box.parentNode.classList.toggle('told', !still && !paused && story > L.end + PAUSE * .7);
-  R.box.parentNode.classList.toggle('shown', still || paused || story > L.end + PAUSE * .7);
+  L.box.parentNode.classList.toggle('told', !still && !paused && !beside() && story > L.end + PAUSE * .7);
+  R.box.parentNode.classList.toggle('shown', still || paused || beside() || story > L.end + PAUSE * .7);
 }
-const finish = () => { story = all; L.t = L.end; R.t = R.end; R.idle = 0; };
+const finish = () => { story = all(); L.t = L.end; R.t = R.end; R.idle = 0; };
 const size = () => { fit(L); fit(R); show(); };
 function frame(time) {
   if (!seen || paused || document.hidden) { ticking = false; last = 0; return; }
-  requestAnimationFrame(frame); const dt = Math.min(.05, last ? (time - last) / 1000 : .016); last = time; life += dt;
-  story = step(story, told() * all, dt); split();
+  requestAnimationFrame(frame); PACE.beat(time); const dt = Math.min(.05, last ? (time - last) / 1000 : .016); last = time; life += dt;
+  story = step(story, told() * all(), dt); split();
   R.idle = R.t > R.end - .3 ? R.idle + dt : 0;
   show();
 }
@@ -192,6 +193,7 @@ R.idle = 0; if (still) finish();
 new IntersectionObserver(es => { const was = seen; seen = es.at(-1).isIntersecting; if (seen && !was && !still) { if (pair.getBoundingClientRect().top < 0) finish(); else { story = L.t = R.t = 0; } } go(); }, { threshold: .02 }).observe(pair);
 document.addEventListener('visibilitychange', go);
 document.addEventListener('motion', e => { paused = !e.detail; if (paused) { finish(); show(); } go(); });
+document.addEventListener('lighter', size);
 for (const s of [L, R]) new ResizeObserver(size).observe(s.box);
 size(); document.fonts.ready.then(show);
 }

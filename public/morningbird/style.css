@@ -118,7 +118,7 @@ td:last-child{color:var(--soft);width:30%;transition:color .5s,text-shadow .5s}.
 .flow li::after{content:"";position:absolute;top:calc(33px + var(--dot)/2);left:0;right:0;height:2px;background:#4d6a58}
 .flow .month::after{height:8px;margin-top:-3px;background:linear-gradient(90deg,#4b8d61,var(--leaf))}
 .flow li:last-child{padding-right:0}.flow li:last-child::after{display:none}
-.flow h3{margin-bottom:10px}.flow p{color:var(--soft)}
+.flow h3{margin-bottom:10px}.flow p{color:var(--soft);text-wrap:pretty}
 .fork{display:grid;gap:10px}
 .fork p{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .fork b{display:block;color:var(--ink)}
@@ -131,7 +131,7 @@ summary::after{content:"";position:absolute;right:6px;top:22px;width:9px;height:
 details[open] summary::after{transform:translateY(5px) rotate(225deg)}
 details p{padding-bottom:22px;max-width:62ch;color:var(--soft)}
 
-.start{min-height:min(760px,90svh);display:grid;align-items:center;overflow:hidden}
+.start{min-height:min(760px,calc(100svh - 150px));display:grid;align-items:center;overflow:hidden}
 .start .wrap{position:relative;display:grid;gap:22px;width:min(100%,calc(var(--edge) + 600px));padding-right:0;pointer-events:none}.start .wrap>*{pointer-events:auto}
 .start h2{font-size:clamp(40px,4.7vw,70px)}
 .systems{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
@@ -144,8 +144,10 @@ details p{padding-bottom:22px;max-width:62ch;color:var(--soft)}
 .other{display:flex;gap:10px;max-width:380px}.other input{flex:1;border:1px solid var(--line);border-radius:22px;background:rgb(9 17 12/.85)}
 .list b{font-weight:600}.list p{margin:2px 0 0;color:var(--soft);min-height:1.55em;overflow-wrap:anywhere}
 .send{display:flex;flex-wrap:wrap;gap:12px}.send .btn:disabled{opacity:.45;cursor:default}.other .btn{min-height:42px;padding-block:0}
-@media(min-width:901px){.start .wrap{gap:16px;padding-block:36px}.systems{min-height:146px}}
+@media(min-width:901px){.start .wrap{gap:16px;padding-block:28px}.systems{min-height:98px}}
+@media(min-width:901px) and (max-height:760px){.start h2{font-size:46px}.start .wrap{gap:12px;padding-block:14px}}      /* the last section fits under the header, footer and all */
 footer{border-top:1px solid var(--line);color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 28px;padding:20px var(--edge)}
+@media(min-width:901px){footer{padding-block:4px}}
 footer span{margin-right:auto;line-height:44px}footer a{line-height:44px}
 
 @media(max-width:1060px){.top nav{gap:16px;font-size:15px}.top{gap:16px}}
@@ -190,15 +192,15 @@ main>section.held::before{bottom:var(--hold)}
 /* on a phone the two pictures share one place, one after the other */
 @media(max-width:900px){.reveals .pair{grid-template-columns:minmax(0,1fr)}.reveals .pair figure{grid-area:1/1}.reveals #hand{transition:opacity .4s}.reveals #hand.told{opacity:0}}
 /* thread.js fades each section in and out */
-main>section .wrap,.hero{transition:opacity .18s linear}main>section .wrap:focus-within{opacity:1!important}
+main>section .wrap,.hero,.finale{transition:opacity .18s linear}main>section .wrap:focus-within{opacity:1!important}
 
 /* Things stay unlit until the travelling light reaches them. thread.js sets .reveals once it runs; without it everything shows */
-.reveals .veil{opacity:0;transition:opacity .4s ease-out}.reveals .veil:not(.shown,:focus-within){pointer-events:none}.reveals .veil.shown,.reveals .veil:focus-within{opacity:1;transition:opacity .55s ease-out}
-.reveals .shown{animation:wake .8s ease-out}.reveals tr.shown{animation:none}.reveals #chain li{animation:none}.reveals #chain .shown{animation:wake .8s ease-out}
+.reveals .veil{opacity:0;transition:opacity .4s ease-out}.reveals .veil:not(.shown,:focus-within){pointer-events:none}.reveals .veil.shown,.reveals .veil:focus-within{opacity:1;transition:opacity .3s ease-out}
+.reveals #chain li{animation:none}
 /* another example, picked after the light has gone by: its stops come one after another */
 .reveals #chain.again .shown{animation:arrive .5s calc(var(--i)*.55s) both}
 .reveals :is(#chain,.flow) li:not(.shown)::after{transform:scale(0)}.reveals .flow li::after{transform-origin:left top;transition:transform .5s ease-out}
-@keyframes wake{0%{filter:brightness(2.2) blur(5px)}100%{filter:none}}
+
 /* A section lights up once as the travelling light reaches it, then settles */
 main>section:not(.hero){isolation:isolate}
 main>section:not(.hero)::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgb(120 220 150/.3),rgb(120 220 150/.1) 55%,transparent)}
