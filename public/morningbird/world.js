@@ -42,10 +42,10 @@ void main() {
     float way = a.z * TAU;
     vec3 p, n; body(p, n);
     near = 1. / (1. - .2 * p.z); p.xy = mat2(cos(pose.z), sin(pose.z), -sin(pose.z), cos(pose.z)) * p.xy;
-    spot = at + nudge + (p.xy * near * (1. + sin(t * 1.2) * .012 + .1 * pulse) * SIZE + vec2(cos(way), sin(way)) * (1. - gather) * (.3 + .5 * a.y)) * unit;
+    spot = at + nudge + (p.xy * near * (1. + sin(t * 1.2) * .012 + .16 * pulse) * SIZE + vec2(cos(way), sin(way)) * (1. - gather) * (.3 + .5 * a.y)) * unit;
     float sun = max(0., -.5 * n.x - .62 * n.y + .6 * n.z), rim = pow(1. - clamp(n.z, 0., 1.), 3.);
-    light = (.24 + 1.35 * sun * sun + .25 * rim + .3 * shine * b.z) * smoothstep(-.05, .12, n.z) * gather * (1. + .5 * pulse); dot = .34 + .18 * b.z + .1 * sun + .1 * pulse;      // its far side is hidden. A small pulse when a light gets there
-    tint = mix(tint * vec3(.62, .95, .74), tint, clamp(sun * 1.5, 0., 1.));
+    light = (.24 + 1.35 * sun * sun + .25 * rim + .3 * shine * b.z) * smoothstep(-.05, .12, n.z) * gather * (1. + 1.5 * pulse) + .4 * pulse * smoothstep(-.05, .12, n.z); dot = .34 + .18 * b.z + .1 * sun + .3 * pulse;      // its far side is hidden. It lights up all over when a light gets there, then fades
+    tint = mix(tint * vec3(.62, .95, .74), tint, clamp(sun * 1.5 + pulse, 0., 1.));
   } else if (a.x < 7.5) {                              // the far sky, fine dots turning slowly
     float way = t * .006 * (.4 + b.z);
     light = .2 + .35 * shine * b.z; dot = .7 + b.z * .8;
@@ -178,8 +178,8 @@ else {
     const spin = turn + lean, here = home === world, nudge = here ? [-lean * .3 * unit, -tilt * .35 * unit] : [0, 0], pose = [turn * .6 + (here ? lean * 1.7 : -pull[0] * .3) + me.yaw * (here ? 1 : .6), (here ? tilt * 1.7 : -pull[1] * .3) + me.nod, me.roll];
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(glow); gl.bindBuffer(gl.ARRAY_BUFFER, square); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform2f(G.size, W, H); gl.uniform2f(G.at, at[0] + nudge[0], at[1] + nudge[1]); gl.uniform1f(G.reach, unit * (.62 + .6 * bird));
-    gl.uniform1f(G.power, gather * gather * (home === world ? .07 : 1 - .85 * bird) * (.8 + .05 * Math.sin(t * 1.3) + .5 * hit + .5 * bird * pulse)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform2f(G.size, W, H); gl.uniform2f(G.at, at[0] + nudge[0], at[1] + nudge[1]); gl.uniform1f(G.reach, unit * (home === world ? .4 + .12 * pulse : .62 + .6 * bird));
+    gl.uniform1f(G.power, gather * gather * (home === world ? .07 + .75 * pulse : 1 - .85 * bird) * (.8 + .05 * Math.sin(t * 1.3) + .5 * hit + .5 * bird * pulse)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.useProgram(stars); gl.bindBuffer(gl.ARRAY_BUFFER, points); gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
     gl.bindBuffer(gl.ARRAY_BUFFER, bodies); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
@@ -201,7 +201,7 @@ else {
     t += dt; turn = Math.sin(t * .3) * .16; lean += (aim - lean) * dt * 2.5; tilt += (nod - tilt) * dt * 2.5; pull = pull.map((p, i) => p + (mouse[i] - p) * dt * 2.5); gather = Math.min(1, gather + dt / 1.8);
     if (home === finale) { const r = finale.getBoundingClientRect(), to = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.min(r.height, innerHeight) * 1.7 - .55)); bird += Math.max(-dt * .8, Math.min(dt * .8, to - bird)); live(dt); }   // and gathers the bird
     kick *= Math.exp(-2.6 * dt); pulse += (kick - pulse) * (1 - Math.exp(-13 * dt)); hit = Math.max(0, hit - dt * 1.6);
-    for (let i = 0; i < 6; i++) if (sent[i] >= 0) { const was = sent[i]; sent[i] += dt; if (was < TRIP && sent[i] >= TRIP) { hit = 1; if (home === world) { kick = Math.min(.8, kick + .55); peck(); } } if (sent[i] > TRIP + 1) sent[i] = -1; }
+    for (let i = 0; i < 6; i++) if (sent[i] >= 0) { const was = sent[i]; sent[i] += dt; if (was < TRIP && sent[i] >= TRIP) { hit = 1; if (home === world) { kick = Math.min(1.5, kick + 1.3); peck(); } } if (sent[i] > TRIP + 1) sent[i] = -1; }
     if (home !== world) busy = 0;
     else {
       live(dt);
