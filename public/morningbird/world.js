@@ -70,10 +70,10 @@ void main() {
   if (join > 0.) {
     vec3 p, n; body(p, n); float close = 1. / (1. - .2 * p.z), sun = max(0., -.5 * n.x - .62 * n.y + .6 * n.z), rim = pow(1. - clamp(n.z, 0., 1.), 3.);
     p.xy = mat2(cos(pose.z), sin(pose.z), -sin(pose.z), cos(pose.z)) * p.xy;
-    vec2 perch = at + p.xy * close * (1. + sin(t * 1.2) * .012) * unit + pull * 7. + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * .8;
+    vec2 perch = at + p.xy * close * (1. + sin(t * 1.2) * .012 + .05 * pulse) * unit + pull * 7. + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * .8;
     spot = mix(spot, perch, join); near = mix(near, 1., join);
-    light = mix(light * (1. - .6 * bird), (.24 + 1.1 * sun * sun + .25 * rim + .3 * shine * b.z) * smoothstep(-.05, .12, n.z) * (1. + .35 * pulse), join); dot = mix(dot, .5 + .3 * b.z + .1 * sun, join);
-    tint = mix(tint, tint * vec3(.62, .95, .74), join * (1. - clamp(sun * 1.5, 0., 1.)));
+    light = mix(light * (1. - .6 * bird), (.24 + 1.1 * sun * sun + .25 * rim + .3 * shine * b.z) * smoothstep(-.05, .12, n.z) * (1. + 1.3 * pulse) + .4 * pulse * smoothstep(-.05, .12, n.z), join); dot = mix(dot, .5 + .3 * b.z + .1 * sun + .5 * pulse, join);      // lights up as the small one does
+    tint = mix(tint, tint * vec3(.62, .95, .74), join * (1. - clamp(sun * 1.5 + pulse, 0., 1.)));
   }
   light *= mix(1., .16 + .84 * smoothstep(textEdge - 60., textEdge + 130., spot.x), step(1., textEdge));   // quiet behind the words
   glow = light * gain;
@@ -160,7 +160,7 @@ else {
     for (let n = 0; n < 6; n++) { const i = (first + n) % 6; later(.8 + n * GAP, () => send(i)); later(.8 + n * GAP + TRIP - .62, () => face(i)); }
   }
 
-  const beat = () => { kick = Math.min(1.25, kick + .8); };      // several at once make one stronger pulse, up to a limit
+  const take = () => { kick = Math.min(1.5, kick + 1.3); peck(); };      // a light has reached it: it lights up and dips its head
 
   function resize() {
     W = home.clientWidth; H = home.clientHeight; if (!W || !H) return;
@@ -179,7 +179,7 @@ else {
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(glow); gl.bindBuffer(gl.ARRAY_BUFFER, square); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(G.size, W, H); gl.uniform2f(G.at, at[0] + nudge[0], at[1] + nudge[1]); gl.uniform1f(G.reach, unit * (home === world ? .4 + .12 * pulse : .62 + .6 * bird));
-    gl.uniform1f(G.power, gather * gather * (home === world ? .07 + .75 * pulse : 1 - .85 * bird) * (.8 + .05 * Math.sin(t * 1.3) + .5 * hit + .5 * bird * pulse)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(G.power, gather * gather * (home === world ? .07 + .75 * pulse : 1 - .85 * bird + .8 * bird * pulse) * (.8 + .05 * Math.sin(t * 1.3) + .5 * hit + .5 * bird * pulse)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.useProgram(stars); gl.bindBuffer(gl.ARRAY_BUFFER, points); gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
     gl.bindBuffer(gl.ARRAY_BUFFER, bodies); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
@@ -201,7 +201,7 @@ else {
     t += dt; turn = Math.sin(t * .3) * .16; lean += (aim - lean) * dt * 2.5; tilt += (nod - tilt) * dt * 2.5; pull = pull.map((p, i) => p + (mouse[i] - p) * dt * 2.5); gather = Math.min(1, gather + dt / 1.8);
     if (home === finale) { const r = finale.getBoundingClientRect(), to = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.min(r.height, innerHeight) * 1.7 - .55)); bird += Math.max(-dt * .8, Math.min(dt * .8, to - bird)); live(dt); }   // and gathers the bird
     kick *= Math.exp(-2.6 * dt); pulse += (kick - pulse) * (1 - Math.exp(-13 * dt)); hit = Math.max(0, hit - dt * 1.6);
-    for (let i = 0; i < 6; i++) if (sent[i] >= 0) { const was = sent[i]; sent[i] += dt; if (was < TRIP && sent[i] >= TRIP) { hit = 1; if (home === world) { kick = Math.min(1.5, kick + 1.3); peck(); } } if (sent[i] > TRIP + 1) sent[i] = -1; }
+    for (let i = 0; i < 6; i++) if (sent[i] >= 0) { const was = sent[i]; sent[i] += dt; if (was < TRIP && sent[i] >= TRIP) { hit = 1; if (home === world) { take(); } } if (sent[i] > TRIP + 1) sent[i] = -1; }
     if (home !== world) busy = 0;
     else {
       live(dt);
@@ -233,8 +233,8 @@ else {
   const ending = document.getElementById('start');
   ending.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5].map(v => v * 1.6); });
   ending.addEventListener('pointerleave', () => { mouse = [0, 0]; });
-  document.addEventListener('landed', () => { kick = Math.min(1, kick + .6); peck(); });      // a system picked in the last section has arrived
-  document.addEventListener('feast', e => { if (e.detail.fed && e.detail.burst) peck(); });      // thread.js: the travelling light has been eaten
+  document.addEventListener('landed', () => { take(); });      // a system picked in the last section has arrived
+  document.addEventListener('feast', e => { if (e.detail.fed && e.detail.burst) take(); });      // thread.js: the travelling light has been eaten
   document.addEventListener('pick', e => { if (e.detail.on) { me.want = [.55, .05, .12]; me.fidget = 1.6; } });      // pick.js: it looks over at what you tapped
   document.addEventListener('motion', e => { paused = !e.detail; go(); });
   canvas.addEventListener('webglcontextlost', () => { world.classList.add('flat'); finale.classList.add('flat'); });
