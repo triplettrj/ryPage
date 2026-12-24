@@ -7,7 +7,7 @@ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const day=s=>{const [a,b,c]=s.split('-');return new Date(a,b-1,c).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 const ago=n=>{const d=new Date;d.setDate(d.getDate()-n);return d}, wk=(d,l)=>d.toLocaleDateString('en-US',{weekday:l});
 const SK='<span class="sk"></span>', next=f=>still?f():requestAnimationFrame(()=>requestAnimationFrame(f));
-const ROLES=['book','pay','ca','cb','rota','acc'];
+const ROLES=['book','pay','shop','rota','fix','acc'];
 const TICK='<span class="lamp"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="var(--ok-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 
 let biz='', screen='', C, P, SRC, COLS;            // the client on show and what is worked out from it
@@ -21,29 +21,29 @@ const pk=ids=>pick&&ids.includes(pick)?' pick':'';
 /* ---------- data for one client ---------- */
 function load(id){
   biz=id; C=CLIENTS[id];
-  P=C.places.map(([name,ses,booked,spots,rev,ca,cb,shifts,cost],i)=>({i,name,ses,booked,spots,rev,ca,cb,shifts,cost,open:C.gaps.filter(g=>g[0]===i).length,fail:C.fails.filter(f=>f[0]===i).length}));
-  const S=k=>add(P,p=>p[k]), W=C.words, n={book:S('booked'),ca:S('ca'),cb:S('cb'),rota:S('shifts'),acc:S('shifts')};
-  SRC=C.src.map(([name,icon,unit,num],i)=>({id:ROLES[i],name,icon,unit,n:num??n[ROLES[i]],slow:i===5}));
+  P=C.places.map(([name,ses,booked,spots,rev,ords,bills,shifts,cost],i)=>({i,name,ses,booked,spots,rev,ords,bills,shifts,cost,fix:C.fixes.filter(f=>f[0]===i).length,open:C.gaps.filter(g=>g[0]===i).length,fail:C.fails.filter(f=>f[0]===i).length}));
+  const S=k=>add(P,p=>p[k]), W=C.words, n={book:S('booked'),shop:S('ords'),rota:S('shifts'),fix:S('fix'),acc:S('bills')};
+  SRC=C.src.map(([name,icon,unit,eg,num],i)=>({id:ROLES[i],name,icon,unit,eg:eg?` <span class="eg">e.g. ${eg}</span>`:'',n:num??n[ROLES[i]],slow:i===5}));
   const col=(h,s,k,f=x=>x)=>({h,s:[s],v:p=>f(p[k]),t:()=>f(S(k))});
   COLS=[col(W.ses,'book','ses'),col(W.booked,'book','booked'),
     {h:W.fill,s:['book'],v:p=>pct(p.booked,p.spots)+'%',t:()=>pct(S('booked'),S('spots'))+'%',f:W.booked.toLowerCase()+' ÷ places available'},
-    col('Sales','pay','rev',usd),col(W.fail,'pay','fail'),col('New '+C.src[2][2].split(' ')[1],'ca','ca'),col('New '+C.src[3][2].split(' ')[1],'cb','cb'),
-    col(W.shifts,'rota','shifts'),col(W.open,'rota','open'),col(W.cost,'acc','cost',usd),
-    {h:W.left,s:['pay','acc'],v:p=>usd(p.rev-p.cost),t:()=>usd(S('rev')-S('cost')),f:'sales − '+W.cost.toLowerCase()}];
+    col('Sales','pay','rev',usd),col(W.fail,'pay','fail'),col(cap(C.src[2][2]),'shop','ords'),
+    col(W.shifts,'rota','shifts'),col(W.open,'rota','open'),col(W.cost,'rota','cost',usd),col('Open repairs','fix','fix'),col('Bills to pay','acc','bills'),
+    {h:W.left,s:['pay','rota'],v:p=>usd(p.rev-p.cost),t:()=>usd(S('rev')-S('cost')),f:'sales − '+W.cost.toLowerCase()}];
 }
 
 // One place on one of the last eight days (7 = yesterday, 0 = the same weekday last week).
-const CURVE={rev:[.94,.98,.91,1.03,.96,1.05,.99,1],booked:[.96,.93,.98,.95,1.01,.97,1.02,1],cost:[.98,1,.97,1.01,.99,1.02,1,1],ca:[.8,1.1,.9,.7,1.2,.9,1.1,1],cb:[.8,.9,1.2,1,.8,1.1,.9,1]};
+const CURVE={rev:[.94,.98,.91,1.03,.96,1.05,.99,1],booked:[.96,.93,.98,.95,1.01,.97,1.02,1],cost:[.98,1,.97,1.01,.99,1.02,1,1],ords:[.8,1.1,.9,.7,1.2,.9,1.1,1]};
 const at=(p,k,d)=>d===7?p[k]:Math.min(k==='booked'?p.spots:1e9,Math.round(p[k]*(CURVE[k][d]+((p.i*7+d*5+k.length*3)%9-4)*.006)));
 const KPI={
   rev:{name:()=>'Sales',s:['pay'],of:(ps,d)=>add(ps,p=>at(p,'rev',d)),f:usd},
-  left:{name:()=>C.words.left,s:['pay','acc'],of:(ps,d)=>add(ps,p=>at(p,'rev',d)-at(p,'cost',d)),f:usd},
+  left:{name:()=>C.words.left,s:['pay','rota'],of:(ps,d)=>add(ps,p=>at(p,'rev',d)-at(p,'cost',d)),f:usd},
   fill:{name:()=>C.words.fill,s:['book'],of:(ps,d)=>pct(add(ps,p=>at(p,'booked',d)),add(ps,p=>p.spots)),f:n=>n+'%'},
-  chats:{name:()=>'New messages',s:['ca','cb'],of:(ps,d)=>add(ps,p=>at(p,'ca',d)+at(p,'cb',d)),f:n=>n}
+  orders:{name:()=>cap(C.src[2][2]),s:['shop'],of:(ps,d)=>add(ps,p=>at(p,'ords',d)),f:n=>n}
 };
 function versus(k,ps){
   const a=KPI[k].of(ps,0),b=KPI[k].of(ps,7),d=b-a;
-  const n=k==='fill'?Math.abs(d)+' point'+(Math.abs(d)===1?'':'s'):k==='chats'?Math.abs(d):Math.abs(Math.round((b/a-1)*100))+'%';
+  const n=k==='fill'?Math.abs(d)+' point'+(Math.abs(d)===1?'':'s'):k==='orders'?Math.abs(d):Math.abs(Math.round((b/a-1)*100))+'%';
   return !d||n==='0%'?'Same as last week':`${d>0?'Up':'Down'} ${n} on last week`;
 }
 // Share a whole number out so the parts always add back up to it.
@@ -58,7 +58,7 @@ function split(p,k){
   if(k==='rev'){const v=share(p.rev,C.sales.map(s=>s[1]));return rows(C.sales.map((s,i)=>[s[0],v[i],usd(v[i])]))}
   if(k==='left')return rows([['Sales',p.rev,usd(p.rev)],[W.cost,p.cost,usd(p.cost)],['Left over',p.rev-p.cost,usd(p.rev-p.cost)]]);
   if(k==='fill'){const s=share(p.spots,[25,25,20,16,14]),v=taken(s,p.booked,p.i);return rows(C.types.map((n,i)=>[n,pct(v[i],s[i]),`${v[i]} of ${s[i]}`]),100)}
-  const v=share(p.ca+p.cb,[.42,.25,.2,.13]);return rows(C.topics.map((n,i)=>[n,v[i],v[i]]));
+  const v=share(p.ords,[.42,.25,.2,.13]);return rows(C.orders.map((n,i)=>[n,v[i],v[i]]));
 }
 const GO='<svg class="gt" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const isOpen=(kind,id)=>panel?.kind===kind&&panel.id===id;
@@ -78,11 +78,11 @@ function dash(host,has){
   let rows, key='', max;
   if(place>=0){const x=split(P[place],kpi);rows=x.rows.map(([n,v,t])=>bar(n,[v],t,ok&&x.max))}
   else if(kpi==='left'){max=Math.max(...P.map(p=>p.rev));key=`<p class="key"><span class="a">${W.cost}</span><span>Left over</span></p>`;rows=P.map(p=>bar(p.name,[p.cost,p.rev-p.cost],usd(p.rev-p.cost),ok&&max,p.i))}
-  else if(kpi==='chats'){max=Math.max(...P.map(p=>p.ca+p.cb));key=`<p class="key"><span class="a">${SRC[2].name}</span><span>${SRC[3].name}</span></p>`;rows=P.map(p=>bar(p.name,[p.ca,p.cb],p.ca+p.cb,ok&&max,p.i))}
-  else{max=kpi==='fill'?100:Math.max(...P.map(p=>p.rev));rows=P.map(p=>bar(p.name,[K.of([p],7)],K.f(K.of([p],7)),ok&&max,p.i))}
-  const T=todos(), left=T.filter(t=>!isDone(t)).length;
+  else{max=kpi==='fill'?100:Math.max(...P.map(p=>K.of([p],7)));rows=P.map(p=>bar(p.name,[K.of([p],7)],K.f(K.of([p],7)),ok&&max,p.i))}
+  const feed=news(), T=todos(), left=T.filter(t=>!isDone(t)).length;
   host.innerHTML=`<div class="chips" role="group" aria-label="Location">${[-1,...P.keys()].map(i=>`<button type="button" data-place="${i}" aria-pressed="${i===place}">${i<0?'All '+C.many:P[i].name}</button>`).join('')}</div>
   <div class="kpi">${tiles}</div>
+  <div class="fresh"><div class="hh"><h3>Latest records</h3><p>Yesterday, from every system</p></div>${feed.length?`<ul class="todo">${feed.map(([f,i])=>{const g=has([f[1]]),o=isOpen('new',i);return `<li class="${pk([f[1]])}${o?' at':''}"><button type="button" class="t"${g?` data-open="new:${i}" aria-expanded="${o}" aria-controls="panel"`:' disabled'}>${img(f[1])}<span>${g?`${f[2]}<small>${sys(f[1])}, ${P[f[3]].name}, ${f[0]}</small>`:SK}</span><span>${g?badge(f[5],f[4]):''}</span>${GO}</button></li>`}).join('')}</ul>`:`<p class="none">Nothing new at ${where}.</p>`}</div>
   <div class="two">
     <div class="box${pk(K.s)}"><div class="hh"><h3>${K.name()}, last 8 days</h3><p>${ok?`${wk(ago(8-dayAt),'long')}: ${K.f(vals[dayAt])}`:'Waiting for data'}</p></div><div class="days">${days}</div></div>
     <div class="box${pk(K.s)}"><div class="hh"><h3>${place<0?`${K.name()} by ${C.one}`:`${K.name()} at ${where}`}</h3>${key}</div>${rows.join('')}</div>
@@ -91,12 +91,17 @@ function dash(host,has){
     ${T.length?`<ul class="todo">${T.map(t=>{const d=isDone(t),g=has([t.s]);return `<li class="${pk([t.s])}${isOpen('todo',t.id)?' at':''}"><button type="button" class="t"${g?` data-open="todo:${t.id}" aria-expanded="${isOpen('todo',t.id)}" aria-controls="panel"`:' disabled'}>${img(t.s)}<span>${g?t.title:SK}</span><span class="${d?'ok':''}">${!g?'':d?t.did:'View'}</span>${GO}</button></li>`}).join('')}</ul>`:`<p class="none">Nothing needs you at ${where} today.</p>`}</div>`;
   next(()=>{all('.track i',host).forEach(e=>e.style.width=e.dataset.w+'%');all('.days i',host).forEach(e=>e.style.height=e.dataset.h+'px')});
 }
+// What was added, newest first, with its place in the list so it can be opened. A system is one of the six, or a name of its own.
+const news=()=>C.feed.map((f,i)=>[f,i]).filter(([f])=>place<0||f[3]===place);
+const sys=id=>SRC.find(s=>s.id===id)?.name||id;
 // To-dos for one place, or for all of them (-1). Done is kept per place, so one done for all is also done in each.
 function todos(where=place){
   const here=i=>where<0||i===where, g=C.gaps.filter(x=>here(x[0])), f=C.fails.filter(x=>here(x[0])), low=P.reduce((a,b)=>a.booked/a.spots<b.booked/b.spots?a:b), out=[];
   const keys=(id,l)=>[...new Set(l.map(x=>id+x[0]))], at=l=>[...new Set(l.map(x=>P[x[0]].name))];
   if(g.length)out.push({id:'gap',keys:keys('gap',g),at:at(g),s:'rota',title:`${g.length} ${C.gapText[g.length>1?1:0]}`,items:g.map(x=>[x[1],P[x[0]].name]),btn:C.gapBtn,did:C.gapDone});
   if(f.length)out.push({id:'fail',keys:keys('fail',f),at:at(f),s:'pay',title:`${f.length} ${C.failText[f.length>1?1:0]}, worth ${usd(add(f,x=>x[2]))}`,items:f.map(x=>[`${x[1]}, ${P[x[0]].name}`,usd(x[2])]),btn:f.length>1?`Send ${f.length} payment links`:'Send a payment link',did:f.length>1?'Links sent':'Link sent'});
+  const x=C.fixes.filter(x=>here(x[0])&&!x[2]);
+  if(x.length)out.push({id:'fix',keys:keys('fix',x),at:at(x),s:'fix',title:x.length>1?`${x.length} repairs have no date yet`:'A repair has no date yet',items:x.map(x=>[x[1],P[x[0]].name]),btn:x.length>1?'Ask for repair dates':'Ask for a repair date',did:x.length>1?'Dates asked for':'Date asked for'});
   if(here(low.i))out.push({id:'low',keys:['low'],at:[low.name],s:'book',title:`${low.name} filled ${pct(low.booked,low.spots)}% of its places, the lowest ${C.one}`,items:[['Places still open',low.spots-low.booked],['Average across all '+C.many,pct(add(P,p=>p.booked),add(P,p=>p.spots))+'%']],btn:C.lowBtn,did:C.lowDone});
   return out;
 }
@@ -105,14 +110,14 @@ const isDone=t=>t.keys.every(k=>mine().done.has(k));
 /* ---------- the side panel: one item in detail, with the dashboard still in view and in use ---------- */
 const host=()=>screen==='dashboard'?$('full'):document.querySelector('#mini .dash');
 const ready=s=>screen==='dashboard'||has(s);
-const items=()=>panel.kind==='place'?P.map(p=>p.i):todos().map(t=>t.id);
+const items=()=>panel.kind==='place'?P.map(p=>p.i):panel.kind==='new'?news().map(n=>n[1]):todos().map(t=>t.id);
 const doBtn=t=>`<button type="button" class="do${isDone(t)?' un':''}" data-do="${t.keys}">${isDone(t)?'Undo':t.btn}</button>`;
 const lines=l=>`<ul class="lines">${l.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>`;
 const badge=(ok,t)=>`<span class="badge${ok?' ok':''}">${t}</span>`;
 function placePanel(p){
-  const W=C.words, T=todos(p.i), n=T.filter(t=>!isDone(t)).length, paid=ready(['pay','acc']);
+  const W=C.words, T=todos(p.i), n=T.filter(t=>!isDone(t)).length, paid=ready(['pay','rota']);
   const facts=Object.entries(KPI).map(([k,o])=>{const g=ready(o.s);return `<div><dt>${o.name()}</dt><dd>${g?o.f(o.of([p],7)):SK}</dd><dd class="vs">${g?versus(k,[p]):'Waiting for data'}</dd></div>`}).join('');
-  const tabs={rev:'Sales',fill:W.booked,chats:'Messages',todo:'To do'};
+  const tabs={rev:'Sales',fill:W.booked,orders:'Orders',todo:'To do'};
   let body;
   if(tab==='todo')body=T.length?T.map(t=>`<div class="job">${ready([t.s])?`<div class="jh">${img(t.s)}<b>${t.title}</b></div>${lines(t.items)}${isDone(t)?`<p class="did">${t.did}</p>`:''}${doBtn(t)}`:SK}</div>`).join(''):`<p class="none">Nothing needs you at ${p.name} today.</p>`;
   else{const x=split(p,tab),g=ready(KPI[tab].s);body=x.rows.map(([a,v,t])=>bar(a,[v],t,g&&x.max)).join('')}
@@ -123,6 +128,13 @@ function placePanel(p){
     <div class="ptabs" role="group" aria-label="More about ${p.name}">${Object.entries(tabs).map(([k,t])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>
     <div class="tabbed">${body}</div>
     ${place<0?`<button type="button" class="link" data-place="${p.i}">Show only ${p.name}</button>`:''}`;
+}
+// One new record, and every system it reached.
+function newPanel(f){
+  const icon=id=>SRC.some(s=>s.id===id)?img(id):'<i class="dot"></i>';
+  return `<div class="pt"><h2 id="p-title" tabindex="-1">${f[2]}</h2>${badge(f[5],f[4])}</div>
+    <dl class="facts"><div><dt>${cap(C.one)}</dt><dd class="sm">${P[f[3]].name}</dd></div><div><dt>Added</dt><dd class="sm">Yesterday, ${f[0]}</dd></div></dl>
+    <div><h3>Where it went</h3><ol class="path">${[[f[1],'Added here, once'],...f[6]].map(([id,t],i)=>`<li style="--i:${i}">${icon(id)}<span><b>${sys(id)}</b>${t}</span></li>`).join('')}</ol></div>`;
 }
 function todoPanel(t){
   const d=isDone(t), s=SRC.find(x=>x.id===t.s);
@@ -136,9 +148,9 @@ function drawPanel(){
   el.hidden=!panel; document.body.classList.toggle('paneled',!!panel);
   if(!panel){el.dataset.now='';return}
   const now=panel.kind+panel.id, body=$('p-body'), y=body.scrollTop, moved=el.dataset.now!==now;
-  $('p-count').textContent=`${panel.kind==='place'?cap(C.one):'To do'} ${n+1} of ${ids.length}`;
+  $('p-count').textContent=`${panel.kind==='place'?cap(C.one):panel.kind==='new'?'Record':'To do'} ${n+1} of ${ids.length}`;
   all('[data-step]',el).forEach(b=>b.disabled=ids.length<2);
-  body.innerHTML=panel.kind==='place'?placePanel(P[panel.id]):todoPanel(todos().find(t=>t.id===panel.id));
+  body.innerHTML=panel.kind==='place'?placePanel(P[panel.id]):panel.kind==='new'?newPanel(C.feed[panel.id]):todoPanel(todos().find(t=>t.id===panel.id));
   body.scrollTop=moved?0:y; el.dataset.now=now;
   next(()=>all('.track i',body).forEach(e=>e.style.width=e.dataset.w+'%')); seat();
 }
@@ -177,7 +189,7 @@ document.addEventListener('click',e=>{
   if(d.go)return to(biz,d.go);
   if(d.src!=null)return choose(pick===d.src?'':d.src);
   if(!area)return;
-  if(d.open){const [kind,id]=d.open.split(':');return openPanel(kind,kind==='place'?+id:id)}
+  if(d.open){const [kind,id]=d.open.split(':');return openPanel(kind,kind==='todo'?id:+id)}
   if(d.close!=null)return closePanel();
   if(d.step)return step(+d.step);
   if(d.place!=null){place=+d.place;dayAt=7;panel=null;paint();return host().querySelector(`.chips [data-place="${place}"]`)?.focus({preventScroll:true})}
@@ -192,7 +204,7 @@ function choose(id){
   pick=id; all('[data-src]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===id)); sheet(); paint();
 }
 function side(){
-  $('conns').innerHTML=SRC.map(s=>`<button type="button" class="conn" data-src="${s.id}" aria-pressed="${pick===s.id}">${img(s.id)}<span>${s.name}<small>${s.n} ${s.unit}</small></span><i title="Connected"></i></button>`).join('');
+  $('conns').innerHTML=SRC.map(s=>`<button type="button" class="conn" data-src="${s.id}" aria-pressed="${pick===s.id}">${img(s.id)}<span>${s.name}${s.eg}<small>${s.n} ${s.unit}</small></span><i title="Connected"></i></button>`).join('');
   const a=mine().added;
   $('added').innerHTML=a.length?a.map(m=>`<div class="new1"><b>${esc(m.name)}</b><p>${esc(m.plan)}, ${esc(m.place)}. In all ${C.add.copies.length+1} systems.</p></div>`).join(''):`<p>No new ${C.person} yet. Add one and it goes to every system.</p>`;
   $('addlink').textContent='Add '+(/^[aeiou]/.test(C.person)?'an ':'a ')+C.person;
@@ -232,8 +244,8 @@ function wires(){
 }
 function pulse(id,ms){
   const p=$('w-'+id); if(!p||still)return;
-  const c=document.createElementNS('http://www.w3.org/2000/svg','rect'),len=p.getTotalLength(),t0=performance.now(),S=10;c.setAttribute('width',S);c.setAttribute('height',S);c.setAttribute('x',-40);p.parentNode.append(c);
-  const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms)),q=p.getPointAtLength(len*k);c.setAttribute('x',q.x-S/2);c.setAttribute('y',q.y-S/2);k<1&&c.isConnected&&p.isConnected?requestAnimationFrame(step):c.remove()};
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle'),len=p.getTotalLength(),t0=performance.now(),S=5;c.setAttribute('r',S);c.setAttribute('cx',-40);p.parentNode.append(c);
+  const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms)),q=p.getPointAtLength(len*k);c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);k<1&&c.isConnected&&p.isConnected?requestAnimationFrame(step):c.remove()};
   requestAnimationFrame(step);
 }
 async function pull(s,me){
@@ -273,7 +285,7 @@ function setup(){
   const A=C.add; hot='';
   COPY=A.copies.map(([name,icon,does,c],i)=>({id:'k'+i,name,icon,does,c:c.map(([l,t])=>({l,t,f:srcOf(t)}))}));
   FIELDS={name:'Name',phone:'Phone',email:'Email',plan:A.plan,place:A.place,start:A.start==='Starts'?'Start date':A.start,paid:'Payment status'};
-  $('a-title').textContent=A.title; $('a-sub').textContent=`The primary source is ${SRC[0].name==='HubSpot'?'HubSpot':'the '+SRC[0].name.toLowerCase()}. The other five keep copies, and a change to the primary changes the copies.`;
+  $('a-title').textContent=A.title; $('a-sub').textContent=`The primary source is ${'the '+SRC[0].name.toLowerCase()+' system'}. The other five keep copies, and a change to the primary changes the copies.`;
   $('p-name').textContent=SRC[0].name; $('p-icon').src=`icons/${SRC[0].icon}.svg`;
   $('l-plan').textContent=A.plan; $('l-place').textContent=A.place; $('l-start').textContent=A.start;
   $('i-plan').innerHTML=Object.entries(A.plans).map(([k,v])=>`<option value="${k}">${k}, ${usd(v)}</option>`).join('');
@@ -316,7 +328,7 @@ async function send(list,changed,me){
 }
 async function save(e){
   e.preventDefault(); if(busy)return;
-  const m=read(); $('err').textContent=!m.name?'Add a name first.':!m.phone?'Add a phone number, messages go to it.':!m.start?'Pick a date.':'';
+  const m=read(); $('err').textContent=!m.name?'Add a name first.':!m.phone?'Add a phone number first.':!m.start?'Pick a date.':'';
   if($('err').textContent)return;
   const was=main, changed=KEYS.filter(k=>!was||was[k]!==m[k]);
   if(!changed.length)return tell('Nothing changed, so nothing to copy',true);
@@ -356,7 +368,7 @@ function go(id,s){
   if(fresh){
     run++; load(id); place=-1; kpi='rev'; dayAt=7; pick=''; sel=[0,0]; got=new Set; played='';
     $('client').value=id; $('m-add').textContent=C.person==='event booking'?'New booking':'New '+C.person;
-    $('src').innerHTML=SRC.map(x=>`<li><button type="button" id="s-${x.id}" data-src="${x.id}" aria-pressed="false" data-s="off"><span class="ico"><img src="icons/${x.icon}.svg" alt=""></span><span><b>${x.name}</b><small></small></span>${TICK}</button></li>`).join('');
+    $('src').innerHTML=SRC.map(x=>`<li><button type="button" id="s-${x.id}" data-src="${x.id}" aria-pressed="false" data-s="off"><span class="ico"><img src="icons/${x.icon}.svg" alt=""></span><span><b>${x.name}</b>${x.eg}<small></small></span>${TICK}</button></li>`).join('');
     $('d-sub').textContent=ago(1).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'. Ready at 6:00 am from six systems. Press any number to look closer.';
     $('when').textContent='Daily report, '+ago(1).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
     hub(); sheet(); setup();
