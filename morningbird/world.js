@@ -116,7 +116,7 @@ else {
       const way = i * Math.PI / 3 - Math.PI / 2, c = Math.cos(way), half = b.offsetWidth / 2, side = Math.abs(c) > .1 ? Math.sign(c) : 0;
       const x = at[0] + c * .8 * unit + side * half, y = at[1] + Math.sin(way) * (side ? .8 : .88) * unit;
       b.style.transform = `translate(-50%,-50%) translate(${Math.max(edge + half + 4, Math.min(W - half - 4, x)).toFixed(1)}px,${y.toFixed(1)}px)`;
-      b.classList.toggle('lit', sent[i] >= 0 && sent[i] < TRIP * .55);
+      b.classList.toggle('lit', sent[i] >= 0 && sent[i] < TRIP);
     });
   }
   function frame(now) {
