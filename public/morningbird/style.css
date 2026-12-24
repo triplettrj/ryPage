@@ -221,13 +221,19 @@ main>section .wrap,.hero,.finale{transition:opacity .18s linear}main>section .wr
 .reveals :is(#chain,.flow) li:not(.shown)::after{transform:scale(0)}.reveals .flow li::after{transform-origin:left top;transition:transform .5s ease-out}
 /* The light arrives, and then it takes its time: the words, a pause, one way, a pause, the other */
 .reveals .choose:not(.done) :is(.five,h2,.lede,.ways>div){opacity:.25}
-.reveals .choose.done .five{animation:ring 1.6s ease-out}
+.five{transition:box-shadow .6s}.reveals .choose.done .five{box-shadow:0 0 34px rgb(180 239 196/.55);animation:ring 1.6s ease-out}      /* it holds the light */
 .reveals .choose.done h2{animation:rise 1.3s cubic-bezier(.2,.7,.2,1) both}
 .reveals .choose.done .lede{animation:rise .9s .6s ease-out both}
 .reveals .choose.done .ways>div{animation:rise 1s 1.2s ease-out both,frame 2s 1.4s ease-out}
 .reveals .choose.done .ways>div+div{animation-delay:2.2s,2.4s}
 @keyframes rise{from{opacity:.25;transform:translateY(18px)}}
-@keyframes ring{0%{box-shadow:0 0 0 0 rgb(180 239 196/.8)}100%{box-shadow:0 0 0 40px rgb(180 239 196/0)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgb(180 239 196/.8)}99%{box-shadow:0 0 0 40px rgb(180 239 196/0)}}
+
+/* a short phone screen, or a browser with its bars showing: the choice still fits, so it can be held still */
+@media(max-width:900px) and (max-height:730px){
+  .five{width:36px;height:36px;line-height:36px;font-size:18px;margin-bottom:8px}.choose h2{font-size:46px}.choose .lede{margin-top:10px;font-size:17px;line-height:1.4}
+  .ways{gap:10px;margin-top:18px}.ways>div{padding:14px 18px}.ways h3{font-size:26px}.ways p{margin-top:6px;font-size:16px;line-height:1.4}.ways b{font-size:18px}
+}
 
 /* A section lights up once as the travelling light reaches it, then settles */
 main>section:not(.hero){isolation:isolate}
