@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MorningBird: your whole business on one page</title>
+<meta name="claude:search" content="A sales website for MorningBird, a connected business dashboard for small businesses. Visitors pick a type of business and a person to see a sample morning page, compare a weekly report made by hand with an automatic one, and read the free setup and free month offer. Bright marigold and plum, with a working sample at the top.">
+<meta name="description" content="MorningBird is one page with the numbers and jobs from the software you already use. Free setup and a free month.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://ryrydev.com/morningbird/">
+<meta property="og:title" content="MorningBird: your whole business on one page">
+<meta property="og:description" content="A little bird told me how business is doing. Keep the software you already use. Free setup and a free month.">
+<meta property="og:url" content="https://ryrydev.com/morningbird/">
+<meta property="og:image" content="https://ryrydev.com/morningbird/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffc53d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="mark" href="#top"><svg viewBox="0 0 120 64" aria-hidden="true"><path d="M3 25L18 18C22 7 32 2 43 4C57 6 62 18 74 25L117 39L82 46C75 57 63 62 49 62C29 62 17 50 18 32Z" fill="#fff"/><circle cx="36" cy="17" r="3.5" fill="#32122f"/></svg><span>MorningBird</span></a>
+  <nav aria-label="Page">
+    <a href="#answers">What it shows</a>
+    <a href="#offer">What to expect</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <a class="btn small" href="#start">Start free</a>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="pitch">
+    <h1>Your whole business on one page, every morning</h1>
+    <p class="slogan" id="slogan"></p>
+    <p class="lede">Keep the software you already use. MorningBird brings its numbers together, with a view for each person who runs the place.</p>
+    <div class="acts">
+      <a class="btn" href="#start">Start your free month</a>
+      <a class="btn line" href="https://ryrydev.com/client-demo/">Try the demo</a>
+    </div>
+    <p class="terms">Free setup. <span data-trial="cap">One month</span> free. Zero risk.</p>
+  </div>
+
+  <div class="sample">
+    <div class="pick" id="biz" role="group" aria-label="Kind of business"></div>
+    <div class="sheet">
+      <div class="who" id="who" role="group" aria-label="Whose view"></div>
+      <h2 id="say" aria-live="polite"></h2>
+      <dl id="figs"></dl>
+      <ul id="jobs"></ul>
+    </div>
+    <p class="fine">A made-up business with sample figures. Tick a job, or switch person.</p>
+  </div>
+</section>
+
+<section class="race">
+  <div class="wrap">
+    <h2>The weekly report, by hand and automatic</h2>
+    <p class="lede">Twelve exports from six systems, going into one sheet. Both start at the same moment.</p>
+    <div class="pair">
+      <figure id="hand">
+        <div class="stage" role="img" aria-label="A person copies twelve files into one sheet, one at a time">
+          <svg class="person" viewBox="0 0 200 170" aria-hidden="true">
+            <path d="M78 60q22-14 44 0l6 58H72z" fill="#ff8a73"/>
+            <circle cx="100" cy="40" r="18" fill="#c98f63"/>
+            <path d="M82 36q2-20 18-20t18 20q-8-8-18-8t-18 8z" fill="#1d0a1b"/>
+            <g class="arms" fill="none" stroke="#ff8a73" stroke-width="12" stroke-linecap="round"><path d="M80 72q-6 30 22 44"/><path d="M120 72q6 30-14 44"/></g>
+            <rect x="74" y="98" width="56" height="20" rx="3" fill="#f7dfe8"/>
+            <path d="M24 118h152v9H24zM36 127h8v38h-8zM156 127h8v38h-8z" fill="#8a5a80"/>
+          </svg>
+          <div class="target"></div>
+        </div>
+        <figcaption><b>By hand</b><span class="now" id="handNow"></span></figcaption>
+      </figure>
+      <figure id="auto">
+        <div class="stage" role="img" aria-label="Six systems fill the same sheet at once">
+          <div class="hub"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 19a14 14 0 0 1 24-3m0 13a14 14 0 0 1-24 3M37 8v9h-9M11 40v-9h9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="target"></div>
+        </div>
+        <figcaption><b>Automatic</b><span class="now" id="autoNow"></span></figcaption>
+      </figure>
+    </div>
+    <div class="foot"><button class="btn line light" id="replay" type="button">Play it again</button><p class="fine">An illustration, not a timing test.</p></div>
+  </div>
+</section>
+
+<section class="answers" id="answers">
+  <div class="wrap">
+    <div class="side">
+      <h2>What you’d otherwise have to go and find out</h2>
+      <p>Your page is built around the questions you ask most. These are common ones. Each answer shows which software it came from.</p>
+    </div>
+    <table>
+      <thead><tr><th scope="col">You ask</th><th scope="col">It looks in</th></tr></thead>
+      <tbody id="asks"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="offer" id="offer">
+  <div class="wrap">
+    <h2>What to expect, from first call to your decision</h2>
+    <p class="lede">You see it working with your own numbers for <span data-trial="low">one month</span> before you decide anything.</p>
+    <div class="flow">
+      <div class="track"><b>You pay nothing up to here</b></div>
+      <ol>
+        <li><h3>We talk</h3><p>You tell me what software you use and who needs a view. I tell you what can be connected and what it would cost each month if you keep it.</p></li>
+        <li><h3>I connect it</h3><p>You give me access to the software you want on the page. I set everything up and build your views.</p></li>
+        <li class="month"><h3>Your free month starts</h3><p>It counts from the day your software is connected, not the day you sign up. You open your page each morning.</p></li>
+        <li class="month"><h3>We check in after two weeks</h3><p>You tell me what’s useful, what’s missing and what’s in the way. I change it.</p></li>
+        <li class="end"><h3>You choose</h3>
+          <div class="fork"><p><b>Carry on</b> You pay the monthly price we agreed at the start.</p><p><b>Stop</b> You pay nothing. Your own software carries on as before.</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="questions" id="questions">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div class="qs">
+      <details open><summary>Do I have to change software?</summary><p>No. Your bookings, payments and accounts stay where they are, so there’s no big move and nothing new for your staff to learn. The page sits on top.</p></details>
+      <details><summary>What if some of my software can’t be connected?</summary><p>I check that first and tell you what can and can’t be connected before I build anything.</p></details>
+      <details><summary>What does it cost after the free month?</summary><p>It depends on what you need, mainly how much software you connect and how much of it goes on the page. You get a clear monthly price before the free month begins.</p></details>
+      <details><summary>Can each person see something different?</summary><p>Yes. The owner might open on money, the manager on today’s shifts. You decide who sees what.</p></details>
+      <details><summary>Is the demo a real business?</summary><p>No. The demo and the samples on this page are made-up businesses with sample figures, and nothing in them is connected to a real account.</p></details>
+      <details><summary>Who makes MorningBird?</summary><p>I do. I’m Ryan Triplett, and I design and build websites, iPhone apps and automations for small businesses. You can see more of my work at <a href="https://ryrydev.com/">ryrydev.com</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="start" id="start">
+  <div class="wrap">
+    <h2>Tell me what you run</h2>
+    <div>
+      <p class="lede">Send me three things: what your business does, the software you use, and who should have a view.</p>
+      <a class="btn" id="contact">Write to Ryan</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><span>MorningBird, by ryrydev</span><a href="https://ryrydev.com/client-demo/">Demo</a><a href="https://ryrydev.com/">More work</a></footer>
+
+<script src="content.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
