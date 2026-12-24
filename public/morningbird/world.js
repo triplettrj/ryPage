@@ -1,6 +1,6 @@
 /* The sphere. Thousands of points of light make a calm globe around one source, the dashboard. When something happens
    in a system, its own patch of the globe lights up with its name, and one light leaves that patch and glides in to the source.
-   Further down the page the same points gather into the MorningBird bird. Plain WebGL, no library: every point's place
+   Further down the page the same points gather into the MorningBird bird, which fills out until it is plump, its belly glowing. Plain WebGL, no library: every point's place
    is worked out on the graphics chip from the time, so the page itself has almost nothing to do. */
 {
 /* Each system owns a patch of the globe: [name, where round the edge its patch sits, in degrees from the right, how big] */
@@ -13,7 +13,7 @@ const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
 const VERTEX = `
 attribute vec4 a;   // -1 to -6 for a system's patch of the globe, 0 for the rest of it, 6 for the source, 7 for the far sky, 8-13 for the light each system sends, 14 for the extra points of the bird; then three random numbers
 attribute vec4 b;   // place in the bird (x, y), and two more random numbers
-uniform vec2 size, at; uniform float unit, dpr, t, turn, gather, bird, textEdge; uniform float sent[6]; uniform vec2 left[6];
+uniform vec2 size, at; uniform float unit, dpr, t, turn, gather, bird, fed, textEdge; uniform float sent[6]; uniform vec2 left[6];
 varying vec3 tint; varying float glow;
 const float TAU = 6.2831853, TRIP = 2.8;
 void main() {
@@ -47,10 +47,10 @@ void main() {
   }
   // the bird: every point of the globe and the source takes a place in it
   float join = max(step(a.x, 6.5), step(13.5, a.x)) * smoothstep(0., 1., clamp(bird * 1.7 - a.w * .7, 0., 1.));
-  float beat = sin(t * 1.5) * .07 * b.x * b.x;
-  vec2 perch = at + vec2(b.x * (1. - abs(beat) * .3), b.y - beat) * unit * 1.02 + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * 1.4;
+  float body = smoothstep(-.62, -.2, b.y), breath = sin(t * 1.2) * .012, belly = 1. - smoothstep(.1, .56, length(b.xy - vec2(0., .1)));
+  vec2 perch = at + vec2(b.x * (1. - body * (.3 - .3 * fed - breath)), b.y - body * breath * .4) * unit + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * 1.4;
   spot = mix(spot, perch, join);
-  light = mix(light * (1. - .6 * step(.01, bird) * step(a.x, 6.5) * bird), .5 + .6 * shine * b.z, join); dot = mix(dot, .5 + .35 * b.z, join);
+  light = mix(light * (1. - .6 * step(.01, bird) * step(a.x, 6.5) * bird), (.62 + .6 * shine * b.z) * (1. + .8 * belly * fed), join); dot = mix(dot, .55 + .35 * b.z, join);
   light *= mix(1., .16 + .84 * smoothstep(textEdge - 60., textEdge + 130., spot.x), step(1., textEdge));   // quiet behind the words
   glow = light;
   gl_Position = vec4(spot / size * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
@@ -70,7 +70,7 @@ function program(v, f) {
 const stars = gl && program(VERTEX, PIXEL), glow = stars && program(GLOW_V, GLOW_P);
 if (!glow) { world.classList.add('flat'); finale.classList.add('flat'); }
 else {
-  const U = {}; for (const n of ['size', 'at', 'unit', 'dpr', 't', 'turn', 'gather', 'bird', 'textEdge', 'sent', 'left']) U[n] = gl.getUniformLocation(stars, n);
+  const U = {}; for (const n of ['size', 'at', 'unit', 'dpr', 't', 'turn', 'gather', 'bird', 'fed', 'textEdge', 'sent', 'left']) U[n] = gl.getUniformLocation(stars, n);
   const G = {}; for (const n of ['size', 'at', 'reach', 'power']) G[n] = gl.getUniformLocation(glow, n);
 
   /* The points. The random numbers are seeded, so the still picture is the same every time */
@@ -86,7 +86,7 @@ else {
   };
   for (let i = 0; i < count + EXTRA; i++) {
     let x, y; do { x = rnd() * 100; y = rnd() * 100; } while (!pen.isPointInPath(shape, x, y));
-    data.set(i >= count ? [14, rnd(), rnd(), rnd(), (x - 50) / 50, (y - 52) / 50, rnd(), rnd()] : i >= count - TAIL * 6 ? [8 + i % 6, Math.floor((i - count + TAIL * 6) / 6) / TAIL, 0, 0, 0, 0, 0, 0] : [i < GLOBE ? 0 : i < GLOBE + CORE ? 6 : 7, rnd(), rnd(), rnd(), (x - 50) / 50, (y - 52) / 50, rnd(), rnd()], i * 8);
+    data.set(i >= count ? [14, rnd(), rnd(), rnd(), (x - 50) / 50, (y - 56) / 50, rnd(), rnd()] : i >= count - TAIL * 6 ? [8 + i % 6, Math.floor((i - count + TAIL * 6) / 6) / TAIL, 0, 0, 0, 0, 0, 0] : [i < GLOBE ? 0 : i < GLOBE + CORE ? 6 : 7, rnd(), rnd(), rnd(), (x - 50) / 50, (y - 56) / 50, rnd(), rnd()], i * 8);
     if (i < GLOBE) {
       const [, , lon, lat, , , , stray] = data.subarray(i * 8, i * 8 + 8), up = lat * 2 - 1, flat = Math.sqrt(1 - up * up), way = lon * Math.PI * 2, who = owner(Math.cos(way) * flat, up, Math.sin(way) * flat);
       if (who >= 0) { data[i * 8] = -1 - who; if (stray < .8 && Math.hypot(Math.cos(way) * flat, up) > .6) SYSTEMS[who].dots.push([way, up, flat]); }
@@ -97,7 +97,7 @@ else {
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
 
   let W = 0, H = 0, dpr = 1, at = [0, 0], unit = 1, edge = 0, home = world;
-  let t = 20, turn = 0, lean = 0, aim = 0, gather = still ? 1 : 0, bird = 0, paused = false, ticking = false, last = 0, next = 2.4, hit = 0, from = -1;
+  let t = 20, turn = 0, lean = 0, aim = 0, gather = still ? 1 : 0, bird = 0, fed = 0, paused = false, ticking = false, last = 0, next = 2.4, hit = 0, from = -1;
   const sent = new Float32Array(6).fill(-1), left = new Float32Array(12), TRIP = 2.8;
   const place = ([way, up, flat], spin) => { const near = .74 / (1 - .16 * Math.sin(way + spin) * flat); return [Math.cos(way + spin) * flat * near, up * near]; };
 
@@ -114,7 +114,7 @@ else {
       const words = document.querySelector('.pitch').getBoundingClientRect(), room = wide ? W - words.right : W;
       at = wide ? [words.right + room * .5, H * .5] : [W / 2, H * .5];
       unit = wide ? Math.min(room * .5, H * .52) : Math.min(W, H) * .48; edge = wide ? words.right : 0;
-    } else { at = wide ? [W * .72, H * .5] : [W / 2, H - W * .46]; unit = wide ? Math.min(W * .2, H * .62) : W * .4; edge = wide ? W * .44 : 0; }
+    } else { at = wide ? [W * .72, H * .5] : [W / 2, H - W * .46]; unit = wide ? Math.min(W * .19, H * .5) : W * .4; edge = wide ? W * .44 : 0; }
     draw();
   }
   function draw() {
@@ -122,11 +122,11 @@ else {
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(glow); gl.bindBuffer(gl.ARRAY_BUFFER, square); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(G.size, W, H); gl.uniform2f(G.at, ...at); gl.uniform1f(G.reach, unit * (.62 + .6 * bird));
-    gl.uniform1f(G.power, gather * gather * (1 - .75 * bird) * (.8 + .05 * Math.sin(t * 1.3) + .5 * hit)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(G.power, gather * gather * (1 - (.75 - .3 * fed) * bird) * (.8 + .05 * Math.sin(t * 1.3) + .5 * hit)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.useProgram(stars); gl.bindBuffer(gl.ARRAY_BUFFER, points); gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
     gl.uniform2f(U.size, W, H); gl.uniform2f(U.at, ...at); gl.uniform1f(U.unit, unit); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.t, t); gl.uniform1f(U.turn, spin);
-    gl.uniform1f(U.gather, gather); gl.uniform1f(U.bird, bird); gl.uniform1f(U.textEdge, edge); gl.uniform1fv(U.sent, sent); gl.uniform2fv(U.left, left);
+    gl.uniform1f(U.gather, gather); gl.uniform1f(U.bird, bird); gl.uniform1f(U.fed, still ? 1 : fed); gl.uniform1f(U.textEdge, edge); gl.uniform1fv(U.sent, sent); gl.uniform2fv(U.left, left);
     gl.drawArrays(gl.POINTS, 0, home === finale ? count + EXTRA : count);
     if (home !== world) return;
     [...tags.children].forEach((b, i) => {
@@ -141,7 +141,7 @@ else {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
     t += dt; turn = Math.sin(t * .24) * .06; lean += (aim - lean) * dt * 2.5; gather = Math.min(1, gather + dt / 1.8);
-    if (home === finale) { const r = finale.getBoundingClientRect(), to = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.min(r.height, innerHeight) * 1.7 - .55)); bird += Math.max(-dt * .8, Math.min(dt * .8, to - bird)); }   // and gathers the bird
+    if (home === finale) { const r = finale.getBoundingClientRect(), to = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.min(r.height, innerHeight) * 1.7 - .55)); bird += Math.max(-dt * .8, Math.min(dt * .8, to - bird)); fed += ((bird > .75 ? 1 : 0) - fed) * dt * 1.1; }   // and gathers the bird, which then fills out as it is fed
     hit = Math.max(0, hit - dt * 1.6);
     for (let i = 0; i < 6; i++) if (sent[i] >= 0) { const was = sent[i]; sent[i] += dt; if (was < TRIP && sent[i] >= TRIP) hit = 1; if (sent[i] > TRIP + 1) sent[i] = -1; }
     if (home === world && sent.every(x => x < 0 || x >= TRIP) && (next -= dt) < 0) {          // one light at a time, each from another system
