@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sleep apnea check</title>
+<meta name="description" content="See what happens in your throat when breathing stops in sleep, take a two-minute check, and record a night of snoring to show your doctor.">
+<link rel="canonical" href="https://ryrydev.com/sleep-apnea/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Sleep apnea check">
+<meta property="og:description" content="Two minutes to find out if you should ask for a sleep test.">
+<meta property="og:url" content="https://ryrydev.com/sleep-apnea/">
+<meta property="og:image" content="https://ryrydev.com/sleep-apnea/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06171c">
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#check">Skip to the check</a>
+<header class="top">
+  <a class="mark" href="#top">Sleep apnea check</a>
+  <nav><a href="#record">Record<span> a night</span></a><a class="btn small" href="#check"><span>Take the check</span><span class="short">Check</span></a></nav>
+</header>
+
+<main id="top">
+<section class="story" id="story" aria-label="What happens in sleep apnea">
+  <div class="stage">
+    <canvas id="throat" role="img" aria-label="A side view of someone asleep on their back. Air flows through the nose and down the throat, until the tongue and soft palate fall back and block it."></canvas>
+    <div class="words">
+      <div class="say" data-in="-1" data-out=".12"><h1>Do you stop breathing in your sleep?</h1><p>Most people who do never see it happen. Scroll to watch, then take a two-minute check.</p></div>
+      <div class="say" data-in=".17" data-out=".31"><h2>Asleep, your throat relaxes.</h2><p>The tongue and soft palate sag backward. The air has less room, so it rattles past them. That’s a snore.</p></div>
+      <div class="say" data-in=".36" data-out=".46"><h2>Sometimes it shuts.</h2><p>Your chest keeps pulling, but no air gets through.</p></div>
+      <div class="say count" data-in=".49" data-out=".69"><h2><b id="secs">0</b> seconds without air</h2><p id="ten">At 10 seconds, it counts as an apnea.</p></div>
+      <div class="say" data-in=".73" data-out=".87"><h2>You gasp, and sleep on.</h2><p>Your brain half wakes you to open the throat. In the morning you may only feel tired.</p></div>
+    </div>
+    <p class="hint" id="hint" aria-hidden="true">Scroll</p>
+  </div>
+</section>
+
+<section class="hour" id="hour">
+  <div class="held">
+    <h2>Then it happens again.</h2>
+    <p class="big"><b id="times">0</b><span>pauses in one hour of sleep</span></p>
+    <div class="night" id="night" role="img" aria-label="Sixty minutes of sleep, with thirty of them marked as holding a pause in breathing"></div>
+    <ol class="grades" id="grades">
+      <li data-from="5"><b>5</b> an hour is where mild sleep apnea starts</li>
+      <li data-from="15"><b>15</b> is moderate</li>
+      <li data-from="30"><b>30</b> is severe</li>
+    </ol>
+    <p class="fine">Sleep tests count full pauses and very shallow breaths together.</p>
+  </div>
+</section>
+
+<section class="check" id="check">
+  <div class="intro">
+    <h2>Should you get tested?</h2>
+    <p>Answer a few questions about your body and your sleep. You’ll get a risk score and a page to show your doctor.</p>
+    <p class="fine">This is a screening tool for adults. It can’t diagnose sleep apnea or rule it out. Only a sleep test can. Your answers stay on this page: they aren’t saved or sent anywhere.</p>
+  </div>
+
+  <form id="form" novalidate>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <p class="fine" id="count" aria-live="polite"></p>
+
+    <fieldset class="step"><legend tabindex="-1">How old are you?</legend>
+      <label class="unit" for="age"><input id="age" inputmode="numeric" maxlength="3" autocomplete="off"><span>years</span></label>
+    </fieldset>
+
+    <fieldset class="step"><legend tabindex="-1">What sex were you assigned at birth?</legend>
+      <p class="why">The score was worked out using these two groups.</p>
+      <div class="opts"><label><input type="radio" name="sex" id="sex-f" value="female"><span>Female</span></label><label><input type="radio" name="sex" id="sex-m" value="male"><span>Male</span></label></div>
+    </fieldset>
+
+    <fieldset class="step"><legend tabindex="-1">How tall are you, and what do you weigh?</legend>
+      <div class="switch" data-units><button type="button" data-u="us" aria-pressed="true">Feet and pounds</button><button type="button" data-u="metric" aria-pressed="false">Metric</button></div>
+      <div class="units" data-for="us">
+        <label class="unit" for="ft"><input id="ft" inputmode="numeric" maxlength="1" autocomplete="off"><span>ft</span></label>
+        <label class="unit" for="inch"><input id="inch" inputmode="decimal" maxlength="4" autocomplete="off"><span>in</span></label>
+        <label class="unit" for="lb"><input id="lb" inputmode="decimal" maxlength="5" autocomplete="off"><span>lb</span></label>
+      </div>
+      <div class="units" data-for="metric" hidden>
+        <label class="unit" for="cm"><input id="cm" inputmode="decimal" maxlength="5" autocomplete="off"><span>cm</span></label>
+        <label class="unit" for="kg"><input id="kg" inputmode="decimal" maxlength="5" autocomplete="off"><span>kg</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="step"><legend tabindex="-1">How big around is your neck?</legend>
+      <p class="why">Wrap a tape measure, or a string you then measure, around the middle of your neck at the Adam’s apple. Keep it snug, not tight.</p>
+      <label class="unit" for="neck-us" data-for="us"><input id="neck-us" inputmode="decimal" maxlength="5" autocomplete="off"><span>in</span></label>
+      <label class="unit" for="neck-cm" data-for="metric" hidden><input id="neck-cm" inputmode="decimal" maxlength="5" autocomplete="off"><span>cm</span></label>
+      <div class="opts"><label><input type="checkbox" id="neck-no"><span>I can’t measure it now</span></label></div>
+    </fieldset>
+
+    <fieldset class="step"><legend tabindex="-1">Do you snore?</legend>
+      <p class="why" id="heard" hidden></p>
+      <div class="opts tall">
+        <label><input type="radio" name="snore" id="sn-0" value="no"><span>No</span></label>
+        <label><input type="radio" name="snore" id="sn-1" value="yes"><span>Yes</span></label>
+        <label><input type="radio" name="snore" id="sn-2" value="loud"><span>Yes, loudly on most nights</span></label>
+        <label><input type="radio" name="snore" id="sn-3" value="unknown"><span>I don’t know</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="step"><legend tabindex="-1">Do any of these sound like you?</legend>
+      <p class="why">Tick all that fit. If you share a room, ask the other person about the first one.</p>
+      <div class="opts tall" id="signs"></div>
+    </fieldset>
+
+    <fieldset class="step"><legend tabindex="-1">Have you been told you have any of these?</legend>
+      <p class="why">They don’t change your score. They change which sleep test is right for you.</p>
+      <div class="opts tall" id="past"></div>
+    </fieldset>
+
+    <p class="err" id="err" role="alert"></p>
+    <div class="acts"><button type="button" class="btn line" id="back">Back</button><button type="submit" class="btn" id="next">Next</button></div>
+  </form>
+
+  <div class="result" id="result" hidden></div>
+</section>
+
+<section class="record" id="record">
+  <div class="intro">
+    <h2>Record a night</h2>
+    <p>Leave your phone by the bed. It listens for snores, measures how often and how long you snore, and marks the gaps where the sound stops for 10 seconds or more.</p>
+  </div>
+  <div class="setup">
+    <ol>
+      <li><b>Plug the phone in.</b> The screen stays on all night, very dim.</li>
+      <li><b>Leave this page open.</b> A website can’t hear anything once the phone locks or you switch apps.</li>
+      <li><b>Put it an arm’s length away,</b> face up, microphone toward you. Turn on Do Not Disturb.</li>
+      <li><b>Tell anyone in the room.</b> Their snores and voices can be picked up and counted too.</li>
+    </ol>
+    <p class="fine">The sound is worked out on your phone and never sent. It isn’t kept, except for up to 12 short clips of your loudest snores and longest gaps. They stay in this browser until you delete them.</p>
+    <p class="err" id="rec-err" role="alert"></p>
+    <div class="acts"><button type="button" class="btn" id="start">Start listening</button><button type="button" class="btn line" id="sample">See a sample report</button></div>
+  </div>
+  <div class="past" id="nights" hidden></div>
+  <div class="report" id="report" hidden></div>
+</section>
+
+<section class="tests">
+  <h2>How sleep apnea is diagnosed</h2>
+  <div class="two">
+    <div><h3>Home sleep test</h3><p>You wear a small kit for a night in your own bed. It suits many adults who have clear signs and no serious heart, lung or nerve condition.</p></div>
+    <div><h3>Night in a sleep lab</h3><p>Sensors track your brain, breathing, heart and movement. This is the standard test, and the next step if a home test finds nothing but the signs are there.</p></div>
+  </div>
+  <div class="ahi">
+    <h3>The number a sleep test gives you</h3>
+    <p>It’s called the apnea-hypopnea index, or AHI. It counts how many times an hour you stop breathing for at least 10 seconds, or breathe too shallowly.</p>
+    <dl><div style="flex:5"><dt>Normal</dt><dd>under 5</dd></div><div style="flex:10"><dt>Mild</dt><dd>5 to under 15</dd></div><div style="flex:15"><dt>Moderate</dt><dd>15 to under 30</dd></div><div style="flex:18"><dt>Severe</dt><dd>30 or more</dd></div></dl>
+    <p>The recording on this page counts quiet gaps in snoring, which is a different thing. Only a sleep test can give you an AHI.</p>
+  </div>
+  <p>A clinician reads the test and makes the diagnosis. Sleep apnea is treatable.</p>
+</section>
+
+<section class="about">
+  <h2>What’s behind the score</h2>
+  <p>The points come from the NoSAS score, published in 2016 and tested in groups in Switzerland and Brazil. Eight points or more out of 17 means a higher chance of sleep apnea.</p>
+  <p>It misses people. In one sleep clinic in Beijing, it flagged about 71 of every 100 patients who had sleep apnea, and also about 38 of every 100 who didn’t. That’s why this page asks about symptoms too, and why a low score isn’t an all-clear.</p>
+  <h3>What the recording can and can’t show</h3>
+  <p>The page listens between 80 and 300 Hz, finds sounds that stand out from the room, and keeps those that repeat at the pace of breathing. Counting gaps of 10 to 100 seconds between snores comes from a study in Brazil, where the count rose and fell with the results of a full sleep test. It had only 17 patients.</p>
+  <p>This version hasn’t been tested against a sleep test. A microphone can’t measure airflow or oxygen, so it can miss pauses and count some that weren’t.</p>
+  <h3>Sources</h3>
+  <ul>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/27321086/">The NoSAS score: derivation and validation</a>, Lancet Respiratory Medicine, 2016</li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6977329">NoSAS in a sleep clinic</a>, 2020</li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5337595">Guideline on diagnostic testing for sleep apnea</a>, American Academy of Sleep Medicine, 2017</li>
+    <li><a href="https://arxiv.org/abs/1208.2242">Dynamics of snoring sounds and sleep apnea</a>, Alencar and others, 2013</li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9450794/">Computerized analysis of snoring in sleep apnea</a></li>
+    <li><a href="https://www.nhlbi.nih.gov/health/sleep-apnea/symptoms">Sleep apnea symptoms</a>, National Heart, Lung, and Blood Institute</li>
+    <li><a href="https://my.clevelandclinic.org/health/articles/apnea-hypopnea-index-ahi">Pauses per hour, explained</a>, Cleveland Clinic</li>
+  </ul>
+  <p class="fine">This page has not been reviewed by a clinician or a medical regulator. It gives general information and is not medical advice. Made by <a href="../">Ryan Triplett</a>.</p>
+</section>
+</main>
+<dialog class="live" id="live" aria-label="Listening">
+  <div id="live-in">
+    <p class="time" id="live-time"></p>
+    <p id="live-count"></p>
+    <div class="level" aria-hidden="true"><i id="live-level"></i></div>
+    <p id="live-lock" hidden>This phone won’t keep the screen on by itself. Set Auto-Lock to Never in its display settings for tonight, and turn off Low Power Mode.</p>
+    <p id="live-note" role="status"></p>
+    <button type="button" id="stop">Stop and see the report</button>
+  </div>
+</dialog>
+<script src="score.js"></script>
+<script src="throat.js"></script>
+<script src="snore.js"></script>
+<script src="record.js"></script>
+<script src="check.js"></script>
+</body>
+</html>
