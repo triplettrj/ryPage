@@ -293,3 +293,12 @@ main>section:not(.hero)::before{content:"";position:absolute;z-index:-1;inset:0;
 @keyframes frame{18%{border-color:var(--leaf);box-shadow:0 0 0 1px var(--leaf),0 0 44px rgb(180 239 196/.4)}}
 @keyframes edge{18%{border-color:var(--leaf)}}
 @media(prefers-reduced-motion:reduce){#tags button{opacity:1}html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* the privacy and terms pages */
+.legal{max-width:820px;margin:auto;padding:clamp(32px,5vw,64px) 20px clamp(56px,6vw,84px)}
+.legal h1{font-size:clamp(40px,4.7vw,60px)}.legal .lede{margin:16px 0 10px}.legal h2{font-size:clamp(24px,2.2vw,30px);line-height:1.2}
+.legal .short{margin:36px 0 12px;padding:clamp(20px,2.6vw,32px);border:1px solid var(--leaf);border-radius:16px;background:var(--panel)}
+.legal .parts section{padding:30px 0;border-top:1px solid var(--line)}.legal .parts section:first-child{border-top:0}
+.legal :is(.parts p,li){margin-top:12px;color:var(--soft);max-width:68ch;text-wrap:pretty}.legal .short li{color:var(--ink)}
+.legal li{position:relative;padding-left:24px}.legal li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--leaf)}
+.legal a:not(.btn){color:var(--leaf);overflow-wrap:anywhere}
