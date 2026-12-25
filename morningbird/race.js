@@ -46,7 +46,8 @@ const COMING = [[.5, 4], [.9, 3], [1.3, 2], [1.7, 1], [2.1, 0], [3.9, 4], [4.9, 
 const spot = i => [20 + (i * 7 % 5 - 2) * .8, DESK - TALL / 2 - .3 - i * (TALL + .5)], lean = i => (i * 11 % 7 - 3) * .018;
 const takes = TAKEN.map((_, i) => BEGIN + (i + .22) * TURN);
 const pileAt = t => { const pile = []; for (const [, kind] of [...COMING.filter(c => c[0] <= t), ...takes.filter(x => x <= t).map(x => [x, -1])].sort((a, b) => a[0] - b[0])) kind < 0 ? pile.pop() : pile.push(kind); return pile; };
-const SKIN = '#d79f7b', SHADE = '#b97f5e', HAIR = '#7a4f3a', WOOL = '#4f7f86', WOOL2 = '#3d666d', DARK = '#3a231a';
+/* greys only: the person has no color, the cards and the bird do */
+const SKIN = '#cfcfcf', SHADE = '#9c9c9c', HAIR = '#5e5e5e', WOOL = '#7d7d7d', WOOL2 = '#626262', TRIM = '#a3a3a3', DARK = '#1d1d1d';
 const shape = (pen, fill, path) => { pen.fillStyle = fill; pen.beginPath(); path(pen); pen.fill(); };
 const line = (pen, colour, width, path) => { pen.strokeStyle = colour; pen.lineWidth = width; pen.lineCap = pen.lineJoin = 'round'; pen.beginPath(); path(pen); pen.stroke(); };
 /* a head about 20 wide and 25 high, its chin at 0, 0. look: -1 to the pile, 1 to the page; tired: 0 to 1 */
@@ -60,10 +61,10 @@ function face(pen, look, tired, blink) {
     line(pen, DARK, .75, p => { p.moveTo(x + d * 2.4, low - 3.1 - tired * .9); p.lineTo(x + d * 5.6, low - 2.9 + tired * .7); });                     // brows
     if (tired > .5 || blink) line(pen, DARK, .7, p => { p.moveTo(x + d * 2.6, low); p.quadraticCurveTo(x + d * 4, low + 1, x + d * 5.4, low); });
     else shape(pen, DARK, p => { p.ellipse(x + d * 4 + look * .5, low + .2, .95, 1.15, 0, 0, 7); });
-    if (tired > 0) line(pen, `rgba(140,85,60,${.7 * tired})`, .45, p => { p.moveTo(x + d * 2.9, low + 2.1); p.quadraticCurveTo(x + d * 4.1, low + 2.8, x + d * 5.2, low + 2); });
+    if (tired > 0) line(pen, `rgba(80,80,80,${.7 * tired})`, .45, p => { p.moveTo(x + d * 2.9, low + 2.1); p.quadraticCurveTo(x + d * 4.1, low + 2.8, x + d * 5.2, low + 2); });
   }
   line(pen, SHADE, .7, p => { p.moveTo(x * 1.25, -8.6); p.quadraticCurveTo(x * 1.25 + 1.3, -6.6, x * 1.25 - .2, -6.2); });
-  line(pen, '#8c4a3a', .75, p => { p.moveTo(x - 1.9, -3.4 + tired * .5); p.quadraticCurveTo(x, -3.2 - tired * 1.1, x + 1.9, -3.4 + tired * .5); });
+  line(pen, '#4a4a4a', .75, p => { p.moveTo(x - 1.9, -3.4 + tired * .5); p.quadraticCurveTo(x, -3.2 - tired * 1.1, x + 1.9, -3.4 + tired * .5); });
 }
 /* a sleeve bent at the elbow, and the hand at the end of it */
 function arm(pen, s, el, h, side) {
@@ -75,7 +76,7 @@ function arm(pen, s, el, h, side) {
   line(pen, SHADE, .3, p => { for (const y of [-1.2, 0, 1.2]) { p.moveTo(2.8, y); p.lineTo(5, y); } });
   pen.restore();
   line(pen, WOOL2, 9.6, sleeve); line(pen, WOOL, 8.4, sleeve);
-  line(pen, '#6b9ca2', 2.2, p => { p.moveTo(cuff[0] + Math.sin(way) * 3.2, cuff[1] - Math.cos(way) * 3.2); p.lineTo(cuff[0] - Math.sin(way) * 3.2, cuff[1] + Math.cos(way) * 3.2); });
+  line(pen, TRIM, 2.2, p => { p.moveTo(cuff[0] + Math.sin(way) * 3.2, cuff[1] - Math.cos(way) * 3.2); p.lineTo(cuff[0] - Math.sin(way) * 3.2, cuff[1] + Math.cos(way) * 3.2); });
 }
 function person(t, life) {
   const { pen, W, unit, dpr } = L; if (!W) return;
@@ -97,7 +98,7 @@ function person(t, life) {
   shape(pen, '#16241b', p => { p.roundRect(58, 50, 44, 42, 8); });
   shape(pen, WOOL, p => { p.moveTo(60, 90); p.bezierCurveTo(60, 80, 57, 70, 59, 63 + sag); p.bezierCurveTo(61, 57 + sag, 68, 56 + sag + breath, 73, 54.5 + sag + breath); p.lineTo(87, 54.5 + sag + breath); p.bezierCurveTo(92, 56 + sag + breath, 99, 57 + sag, 101, 63 + sag); p.bezierCurveTo(103, 70, 100, 80, 100, 90); });
   shape(pen, SHADE, p => { p.moveTo(75.4, 46 + sag); p.lineTo(84.6, 46 + sag); p.lineTo(85.4, 55.4 + sag + breath); p.quadraticCurveTo(80, 60 + sag + breath, 74.6, 55.4 + sag + breath); });
-  line(pen, '#6b9ca2', 1.7, p => { p.moveTo(73.6, 54.8 + sag + breath); p.quadraticCurveTo(80, 61.6 + sag + breath, 86.4, 54.8 + sag + breath); });
+  line(pen, TRIM, 1.7, p => { p.moveTo(73.6, 54.8 + sag + breath); p.quadraticCurveTo(80, 61.6 + sag + breath, 86.4, 54.8 + sag + breath); });
   pen.save(); pen.translate(80 + look * 1.2 + tired * 1.2, 51 + sag + breath + Math.abs(look) * .6); pen.rotate(look * .05 + tired * .16); face(pen, look, tired, life % 4.3 < .13); pen.restore();
 
   /* the desk, the pile, and what is still falling onto it */
