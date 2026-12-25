@@ -96,6 +96,11 @@ const PIXEL = `precision mediump float; varying vec3 tint; varying float glow;
 void main() { float d = length(gl_PointCoord - .5) * 2.; float k = max(0., 1. - d); gl_FragColor = vec4(tint * glow * (k * k * 1.1 + smoothstep(.5, .1, d) * .7), 1.); }`;
 const GLOW_V = `attribute vec2 a; uniform vec2 size, at; uniform float reach; varying vec2 v; void main() { v = a; gl_Position = vec4((at + a * reach) / size * vec2(2., -2.) + vec2(-1., 1.), 0., 1.); }`;
 const GLOW_P = `precision mediump float; varying vec2 v; uniform float power; void main() { float d = length(v), k = max(0., 1. - d); float g = (.02 / (d * d + .02)) * k * .62 + k * k * k * .16; gl_FragColor = vec4(mix(vec3(.32, .85, .5), vec3(.94, 1., .96), g) * g * power, 1.); }`;
+/* a faint sunrise behind the bird at the end: wide and low, brightest along the line it sits on. The grain keeps the fade smooth */
+const SUN_P = `precision mediump float; varying vec2 v; uniform float power; void main() {
+  float up = -v.y + .1, side = exp(-v.x * v.x * 4.5) * (1. - v.x * v.x), k = up > 0. ? .38 * exp(-up * 3.2) + .62 * exp(-up * 15.) : exp(-up * up * 900.);
+  float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5;
+  gl_FragColor = vec4(max(vec3(0.), mix(vec3(1., .3, .2), vec3(1., .66, .55), k) * side * k * smoothstep(1., .6, abs(v.y)) * power + grain * .008 * step(.001, power * side * k)), 1.); }`;
 
 function program(v, f) {
   const p = gl.createProgram();
@@ -103,11 +108,11 @@ function program(v, f) {
   gl.bindAttribLocation(p, 0, 'a'); gl.bindAttribLocation(p, 1, 'b'); gl.bindAttribLocation(p, 2, 'c'); gl.linkProgram(p);
   return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
 }
-const stars = gl && program(VERTEX, PIXEL), glow = stars && program(GLOW_V, GLOW_P);
-if (!glow) { world.classList.add('flat'); finale.classList.add('flat'); }
+const stars = gl && program(VERTEX, PIXEL), glow = stars && program(GLOW_V, GLOW_P), sun = glow && program(GLOW_V, SUN_P);
+if (!sun) { world.classList.add('flat'); finale.classList.add('flat'); }
 else {
   const U = {}; for (const n of ['size', 'at', 'pull', 'pose', 'unit', 'dpr', 't', 'turn', 'tilt', 'gather', 'bird', 'fed', 'since', 'textEdge', 'pulse', 'gain', 'live', 'sent', 'left']) U[n] = gl.getUniformLocation(stars, n);
-  const G = {}; for (const n of ['size', 'at', 'reach', 'power']) G[n] = gl.getUniformLocation(glow, n);
+  const G = {}, D = {}; for (const n of ['size', 'at', 'reach', 'power']) { G[n] = gl.getUniformLocation(glow, n); D[n] = gl.getUniformLocation(sun, n); }
 
   /* The points. The random numbers are seeded, so the still picture is the same every time */
   const small = Math.min(innerWidth, innerHeight) < 700, GLOBE = small ? 5400 : 9000, CORE = small ? 5200 : 9500, SKY = small ? 220 : 620, TAIL = 44, EXTRA = small ? 4200 : 9200, SWIRL = small ? 2000 : 6500, FALL = 10, FALLING = 18 * FALL;   // the bird is made of finer points, so it takes more of them
@@ -199,6 +204,7 @@ else {
     gl.useProgram(glow); gl.bindBuffer(gl.ARRAY_BUFFER, square); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(G.size, W, H); gl.uniform2f(G.at, ...at); gl.uniform1f(G.reach, unit * (.62 + .6 * bird));
     gl.uniform1f(G.power, gather * gather * (here ? .16 + .5 * pulse : 1 - (.75 - .3 * fed) * bird) * (.8 + .05 * Math.sin(t * 1.3) + (.5 + 1.6 * bird) * hit + 1.5 * bird * pulse + (since < 0 ? 0 : 1.6 * Math.min(1, since / .14) * Math.exp(-2.4 * Math.max(0, since - .14))))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (home === finale && bird > .01) { gl.useProgram(sun); gl.uniform2f(D.size, W, H); gl.uniform2f(D.at, at[0], at[1] + unit * .72); gl.uniform1f(D.reach, unit * 2.3); gl.uniform1f(D.power, .6 * bird * (.55 + .45 * fed)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     gl.useProgram(stars); gl.bindBuffer(gl.ARRAY_BUFFER, points); gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
     gl.bindBuffer(gl.ARRAY_BUFFER, bodies); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
