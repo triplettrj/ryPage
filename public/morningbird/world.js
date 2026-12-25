@@ -1,6 +1,6 @@
 /* The sphere. Thousands of points of light make a calm globe around one source, a small MorningBird. When something happens
    in a system, its own patch of the globe lights up with its name, and one light leaves that patch and glides in to the source.
-   Further down the page the same points gather into the MorningBird bird, which fills out until it is plump, its belly glowing, under a sky that swirls round it. Plain WebGL, no library: every point's place
+   Further down the page the same points gather into the MorningBird bird, plump from the start, its belly glowing once it has been fed, under a sky that swirls round it. Plain WebGL, no library: every point's place
    is worked out on the graphics chip from the time, so the page itself has almost nothing to do. */
 {
 /* Each system owns a patch of the globe: [name, where round the edge its patch sits, in degrees from the right, how big] */
@@ -56,7 +56,7 @@ void main() {
   float join = max(step(a.x, 6.5), step(13.5, a.x) * step(a.x, 14.5)) * smoothstep(0., 1., clamp(bird * 1.7 - a.w * .7, 0., 1.));
   float body = smoothstep(-.62, -.2, b.y), breath = sin(t * 1.2) * .012, belly = 1. - smoothstep(.1, .56, length(b.xy - vec2(0., .1)));
   float surge = since < 0. ? 0. : smoothstep(0., .14, since) * exp(-2.4 * max(0., since - .14));      // the light going in: one soft swell
-  vec2 perch = at + vec2(b.x * (1. - body * (.3 - (.3 + .1 * surge + .03 * pulse) * fed - breath)), b.y - body * breath * .4) * unit + pull * 7. + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * 1.4;
+  vec2 perch = at + vec2(b.x * (1. - body * (.03 - (.03 + .1 * surge + .03 * pulse) * fed - breath)), b.y - body * breath * .4) * unit + pull * 7. + vec2(sin(t * .9 + a.y * 50.), cos(t * .8 + a.z * 50.)) * 1.4;
   spot = mix(spot, perch, join);
   light = mix(light * (1. - .6 * step(.01, bird) * step(a.x, 6.5) * bird), (.62 + .6 * shine * b.z) * (1. + .8 * belly * fed + (.7 + 1.6 * belly) * surge + (.3 + 1.3 * belly) * pulse), join); dot = mix(dot, .55 + .35 * b.z + .25 * surge + .14 * pulse * (.4 + belly), join);
   if (a.x > 13.5 && a.x < 14.5 && a.y < .4 && since >= 0.) {         // some of the points are thrown out, fade away, and quietly come back
@@ -175,7 +175,7 @@ else {
     requestAnimationFrame(frame); PACE.beat(now);
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
     t += dt; turn = Math.sin(t * .3) * .16; lean += (aim - lean) * dt * 2.5; tilt += (nod - tilt) * dt * 2.5; pull = pull.map((p, i) => p + (mouse[i] - p) * dt * 2.5); gather = Math.min(1, gather + dt / 1.8);
-    if (home === finale) { const r = finale.getBoundingClientRect(), to = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.min(r.height, innerHeight) * 1.7 - .55)); bird += Math.max(-dt * .8, Math.min(dt * .8, to - bird)); fed += ((full ? 1 : 0) - fed) * dt * 2.4; if (since >= 0 && (since += dt) > 4) since = -1; }   // and gathers the bird, which fills out once it is fed
+    if (home === finale) { const r = finale.getBoundingClientRect(), to = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.min(r.height, innerHeight) * 1.7 - .55)); bird += Math.max(-dt * .8, Math.min(dt * .8, to - bird)); fed += ((full ? 1 : 0) - fed) * dt * 2.4; if (since >= 0 && (since += dt) > 4) since = -1; }   // and gathers the bird, which lights up once it is fed
     if (home === finale && bird > .8 && landings(t - dt, t)) beat();
     kick *= Math.exp(-2.6 * dt); pulse += (kick - pulse) * (1 - Math.exp(-13 * dt)); hit = Math.max(0, hit - dt * 1.6);
     for (let i = 0; i < 6; i++) if (sent[i] >= 0) { const was = sent[i]; sent[i] += dt; if (was < TRIP && sent[i] >= TRIP) hit = 1; if (sent[i] > TRIP + 1) sent[i] = -1; }
