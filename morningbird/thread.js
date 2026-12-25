@@ -23,7 +23,7 @@ function hold() {
   for (const h of holds) {
     const c = getComputedStyle(h.wrap), above = parseFloat(c.paddingTop), free = all - bar - (h.wrap.offsetHeight - above - parseFloat(c.paddingBottom)), pause = h.e.matches('.questions'),
       rest = Math.round(pause ? bar - above + Math.min(40, free - 24) : bar + free * .4 - above);      // the questions always pause: if an open answer makes them too tall, they do so once their end is on screen
-    h.long = still || !pen || free < 30 && !pause ? 0 : Math.round(all * (innerWidth <= 900 && h.e.matches('.race') ? 3.6 : h.screens));
+    h.long = still || !pen || free < 30 && !pause ? 0 : Math.round(all * h.screens);
     h.e.classList.toggle('held', h.long > 0);
     for (const [k, v] of [['--hold', h.long], ['--rest', rest], ['--land', rest - pad]]) if (h.long) h.e.style.setProperty(k, v + 'px'); else h.e.style.removeProperty(k);
     h.rest = rest;
@@ -84,7 +84,6 @@ function plan() {
   /* what each section keeps unlit until the light is level with it, or until it is on screen if that comes first: nothing in view waits */
   const level = y => path.find(p => p.y >= y)?.s ?? path.at(-1).s;
   for (const e of document.querySelectorAll('#biz,.sheet,#who,#say,#figs,#jobs,.see .fine,#events,#hand,.track,.qs details,.spread li,.shot,.get li,.kinds li,.both>div,.safe dl div,.photo')) { const r = box(e); marks.push({ e, name: 'shown', s: Math.min(level(r.t + Math.min(26, (r.b - r.t) / 2)), r.t - .92 * H) }); }
-  if (holds[1].long) marks.find(m => m.name === 'shown' && m.e.id === 'hand').s = box($('hand')).t - .92 * H;      // race.js brings in the other half when its turn comes
   for (const e of $('answers').querySelectorAll('tr')) { const s = box(e).t - .92 * H; marks.push({ e, name: 'shown', s }); if (e.parentNode === $('asks')) marks.push({ e, name: 'on', s: s + 10 }); }
   for (const m of marks.filter(m => m.e.matches('#chain li,.flow li'))) marks.push({ e: m.e, name: 'shown', s: m.s });
   const note = document.querySelector('.trace .fine'); marks.push({ e: note, name: 'shown', s: marks.findLast(m => m.e.parentNode === $('chain')).s + 20 });
