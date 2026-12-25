@@ -221,6 +221,15 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 @media (max-width:860px){.tr-grid{grid-template-columns:minmax(0,1fr);gap:32px}.tr-demo{padding:16px}.tr-tree{grid-template-columns:minmax(0,1fr);padding:20px 16px}}
 @media (prefers-reduced-motion:reduce){.tr-in{animation:none}}
 </style>
+<link rel="stylesheet" href="motion.css?v=1">
+<script>
+/* Scroll scenes only run when the visitor allows motion and a held scene fits the window. */
+(function () {
+  var q = window.ndMotion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 520px)');
+  var set = function () { document.documentElement.classList.toggle('mo', q.matches); };
+  set(); if (q.addEventListener) q.addEventListener('change', set);
+})();
+</script>
 </head>
 <body>
 <div style="min-height: 100vh; background: #FFFFFF; color: #0B1F3A; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.55; overflow-x: clip">
@@ -296,6 +305,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 
         <!-- Product UI floating across the band's angled edge -->
         <div class="hero-ui" aria-hidden="true" style="position: relative; height: 640px; perspective: 1400px">
+          <div class="hero-turn">
           <div class="float" style="position: absolute; top: 96px; left: 20px; right: 0">
             <div style="background: #FFFFFF; border-radius: 12px; box-shadow: 0 50px 100px -20px rgba(30,60,130,.35), 0 30px 60px -30px rgba(0,0,0,.4); overflow: hidden">
               <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #E6ECF5">
@@ -330,16 +340,64 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
               <div style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; padding: 8px; background: #DDF6EC; color: #0B6B4C; font-weight: 600; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Sent to your team</div>
             </div>
           </div>
+          </div>
         </div>
       </div>
     </div>
   </header>
 
+  <!-- Scene: everyone writes at once, Juno sorts the chats into lanes, the lanes become one inbox. Moved by motion.js. -->
+  <section class="rush scene" id="rush" aria-label="A busy evening, sorted">
+    <div class="stage-pin">
+      <div class="rush-night" aria-hidden="true"></div>
+      <div class="rush-say">
+        <div><h2 class="big d">It’s 22:41. Everyone writes at once.</h2></div>
+        <div><p class="big d">Juno puts each chat in its lane.</p></div>
+        <div><p class="big d">You open one inbox.</p></div>
+      </div>
+      <ul class="rush-lanes">
+        <li class="rush-win" aria-hidden="true">
+          <div class="win-bar"><b>Inbox</b><span class="lanetag" style="background: #E6EFFF; color: #1550CC">All</span><span class="lanetag" style="background: #FFF1D6; color: #7A4F00">Needs a person</span></div>
+          <div class="win-chat">
+            <b>Kenji</b>
+            <div class="b in">Price for 10 tables for our café?</div>
+            <div class="need"><b>Juno collected the details</b><dl><dt>Quantity</dt><dd>10 oak tables</dd><dt>Needed by</dt><dd>the 20th</dd><dt>Deliver to</dt><dd>Chiang Mai</dd></dl></div>
+            <div class="sug"><b>Suggested reply</b><p>For 10 tables it’s ฿2,150 each with free delivery, there by the 18th.</p><span class="btn p" style="min-height: 40px; font-size: 14px">Send as Mai</span></div>
+          </div>
+        </li>
+        <li style="--c: #1E6BFF"><div class="lane-h">Sales</div><ul>
+          <li class="msg" data-lane="0" data-sm data-row="1"><span class="ch" style="background: #06A847" role="img" aria-label="LINE">L</span><div><b>Nicha</b><span class="t">Is size M back in stock?</span></div><span class="st" role="img" aria-label="Juno replied"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></li>
+          <li class="msg you" data-lane="0" data-sm data-row="0"><span class="ch" style="background: #0A6FE0" role="img" aria-label="Messenger">M</span><div><b>Kenji</b><span class="t">Price for 10 tables for our café?</span></div><span class="st" role="img" aria-label="Needs a person">!</span></li>
+          <li class="msg" data-lane="0"><span class="ch" style="background: #C1306C" role="img" aria-label="Instagram">I</span><div><b>Emma</b><span class="t">How much is the bag in your post?</span></div><span class="st" role="img" aria-label="Juno replied"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></li>
+          <li class="msg" data-lane="0"><span class="ch" style="background: #111111" role="img" aria-label="TikTok">T</span><div><b>Dao</b><span class="t">Do you have this in blue?</span></div><span class="st" role="img" aria-label="Juno replied"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></li>
+        </ul></li>
+        <li style="--c: #00A3C4"><div class="lane-h">Booking</div><ul>
+          <li class="msg you" data-lane="1" data-sm data-row="2"><span class="ch" style="background: #169C4A" role="img" aria-label="WhatsApp">W</span><div><b>Yui</b><span class="t">Can 12 of us come Friday?</span></div><span class="st" role="img" aria-label="Needs a person">!</span></li>
+          <li class="msg you" data-lane="1" data-sm data-row="3"><span class="ch" style="background: #1E6BFF" role="img" aria-label="Website">W</span><div><b>Arun</b><span class="t">Table for 4 at 7pm tonight?</span></div><span class="st" role="img" aria-label="Needs a person">!</span></li>
+          <li class="msg you" data-lane="1"><span class="ch" style="background: #06A847" role="img" aria-label="LINE">L</span><div><b>Noi</b><span class="t">Do you have a room on the 14th?</span></div><span class="st" role="img" aria-label="Needs a person">!</span></li>
+          <li class="msg you" data-lane="1"><span class="ch" style="background: #C1306C" role="img" aria-label="Instagram">I</span><div><b>Mali</b><span class="t">Can we book for a birthday?</span></div><span class="st" role="img" aria-label="Needs a person">!</span></li>
+        </ul></li>
+        <li style="--c: #6A5CFF"><div class="lane-h">Inquiry</div><ul>
+          <li class="msg" data-lane="2" data-sm data-row="4"><span class="ch" style="background: #111111" role="img" aria-label="TikTok">T</span><div><b>Ploy</b><span class="t">Is this the one from the video?</span></div><span class="st" role="img" aria-label="Juno replied"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></li>
+          <li class="msg" data-lane="2" data-sm data-row="6"><span class="ch" style="background: #06A847" role="img" aria-label="LINE">L</span><div><b>Beam</b><span class="t">Do you deliver to Phuket?</span></div><span class="st" role="img" aria-label="Juno replied"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></li>
+          <li class="msg" data-lane="2"><span class="ch" style="background: #0A6FE0" role="img" aria-label="Messenger">M</span><div><b>Joe</b><span class="t">Are you open on Monday?</span></div><span class="st" role="img" aria-label="Juno replied"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></li>
+          <li class="msg" data-lane="2"><span class="ch" style="background: #1E6BFF" role="img" aria-label="Website">W</span><div><b>Fah</b><span class="t">Do you gift wrap?</span></div><span class="st" role="img" aria-label="Juno replied"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></li>
+        </ul></li>
+        <li style="--c: #12B886"><div class="lane-h">Support</div><ul>
+          <li class="msg you" data-lane="3" data-sm data-row="5"><span class="ch" style="background: #169C4A" role="img" aria-label="WhatsApp">W</span><div><b>Lena</b><span class="t">My order arrived broken</span></div><span class="st" role="img" aria-label="Needs a person">!</span></li>
+          <li class="msg" data-lane="3" data-sm data-row="7"><span class="ch" style="background: #C1306C" role="img" aria-label="Instagram">I</span><div><b>Mika</b><span class="t">Can I return it if it doesn’t fit?</span></div><span class="st" role="img" aria-label="Juno replied"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></li>
+          <li class="msg you" data-lane="3"><span class="ch" style="background: #169C4A" role="img" aria-label="WhatsApp">W</span><div><b>Krit</b><span class="t">Where is my order #4810?</span></div><span class="st" role="img" aria-label="Needs a person">!</span></li>
+          <li class="msg" data-lane="3"><span class="ch" style="background: #06A847" role="img" aria-label="LINE">L</span><div><b>Tan</b><span class="t">How do I wash the linen one?</span></div><span class="st" role="img" aria-label="Juno replied"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></li>
+        </ul></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- Channels: where messages come from, with a real message from each -->
   <section id="channels" aria-labelledby="channelsH" style="border-bottom: 1px solid #E6ECF5; scroll-margin-top: 24px">
     <div class="wrap rails" style="padding-top: 88px; padding-bottom: 88px">
       <div class="chhead">
-        <h2 id="channelsH" class="d rv" style="margin: 0; max-width: 640px; font-size: 42px; line-height: 1.1; font-weight: 400">Customers stay in the app they like. <span style="color: #5E7090">You answer all of them from one place.</span></h2>
+        <h2 id="channelsH" class="d lit" style="margin: 0; max-width: 640px; font-size: 42px; line-height: 1.1; font-weight: 400">Customers stay in the app they like. <span style="color: #5E7090">You answer all of them from one place.</span></h2>
         <p class="rv l1" style="margin: 0; max-width: 340px; color: #4A5D7A">No new app for your customers to download. We connect your existing accounts, and Juno replies in the same chat they started.</p>
       </div>
       <div class="chs">
@@ -358,7 +416,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   <!-- Bento: each card is a real slice of the product -->
   <section id="product" style="padding: 0; background: #F6F9FC">
     <div class="wrap rails" style="padding-top: 104px; padding-bottom: 104px">
-      <h2 class="d rv" style="margin: 0 0 48px; max-width: 820px; font-size: 42px; line-height: 1.1; font-weight: 400">What happens when a message lands. <span style="color: #5E7090">Juno sorts it into a lane, answers what it can around the clock, and hands the rest to your team.</span></h2>
+      <h2 class="d lit" style="margin: 0 0 48px; max-width: 820px; font-size: 42px; line-height: 1.1; font-weight: 400">What happens when a message lands. <span style="color: #5E7090">Juno sorts it into a lane, answers what it can around the clock, and hands the rest to your team.</span></h2>
 
       <!-- Flow: every chat app → Juno (the one AI) → your team's inboxes. Built by the script "Flow picture" below. -->
       <article id="flow" class="card rv" style="margin-bottom: 16px; scroll-margin-top: 24px">
@@ -486,39 +544,30 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   <!-- Training: every step below is a feature that is live in the app -->
   <section id="training" aria-labelledby="trainingH" style="scroll-margin-top: 24px">
     <div class="wrap rails" style="padding-top: 104px; padding-bottom: 104px">
-      <h2 id="trainingH" class="d rv" style="margin: 0 0 48px; max-width: 960px; font-size: 42px; line-height: 1.1; font-weight: 400">Train Juno to work like your best employee, but always there. <span style="color: #5E7090">Teach it the way you’d teach a person. Correct it, and it learns in seconds.</span></h2>
-      <div class="tr-grid">
-        <ol class="tr-steps">
-          <li><b>Explain the business</b><p>Juno reads your website and drafts its own notes. You check them and add what’s missing.</p></li>
-          <li><b>Show how your best person does it</b><p>Give it their past customer chats. Juno finds the questions that keep coming up and how they answer them.</p></li>
-          <li><b>Practise together</b><p>Juno shows you a customer message and what it would say. Approve it, or tell it what to do instead. It repeats the rule back, then tries another customer.</p></li>
-          <li><b>Give it a trial run</b><p>Juno takes a practice test, trick questions included, before it talks to a single customer.</p></li>
-          <li><b>Correct it on the job</b><p>Fix any answer in your own words. Real questions Juno wasn’t sure about come up first the next time you train it.</p></li>
-        </ol>
+      <h2 id="trainingH" class="d lit" style="margin: 0 0 48px; max-width: 960px; font-size: 42px; line-height: 1.1; font-weight: 400">Train Juno to work like your best employee, but always there. <span style="color: #5E7090">Teach it the way you’d teach a person. Correct it, and it learns in seconds.</span></h2>
+      <!-- Scene: one lesson, from an unsure answer to a rule that works. Moved by motion.js. -->
+      <div class="teach scene"><div class="stage-pin">
+        <div class="beats">
+          <div class="beat"><h3 class="d">Juno gets a question it isn’t sure about</h3><p>It doesn’t guess. It passes the chat to your team.</p></div>
+          <div class="beat"><h3 class="d">You tell it what to do instead</h3><p>In your own words, the way you’d tell someone on their first day.</p></div>
+          <div class="beat"><h3 class="d">What you teach becomes a decision tree</h3><p>You can see why Juno does what it does. Edit a rule, move it up, switch it off, or add your own.</p></div>
+          <div class="beat"><h3 class="d">Then Juno tries another customer</h3><p>Approve the answer, or correct it again.</p></div>
+        </div>
         <div class="tr-demo">
           <div class="tr-pick" role="group" aria-label="Choose an example business">
             <button type="button" data-tr="restaurant" aria-pressed="true">Restaurant</button>
             <button type="button" data-tr="hotel" aria-pressed="false">Small hotel</button>
           </div>
-          <div id="trBody" aria-live="polite">
-            <p class="tr-h">Juno answers</p>
-            <div class="tr-chat"><div class="b in" data-t="q1">hi can we come saturday, we are 11</div><span class="lab r">Juno</span><div class="b out" data-t="a1">I’m not sure about a group that size, so I’m passing you to our team.</div></div>
-            <div class="tr-fix">
-              <p class="tr-h">You tell it what to do instead</p>
-              <p class="tr-field" data-t="fix">If it’s 8 or more, ask what day, what time and a phone number, then pass it to me. Smaller groups can just walk in.</p>
-              <p class="tr-saved"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"></path></svg>Juno repeats it back, and you confirm</p>
+          <div class="tr-layers" id="trBody" aria-live="polite">
+            <div class="tr-layer">
+              <div class="tr-chat"><div class="b in mv" data-t="q1">hi can we come saturday, we are 11</div><div class="mv juno"><span class="lab r">Juno</span><div class="b out" data-t="a1">I’m not sure about a group that size, so I’m passing you to our team.</div></div></div>
+              <div class="tr-fix mv">
+                <p class="tr-h">You</p>
+                <p class="tr-field"><span class="typed" data-t="fix">If it’s 8 or more, ask what day, what time and a phone number, then pass it to me. Smaller groups can just walk in.</span></p>
+                <p class="tr-saved"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"></path></svg>Juno repeats it back, and you confirm</p>
+              </div>
             </div>
-            <p class="tr-h">Juno tries again</p>
-            <div class="tr-chat"><div class="b in" data-t="q2">hey, table for 10 on friday at 7pm?</div><span class="lab r">Juno</span><div class="b out" data-t="a2">Thanks! Could you share a phone number, so our team can check Friday at 7pm for your group of 10?</div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="tr-tree">
-        <div>
-          <h3 class="d">What you teach becomes a decision tree</h3>
-          <p>You can see why Juno does what it does, and change it any time. Edit a rule, move it up, switch it off, or add your own.</p>
-        </div>
+            <div class="tr-layer"><div class="tr-treebox">
         <div id="trTree">
           <p class="tr-topic" data-t="topic">Group bookings</p>
           <ul>
@@ -527,7 +576,22 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
             <li><p><b>Otherwise</b></p><span class="tr-tag" data-t="do3">Juno answers</span><p class="tr-say" data-t="say3">From your business info</p></li>
           </ul>
         </div>
-      </div>
+            </div></div>
+            <div class="tr-layer">
+              <div class="tr-chat"><div class="b in mv" data-t="q2">hey, table for 10 on friday at 7pm?</div></div>
+              <div class="tr-rule mv" style="margin-top: 16px"><b>If</b> <span data-t="if1">a group of 8 or more asks for a table</span><br><span class="tr-tag" data-t="do1">Juno asks, then your team</span></div>
+              <div class="tr-chat"><div class="mv juno"><span class="lab r">Juno</span><div class="b out" data-t="a2">Thanks! Could you share a phone number, so our team can check Friday at 7pm for your group of 10?</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <ol class="steps5">
+          <li><b>Explain the business</b><p>Juno reads your website and drafts its own notes. You check them and add what’s missing.</p></li>
+          <li><b>Show how your best person does it</b><p>Give it their past customer chats. Juno finds the questions that keep coming up and how they answer them.</p></li>
+          <li><b>Practise together</b><p>Juno shows you a customer message and what it would say. Approve it, or tell it what to do instead. It repeats the rule back, then tries another customer.</p></li>
+          <li><b>Give it a trial run</b><p>Juno takes a practice test, trick questions included, before it talks to a single customer.</p></li>
+          <li><b>Correct it on the job</b><p>Fix any answer in your own words. Real questions Juno wasn’t sure about come up first the next time you train it.</p></li>
+        </ol>
       <p style="margin: 14px 0 0; font-size: 13px; color: #5E7090">Example chats and rules from sample businesses.</p>
       <ul class="tr-why">
         <li><b class="d">Always there</b><p>Nights, weekends and holidays, Juno keeps answering while your team is off.</p></li>
@@ -538,8 +602,10 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
     </div>
   </section>
 
-  <!-- Dark band: every channel converging into one inbox -->
-  <section style="position: relative; overflow: hidden; background: #081428; color: #EAF2FF">
+  <!-- Scene: the night runs from closing time to morning, one chat at a time. Moved by motion.js. -->
+  <section class="night scene">
+    <div class="stage-pin">
+      <div class="night-sky" aria-hidden="true">
     <svg aria-hidden="true" width="1440" height="520" viewBox="0 0 1440 520" style="position: absolute; left: 50%; top: 0; margin-left: -720px; display: block">
       <g fill="none" stroke-width="1.2">
         <path d="M 0 40 C 400 40, 600 300, 980 300" stroke="#1E6BFF" stroke-opacity=".5"></path>
@@ -580,13 +646,27 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
       <span class="hubring"></span>
       <span class="hubring h2"></span>
     </div>
-    <div class="wrap" style="position: relative; padding-top: 112px; padding-bottom: 96px">
-      <h2 class="d rv" style="margin: 0; max-width: 620px; font-size: 46px; line-height: 1.06; font-weight: 300; color: #FFFFFF">Built for the hours you’re not there. <span style="color: #A9BBD8">Every app, every lane, one inbox that never sleeps.</span></h2>
-      <div class="stats" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 150px; padding-top: 28px; border-top: 1px solid #22375C">
-        <div class="stat rv"><b>8 sec</b><span style="color: #A9BBD8; font-size: 14px">typical first reply</span></div>
-        <div class="stat rv l1"><b>24/7</b><span style="color: #A9BBD8; font-size: 14px">including holidays</span></div>
-        <div class="stat rv l2"><b>6 apps</b><span style="color: #A9BBD8; font-size: 14px">in one inbox, calls coming soon</span></div>
-        <div class="stat rv l2"><b>4 lanes</b><span style="color: #A9BBD8; font-size: 14px">sales, booking, inquiry, support</span></div>
+      </div>
+      <div class="night-dawn" aria-hidden="true"></div>
+      <div class="sun" aria-hidden="true"></div>
+      <div class="wrap" style="padding-top: 96px; padding-bottom: 96px">
+        <h2 class="d" style="margin: 0; max-width: 620px; font-size: 46px; line-height: 1.06; font-weight: 300; color: #FFFFFF">Built for the hours you’re not there. <span style="color: #A9BBD8">Every app, every lane, one inbox that never sleeps.</span></h2>
+        <div class="clock d" aria-hidden="true"><i>2</i><i>2</i><i>:</i><i>4</i><i>1</i></div>
+        <div class="night-foot">
+          <ol class="night-log">
+          <li data-at="22:41"><span class="ch" style="background: #06A847" role="img" aria-label="LINE">L</span><b>Nicha <span>Is the oak side table still in stock?</span></b><small>Juno replied</small></li>
+          <li data-at="00:10"><span class="ch" style="background: #C1306C" role="img" aria-label="Instagram">I</span><b>Emma <span>Do you ship to Chiang Mai?</span></b><small>Juno replied</small></li>
+          <li data-at="01:52" class=you><span class="ch" style="background: #169C4A" role="img" aria-label="WhatsApp">W</span><b>Kenji <span>Price for 10 tables for our café?</span></b><small>Juno collected the details for your team</small></li>
+          <li data-at="03:40"><span class="ch" style="background: #C1306C" role="img" aria-label="Instagram">I</span><b>Mika <span>Can I return it if it doesn’t fit?</span></b><small>Juno replied</small></li>
+          <li data-at="05:20"><span class="ch" style="background: #06A847" role="img" aria-label="LINE">L</span><b>Fah <span>Do you gift wrap?</span></b><small>Juno replied</small></li>
+          </ol>
+          <div class="stats" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 150px; padding-top: 28px; border-top: 1px solid #22375C">
+        <div class="stat"><b>8 sec</b><span style="color: #A9BBD8; font-size: 14px">typical first reply</span></div>
+        <div class="stat"><b>24/7</b><span style="color: #A9BBD8; font-size: 14px">including holidays</span></div>
+        <div class="stat"><b>6 apps</b><span style="color: #A9BBD8; font-size: 14px">in one inbox, calls coming soon</span></div>
+        <div class="stat"><b>4 lanes</b><span style="color: #A9BBD8; font-size: 14px">sales, booking, inquiry, support</span></div>
+      </div>
+        </div>
       </div>
     </div>
   </section>
@@ -595,7 +675,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   <section>
     <div class="wrap rails" style="padding-top: 104px; padding-bottom: 104px">
       <div class="two" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: start">
-        <h2 class="d rv" style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 400">See it with your kind of business. <span style="color: #5E7090">Same Juno, its own answers.</span></h2>
+        <h2 class="d lit" style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 400">See it with your kind of business. <span style="color: #5E7090">Same Juno, its own answers.</span></h2>
         <div style="border-top: 1px solid #E1E8F2">
           <a class="row rv" href="demo/?biz=shop#demo" style="display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 16px; padding: 18px 8px; border-bottom: 1px solid #E1E8F2; color: #0B1F3A; text-decoration: none">
             <span class="d" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #8A5A2B; color: #FFFFFF; font-weight: 700; font-size: 18px">L</span>
@@ -627,7 +707,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   <section id="faq" style="border-top: 1px solid #E6ECF5; scroll-margin-top: 24px">
     <div class="wrap rails" style="padding-top: 104px; padding-bottom: 104px">
       <div class="two" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: start">
-        <h2 class="d rv" style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 400">Questions owners ask. <span style="color: #5E7090">Short answers, before you write to us.</span></h2>
+        <h2 class="d lit" style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 400">Questions owners ask. <span style="color: #5E7090">Short answers, before you write to us.</span></h2>
         <div class="faq" style="border-top: 1px solid #E1E8F2">
           <details class="rv"><summary>Do my customers need to download anything? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>No. They keep messaging you on LINE, WhatsApp, Messenger, Instagram, Telegram or TikTok. Their messages land in your Nightdesk inbox, and replies go back through the same app.</p></details>
           <details class="rv"><summary>What do I need to get started? <span class="pm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="#1550CC" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary><p>The business accounts you already have, such as a LINE Official Account, a WhatsApp Business number or a Facebook Page. We connect them, load your products, prices and policies, and set things up with your team.</p></details>
@@ -646,7 +726,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   <!-- Close -->
   <section id="contact" style="border-top: 1px solid #E6ECF5; background: #F6F9FE">
     <div class="wrap rails" style="padding-top: 96px; padding-bottom: 96px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px">
-      <h2 class="d rv" style="margin: 0; max-width: 640px; font-size: 50px; line-height: 1.04; font-weight: 300">Bring every chat into one place. <span style="color: #5E7090">Start with the apps your customers already use.</span></h2>
+      <h2 class="d lit" style="margin: 0; max-width: 640px; font-size: 50px; line-height: 1.04; font-weight: 300">Bring every chat into one place. <span style="color: #5E7090">Start with the apps your customers already use.</span></h2>
       <div style="display: grid; gap: 14px; justify-items: start">
         <p style="margin: 0; max-width: 380px; color: #4A5D7A">Shops, restaurants, clinics, guesthouses, small hotels and services. We set it up with your team, load your products, prices and policies, and connect your chat apps in about a week.</p>
         <p id="pricing" style="scroll-margin-top: 140px; margin: 0; max-width: 380px; padding: 14px 16px; border: 1px solid #DCE5F2; border-radius: 10px; background: #FFFFFF; color: #4A5D7A; font-size: 15px"><b style="color: #0B1F3A">Pricing</b> depends on which chat apps you connect and how many chats come in. Tell us about your business and we'll send you a quote. <a href="mailto:triplettrj@gmail.com?subject=Nightdesk%20pricing&amp;body=Business%20name%3A%0AWhat%20you%20do%3A%0AChat%20apps%20you%20use%3A%0ARoughly%20how%20many%20chats%20a%20day%3A%0A" style="color: #1550CC; font-weight: 600; text-decoration: none; white-space: nowrap">Ask for pricing ›</a></p>
@@ -1153,7 +1233,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
     b.addEventListener('click', function () {
       btns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       parts.forEach(function (el) { el.textContent = EX[b.dataset.tr][el.dataset.t]; });
-      [body, document.getElementById('trTree')].forEach(function (el) { el.classList.remove('tr-in'); void el.offsetWidth; el.classList.add('tr-in'); });
+      [body].forEach(function (el) { el.classList.remove('tr-in'); void el.offsetWidth; el.classList.add('tr-in'); });
     });
   });
 })();
@@ -1169,5 +1249,6 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   });
 })();
 </script>
+<script src="motion.js?v=1" onerror="document.documentElement.classList.remove('mo')"></script>
 </body>
 </html>
