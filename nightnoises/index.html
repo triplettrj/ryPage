@@ -86,8 +86,25 @@
   <noscript><p class="nojs">The demo needs JavaScript. The rest of the page works without it.</p></noscript>
 </section>
 
-<section class="ratings">
-  <div class="cloud" data-scrub=".62 .5" aria-hidden="true"><svg viewBox="0 0 1600 160" preserveAspectRatio="xMidYMax slice"><rect class="base" x="-800" y="112" width="3200" height="50"/><circle cx="50" cy="88" r="72" style="--n:0.15"/><circle cx="166" cy="94" r="88" style="--n:0.80"/><circle cx="319" cy="90" r="76" style="--n:0.28"/><circle cx="416" cy="88" r="66" style="--n:0.93"/><circle cx="568" cy="102" r="84" style="--n:0.19"/><circle cx="669" cy="99" r="82" style="--n:0.85"/><circle cx="817" cy="88" r="78" style="--n:0.67"/><circle cx="923" cy="90" r="74" style="--n:0.09"/><circle cx="1065" cy="103" r="76" style="--n:0.30"/><circle cx="1187" cy="97" r="86" style="--n:0.85"/><circle cx="1293" cy="94" r="78" style="--n:0.43"/><circle cx="1400" cy="92" r="84" style="--n:0.04"/><circle cx="1518" cy="99" r="68" style="--n:0.53"/><circle cx="65" cy="57" r="78" style="--n:0.20"/><circle cx="196" cy="54" r="67" style="--n:0.28"/><circle cx="327" cy="65" r="58" style="--n:0.56"/><circle cx="484" cy="52" r="50" style="--n:0.23"/><circle cx="612" cy="62" r="55" style="--n:0.33"/><circle cx="719" cy="59" r="49" style="--n:0.70"/><circle cx="884" cy="69" r="70" style="--n:0.96"/><circle cx="979" cy="56" r="77" style="--n:0.78"/><circle cx="1129" cy="69" r="67" style="--n:0.82"/><circle cx="1258" cy="54" r="61" style="--n:0.14"/><circle cx="1395" cy="69" r="58" style="--n:0.01"/><circle cx="1513" cy="53" r="72" style="--n:0.36"/><circle cx="91" cy="20" r="59" style="--n:0.42"/><circle cx="287" cy="19" r="32" style="--n:0.17"/><circle cx="508" cy="21" r="31" style="--n:0.49"/><circle cx="689" cy="38" r="34" style="--n:0.53"/><circle cx="912" cy="26" r="60" style="--n:0.48"/><circle cx="1089" cy="26" r="31" style="--n:0.42"/><circle cx="1289" cy="36" r="55" style="--n:0.50"/><circle cx="1479" cy="23" r="37" style="--n:0.21"/></svg></div>
+<section class="film" id="film" aria-label="How Night Noises works">
+  <div class="pin">
+    <div class="air" aria-hidden="true"></div>
+    <canvas id="set" aria-hidden="true"></canvas>
+    <img class="stand-in" src="screens/still.webp" alt="" width="489" height="586" loading="lazy" hidden>
+    <div class="caps">
+      <div class="shot high" data-shot="-1 .15"><h2>Lights out.</h2><p>Put your iPhone face down by the pillow and forget about it.</p></div>
+      <div class="shot high" data-shot=".19 .385"><h2>It hears everything.</h2><p>Farts, snores, sleep talk, the dog. Sixteen kinds of sound, all night, with the screen locked.</p></div>
+      <div class="shot" data-shot=".455 .535"><h2>One ear open</h2><p>The microphone listens from lights out until you get up.</p></div>
+      <div class="shot" data-shot=".545 .615"><h2>A nose for farts</h2><p>Every sound is sorted on the phone. Farts were too good to leave to the standard detector, so they get their own.</p></div>
+      <div class="shot" data-shot=".625 .695"><h2>Only the good bits</h2><p>It keeps a short clip around each sound and never saves the whole night.</p></div>
+      <div class="shot" data-shot=".705 .775"><h2>Beans, meet evidence</h2><p>Nights with a food go up against nights without it.</p></div>
+      <div class="shot" data-shot=".835 .945"><h2>By morning, it knows.</h2><p>Read the report, answer three questions about your gut, then see which dinner looks guilty.</p></div>
+    </div>
+    <div class="flood" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<section class="ratings" data-hold="2.2">
   <div class="wrap">
     <h2>Every fart gets a rating</h2>
     <p class="lead">Loudness and length decide it. These are the app’s real rules. The sounds are computer-made, so nobody had to volunteer.</p>
@@ -95,7 +112,7 @@
   </div>
 </section>
 
-<section class="proof">
+<section class="proof" data-hold="1.8">
   <div class="wrap">
     <h2>Innocent until proven gassy</h2>
     <p class="lead">Tag what you ate and the app compares those nights with the others. If chance could explain the gap, it says so. Pick a suspect.</p>
@@ -106,14 +123,14 @@
   </div>
 </section>
 
-<section class="secret">
+<section class="secret" data-hold="1.3">
   <div class="wrap two">
     <div>
       <h2>What happens in bed stays on your phone</h2>
-      <p>The listening happens on your iPhone and nothing is uploaded. There’s no account. The app saves short clips around each sound, never the whole night, and you can delete any of them.</p>
-      <p>Sharing a bed? Tell them it’s listening. They may want a copy.</p>
+      <p class="glow">The listening happens on your iPhone and nothing is uploaded. There’s no account. The app saves short clips around each sound, never the whole night, and you can delete any of them.</p>
+      <p class="glow">Sharing a bed? Tell them it’s listening. They may want a copy.</p>
     </div>
-    <svg class="tuck" data-scrub=".9 .75" viewBox="0 0 520 520" aria-hidden="true">
+    <svg class="tuck" viewBox="0 0 520 520" aria-hidden="true">
       <defs><clipPath id="bedclip"><rect width="520" height="520" rx="44"/></clipPath></defs>
       <g clip-path="url(#bedclip)">
         <path fill="#2f2878" d="M0 0H520V520H0z"/><path fill="#fff" d="M70 214C40 170 52 84 104 74 200 58 320 58 416 74 468 84 480 170 450 214z"/><path class="crease" d="M112 104c20 12 32 26 36 46M408 104c-20 12-32 26-36 46"/>
@@ -139,5 +156,6 @@
 </section>
 </main>
 <script type="module" src="app.js"></script>
+<script type="module" src="scroll.js"></script>
 </body>
 </html>

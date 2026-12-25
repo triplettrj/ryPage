@@ -363,7 +363,7 @@ $('tracks').innerHTML = TRACKS.map(([name, rule, e], i) => {
     up += `M${j * 5 + 2.5} ${50 - h}V${50 + h}`;
   }
   const wave = `<svg viewBox="0 0 ${N * 5} 100" preserveAspectRatio="none" aria-hidden="true"><path d="${up}${down}"/></svg>`;
-  return `<li data-scrub=".92 .38"><button type="button" class="track" data-i="${i}"><span class="name">${name}</span><span class="rule">${rule}</span><span class="wave" style="width:${e.duration / 4.8 * 100}%;--len:${e.duration}s">${wave}<span class="done">${wave}</span></span></button></li>`;
+  return `<li><button type="button" class="track" data-i="${i}"><span class="name">${name}</span><span class="rule">${rule}</span><span class="wave" style="width:${e.duration / 4.8 * 100}%;--len:${e.duration}s;--tall:${e.peakDB < -45 ? 0.5 : 1}">${wave}<span class="done">${wave}</span></span></button></li>`;
 }).join('');
 $('tracks').addEventListener('click', ev => {
   const b = ev.target.closest('.track');
@@ -381,7 +381,9 @@ $('tracks').addEventListener('click', ev => {
 
 const SUSPECTS = ['beans', 'cruciferous', 'dairy', 'spicy', 'fizzy', 'alcohol'];
 function drawProof() {
+  const held = $('lineup').contains(document.activeElement) && document.activeElement.dataset.t;
   $('lineup').innerHTML = SUSPECTS.map(t => `<button type="button" aria-pressed="${s.suspect === t}" data-t="${t}">${TAGS[t].title}</button>`).join('');
+  if (held) $('lineup').querySelector(`[data-t=${held}]`).focus({ preventScroll: true });
   const nights = usable(s.nights, 'fart'), top = Math.max(...nights.map(n => metricRate(n, 'fart'))), f = look(s.nights, 'fart').find(x => x.id === 'tag.' + s.suspect);
   const box = $('dots');
   if (box.childElementCount !== nights.length + 5) {
@@ -411,39 +413,9 @@ $('lineup').addEventListener('click', ev => {
   $('lineup').querySelector(`[data-t=${t}]`).focus({ preventScroll: true });
 });
 
+// The scroll story picks the suspect too, until the reader steps in.
+export const accuse = t => { if (s.suspect !== t) { s.suspect = t; drawProof(); } };
+
 hush();
 draw();
 drawProof();
-
-// ---- Scroll scenes. data-scrub="start length", both in screen heights.
-
-if (!calm.matches) {
-  const scenes = [...document.querySelectorAll('[data-scrub]')].map(el => [el, ...el.dataset.scrub.split(' ').map(Number)]);
-  let queued = false;
-  const paint = () => {
-    queued = false;
-    // Read every position first, then write, so the browser lays out once. Transforms on children don't move these boxes.
-    const at = scenes.map(([el]) => (el.classList.contains('cloud') ? el.parentElement : el).getBoundingClientRect().top / innerHeight);
-    // The last scenes can't always reach their finish line before the page ends, so the bottom of the page completes them.
-    const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
-    scenes.forEach(([el, start, length], i) => {
-      const p = end ? 1 : Math.min(1, Math.max(0, (start - at[i]) / length));
-      el.style.setProperty('--p', (1 - (1 - p) ** 2).toFixed(3));
-      if (el.classList.contains('dawn')) el.parentElement.style.setProperty('--dawn', p.toFixed(3));
-    });
-  };
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
-  paint();
-
-  const box = $('dots');
-  box.classList.add('wait');
-  new IntersectionObserver((seen, watcher) => {
-    if (!seen[0].isIntersecting) return;
-    watcher.disconnect();
-    box.classList.add('fall');
-    box.classList.remove('wait');
-    setTimeout(() => box.classList.remove('fall'), 2000);
-  }, { threshold: 0.45 }).observe(box);
-}
