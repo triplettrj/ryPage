@@ -215,7 +215,7 @@ main>section .wrap,.hero,.finale{transition:opacity .18s linear}main>section .wr
 .reveals .veil{opacity:0;transition:opacity .4s ease-out}.reveals .veil:not(.shown,:focus-within){pointer-events:none}.reveals .veil.shown,.reveals .veil:focus-within{opacity:1;transition:opacity .3s ease-out}
 .reveals #chain li{animation:none}
 /* the steps still to come can be made out from the start, so it never looks as if something is missing */
-.reveals :is(#chain,.flow) li.veil:not(.shown){opacity:.3}
+.reveals :is(#chain li,.flow li,.upto).veil:not(.shown){opacity:.3}.upto::before{transform-origin:top;transition:transform .5s ease-out}.reveals .upto.veil:not(.shown)::before{transform:scaleY(0)}
 /* another example, picked after the light has gone by: its stops come one after another */
 .reveals #chain.again .shown{animation:arrive .5s calc(var(--i)*.55s) both}
 .reveals :is(#chain,.flow) li:not(.shown)::after{transform:scale(0)}.reveals .flow li::after{transform-origin:left top;transition:transform .5s ease-out}
