@@ -118,10 +118,10 @@ function person(t, life) {
   }
 }
 
-/* ---- The bird sits there from the start, slim. Each card breaks up into points of light, which it takes in: it fills out and lights up ---- */
+/* ---- The bird sits there from the start, plump as everywhere else. Each card breaks up into points of light, which it takes in, and it lights up ---- */
 const GATHER = 5.4, FILLED = 5.9, EACH = .5, SMALL = .62, slot = i => [20, 22 + i * 14], leaves = i => 2 + i * .35;      // seconds: when the bird is whole, when the page starts to fill, and how far apart its rows are
-const flock = sample(new Path2D(BIRD), small ? 1700 : 3400, 100, 100).map(([x, y, a, r], n) => {
-  const i = n % 10, own = i < 5, [cx, cy] = slot(i % 5);      // half of the points come out of the cards
+const flock = sample(new Path2D(BIRD), small ? 2600 : 5000, 100, 100).map(([x, y, a, r], n) => {
+  const i = n % 20, own = i < 5, [cx, cy] = slot(i % 5);      // a quarter of the points come out of the cards
   return { x: x - 50, y: y - 56, a, r, own, sx: cx - 80 + (rnd() - .5) * CARD, sy: cy - 52 + (rnd() - .5) * TALL, late: own ? leaves(i) + rnd() * .5 : -9, arc: (rnd() - .5) * 26 };
 });
 const AGAIN = 2.4, sparks = Array.from({ length: 60 }, () => [rnd() - .5, rnd() - .5, rnd(), rnd() - .5]);      // afterwards: one more card every so often
@@ -140,8 +140,8 @@ function bird(t, life) {
   for (let i = Math.ceil(flock.length * PACE.keep); i--;) {
     const p = flock[i];
     const u = clamp((t - p.late) / 1.6); if (u <= 0) continue;
-    const e = ease(u), low = clamp((p.y + 30) / 20), tx = p.x * SMALL * (1 - low * (.3 - .3 * full - breath)), ty = p.y * SMALL, X = mix(p.sx, tx, e), Y = mix(p.sy, ty, e) + Math.sin(Math.PI * e) * p.arc * (u < 1), belly = clamp(1 - Math.hypot(p.x, p.y - 5) / 27);
-    pen.fillStyle = p.r > 3 ? '#a9ecbc' : '#eafdef'; pen.globalAlpha = Math.min(1, (.36 + .42 * p.a * (.6 + .4 * Math.sin(life * 2 + p.r)) + .5 * belly * glow) * clamp(u * 5) * (u < 1 ? 1.4 : p.own ? 1 : 1.35 - .35 * full));
+    const e = ease(u), low = clamp((p.y + 30) / 20), tx = p.x * SMALL * (.97 + low * (.03 * full + breath)), ty = p.y * SMALL, X = mix(p.sx, tx, e), Y = mix(p.sy, ty, e) + Math.sin(Math.PI * e) * p.arc * (u < 1), belly = clamp(1 - Math.hypot(p.x, p.y - 5) / 27);
+    pen.fillStyle = p.r > 3 ? '#a9ecbc' : '#eafdef'; pen.globalAlpha = Math.min(1, (.36 + .42 * p.a * (.6 + .4 * Math.sin(life * 2 + p.r)) + .5 * belly * glow) * clamp(u * 5) * (u < 1 ? 1.4 : p.own ? 1 : 1.15 - .15 * full));
     const size = px * (1.05 + .6 * p.a); pen.fillRect(X, Y, size, size);
   }
   /* out of the bird and onto the page, a light for each row */
