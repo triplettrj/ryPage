@@ -159,7 +159,7 @@ h1{margin-top:clamp(34px,6vw,72px);max-width:13em;font-size:clamp(38px,5.4vw,64p
   .hb .duo{grid-row:2;grid-column:1/-1}
   .proj .r{grid-template-columns:minmax(0,1fr) auto;padding:11px 8px}.proj .r>:nth-child(2){grid-row:2;grid-column:1/-1;margin-top:4px}
   .class .r{grid-template-columns:50px minmax(0,1fr) auto;padding:9px 8px}.class .r>.fill{grid-row:2;grid-column:2/-1}
-  .hb .r{grid-template-columns:minmax(0,1fr) auto;padding:8px}.hb .bar{grid-row:2;grid-column:1/-1}
+  .hb .r{grid-template-columns:minmax(0,1fr) auto;padding:8px}.hb button.r{grid-template-columns:minmax(0,1fr) auto 8px}.hb .bar{grid-row:2;grid-column:1/-1}
 }
 .phone body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .phone #mural{width:100%;height:172px;-webkit-mask:linear-gradient(#000 45%,#0000);mask:linear-gradient(#000 45%,#0000)}
@@ -219,6 +219,17 @@ h1{margin-top:clamp(34px,6vw,72px);max-width:13em;font-size:clamp(38px,5.4vw,64p
 .dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.dl .do{flex:1 1 150px}#b-brief{padding-block:6px}
 .phone #b-mygoals{order:1}.phone #b-brief,.phone #b-report{order:3}
 
+/* numbers that open what is behind them */
+.n{padding:0;text-align:inherit;font-variant-numeric:tabular-nums;text-decoration:underline;text-decoration-color:var(--rule);text-decoration-thickness:1px;text-underline-offset:4px;border-radius:2px}.n:hover{text-decoration-color:currentColor}.num .n{font:inherit;text-underline-offset:6px}
+.sub .n{text-decoration-color:#fff8}.card>header p .n,.foot .n,.plain .n{position:relative}.card>header p .n::after,.foot .n::after,.plain .n::after,.sub .n::after{content:"";position:absolute;inset:-9px -4px}.sub .n{position:relative}
+#kpis div{position:relative}.kn{padding:0;font:inherit}.kn::after{content:"";position:absolute;inset:0;border-radius:6px}#kpis div:hover{background:var(--soft)}.kn:focus-visible{outline:0}.kn:focus-visible::after{outline:3px solid var(--cp);outline-offset:-3px}
+#kpis .go{position:absolute;top:20px;right:16px}.phone #kpis .go{top:14px;right:12px}
+.r.ln{grid-template-columns:minmax(0,1fr) auto 10px;min-height:52px;padding-block:7px}.ln .right{max-width:190px}.line .r.ln{grid-template-columns:minmax(0,1fr)}.line .ln b{text-decoration:underline;text-decoration-color:var(--rule);text-decoration-thickness:1px;text-underline-offset:4px}.plain .tag.tag{max-width:none;white-space:nowrap;color:#1b1b1b}.bar .neg{background:var(--rule)}
+@container(min-width:540.1px){.hb:not(.made) button.r{grid-template-columns:minmax(0,34%) minmax(0,1fr) 92px 8px}}.hb.goals button.r.r{grid-template-columns:minmax(0,1fr) auto 8px}.spa .r{grid-template-columns:52px minmax(0,1fr) auto 10px}
+.cell{display:block;width:100%;padding:0;text-align:center;border-radius:3px;font-weight:inherit}.cell:hover{outline:2px solid var(--ink)}.nums .cell{min-height:40px;margin:-6px 0;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px}button.tag{min-height:32px}
+.grid th .n{min-height:32px}.facts{display:flex;flex-wrap:wrap;gap:8px 32px}.facts .num{font-size:44px;font-weight:700;line-height:1.05}.facts div+div .num{color:var(--muted)}.facts p{color:var(--muted)}
+#body .made .r{grid-template-columns:minmax(0,1fr) auto 8px;gap:5px 12px;padding:8px}#body .made .still{grid-template-columns:minmax(0,1fr) auto}#body .made .bar{grid-row:2;grid-column:1/-1;height:10px}
+
 /* connections */
 .lamp{flex:none}.lamp.wait{background:none;border:2px solid var(--rule)}.lamp:is(.down,.part){background:var(--flag);box-shadow:inset 0 0 0 1px #0003}.lamp.down{border-radius:2px}
 .linkbar{grid-column:1/-1;display:flex;gap:12px;align-items:center;width:100%;padding-block:12px}.linkbar:hover{background:var(--soft)}.linkbar span{flex:1;line-height:1.3}.linkbar b{font-weight:600}.linkbar small{display:block;font-size:15px;color:var(--muted)}
@@ -268,8 +279,9 @@ h1{margin-top:clamp(34px,6vw,72px);max-width:13em;font-size:clamp(38px,5.4vw,64p
     <button type="button" data-close aria-label="Close"><svg viewBox="0 0 18 18"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div>
   <div id="body"></div>
 </aside>
-<script src="data.js?v=6"></script>
-<script src="files.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="data.js?v=7"></script>
+<script src="files.js?v=7"></script>
+<script src="details.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
