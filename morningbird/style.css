@@ -43,7 +43,7 @@ main>section{position:relative}main{overflow-x:clip}
 @media(hover:hover){#tags button:hover{opacity:1;transition-duration:.3s;border-color:var(--leaf);color:var(--leaf)}}
 #tags .lit{border-color:var(--leaf);color:var(--leaf);box-shadow:0 0 18px rgb(180 239 196/.35)}
 /* cue.js: the bubble that says a button can be clicked, and the glow round that button */
-.cue{position:absolute;z-index:3;right:-12px;bottom:calc(100% - 9px);padding:3px 9px 4px;border-radius:10px 10px 10px 3px;background:#fff;color:#04140a;font:700 13px/1.25 Figtree,system-ui,sans-serif;white-space:nowrap;box-shadow:0 0 16px rgb(180 239 196/.6);animation:poke 1.3s ease-in-out infinite}
+.cue{position:absolute;z-index:3;right:-12px;bottom:calc(100% - 9px);padding:3px 9px 4px;border-radius:10px 10px 10px 3px;background:var(--dawn);color:#1c0a04;font:700 13px/1.25 Figtree,system-ui,sans-serif;white-space:nowrap;box-shadow:0 0 16px rgb(255 177 153/.5);animation:poke 1.3s ease-in-out infinite}
 .pick .cued,.systems .cued{position:relative}
 .pick .cued,.systems .cued{border-color:var(--leaf);box-shadow:0 0 0 1px var(--leaf);animation:ring 1.3s ease-out infinite}
 @keyframes poke{0%,60%,100%{transform:none}30%{transform:translateY(-5px)}}
