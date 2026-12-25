@@ -41,6 +41,12 @@ main>section{position:relative}main{overflow-x:clip}
 #tags button::after{content:"";position:absolute;inset:-6px}
 @media(hover:hover){#tags button:hover{opacity:1;transition-duration:.3s;border-color:var(--leaf);color:var(--leaf)}}
 #tags .lit{border-color:var(--leaf);color:var(--leaf);box-shadow:0 0 18px rgb(180 239 196/.35)}
+/* cue.js: the bubble that says a button can be clicked, and the glow round that button */
+.cue{position:absolute;z-index:3;right:-12px;bottom:calc(100% - 9px);padding:3px 9px 4px;border-radius:10px 10px 10px 3px;background:#fff;color:#04140a;font:700 13px/1.25 Figtree,system-ui,sans-serif;white-space:nowrap;box-shadow:0 0 16px rgb(180 239 196/.6);animation:poke 1.3s ease-in-out infinite}
+.pick .cued,.systems .cued{position:relative}
+.pick .cued,.systems .cued{border-color:var(--leaf);box-shadow:0 0 0 1px var(--leaf);animation:ring 1.3s ease-out infinite}
+@keyframes poke{0%,60%,100%{transform:none}30%{transform:translateY(-5px)}}
+@keyframes ring{0%,45%{box-shadow:0 0 0 1px var(--leaf),0 0 0 1px rgb(180 239 196/.7)}100%{box-shadow:0 0 0 1px var(--leaf),0 0 0 11px rgb(180 239 196/0)}}
 .pitch{display:grid;gap:22px;padding-block:36px;position:relative;z-index:1}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
 .terms{font-weight:600}
@@ -59,8 +65,9 @@ main>section{position:relative}main{overflow-x:clip}
 .sample{display:grid;gap:14px}
 .pick,.who{display:flex;flex-wrap:wrap;gap:6px}
 .pick button{min-height:44px;border:1px solid transparent;background:none;padding:0 16px;border-radius:22px;font-weight:600;color:var(--soft);cursor:pointer}
+#events{gap:10px}#events button{border-color:#4d6a58;color:var(--ink)}
 .pick button:hover{color:var(--leaf)}
-.pick button[aria-pressed=true]{border-color:var(--leaf);color:var(--leaf)}
+.pick button[aria-pressed=true],#events button[aria-pressed=true]{border-color:var(--leaf);color:var(--leaf)}
 .sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.2vw,30px)}
 .who{border-bottom:1px solid var(--line);margin-bottom:22px;gap:22px}
 .who button{min-height:44px;border:0;background:none;padding:0;font-weight:600;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
@@ -171,9 +178,10 @@ details p{padding-bottom:22px;max-width:62ch;color:var(--soft)}
 .start .wrap{position:relative;display:grid;gap:22px;width:min(100%,calc(var(--edge) + 600px));padding-right:0;pointer-events:none}.start .wrap>*{pointer-events:auto}
 .start h2{font-size:clamp(40px,4.7vw,70px)}
 .systems{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
-.systems li{display:flex;align-items:center;border:1px solid var(--line);border-radius:22px;background:rgb(9 17 12/.85);transition:border-color .3s,box-shadow .3s}
-.systems button{min-height:42px;padding:0 18px;border:0;border-radius:22px;background:none;color:var(--ink);font:500 17px/1 Figtree,system-ui,sans-serif;cursor:pointer}
-.systems li:hover{border-color:var(--soft)}
+.systems li{display:flex;align-items:center;border:1px solid #4d6a58;border-radius:22px;background:rgb(9 17 12/.85);transition:border-color .3s,box-shadow .3s}
+.systems button{min-height:42px;padding:0 15px 0 13px;border:0;border-radius:22px;background:none;color:var(--ink);font:500 17px/1 Figtree,system-ui,sans-serif;cursor:pointer}
+.systems button::before{content:"+" / "";margin-right:7px;color:var(--leaf);font-weight:600}.systems .on button::before{content:"✓" / "";color:inherit}
+.systems li:hover{border-color:var(--leaf)}
 .systems li.on{border-color:var(--leaf);box-shadow:0 0 18px rgb(180 239 196/.25)}.systems .on button{background:var(--leaf);color:#06140b;font-weight:600}
 .systems input,.other input{min-width:0;border:0;background:none;color:var(--ink);font:400 16px/1 Figtree,system-ui,sans-serif;height:42px;padding:0 14px}
 .systems input{width:128px;border-radius:0 22px 22px 0}.systems input::placeholder,.other input::placeholder{color:var(--soft);opacity:1}
