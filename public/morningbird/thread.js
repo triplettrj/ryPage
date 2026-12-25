@@ -15,7 +15,7 @@ let off = still || !pen, path = [], marks = [], joins = [], lamps = [], fades = 
    so on the page it slides down by as much. Everything planned below is where it is before that slide */
 const holds = [['.trace', 1.1, 2.6], ['.race', 3, 10], ['.offer', 1.6, 4], ['.questions', 1.5, 2.2],
   /* these only stop for a moment, to be read, when they fit the window */
-  ['.spread', .45, .6], ['.get', .5, .7], ['.fits', .5, .7], ['.free', .5, .7], ['.maker', .4, .6]].map(([name, screens, secs]) => { const e = document.querySelector(name); return { e, wrap: e.querySelector('.wrap'), screens, secs, from: 0, long: 0 }; });
+  ['.spread', .45, .6], ['.get', .5, .7], ['.fits', .5, .7], ['.free', .5, .7], ['.maker', .4, .6], ['.safe', .45, .6]].map(([name, screens, secs]) => { const e = document.querySelector(name); return { e, wrap: e.querySelector('.wrap'), screens, secs, from: 0, long: 0 }; });
 const slide = i => i < 0 || !holds[i].long ? 0 : Math.max(0, Math.min(holds[i].long, scrollY - holds[i].from));
 const screen = document.createElement('div'); screen.style.cssText = 'position:absolute;top:0;width:0;height:100svh;visibility:hidden'; document.body.append(screen);      // the height that a phone's address bar doesn't change
 function hold() {
@@ -71,7 +71,7 @@ function plan() {
     add(left, see.b + 60); add(left, dots[0][1] - 60, 'S', .7, 0); run(dots, chain, 'on', 0); add(right, dots[0][1] + 110, 'out', .7, 0, .97); leave(0);
     add(right, race.t + 130, 'S', .7, 1); add(right, race.b - 60, 'S', .7, 1, .9); leave(1); add(right, get.t + 90, 'S', .84, 5); add(right, get.b - 90, 'S', .84, 5, .6); leave(5); add(gap2, table.t, 'S', .84); add(gap2, table.b, 'S', .95); add(left, fits.t + 90, 'S', .84, 6); add(left, fits.b - 90, 'S', .84, 6, .6); leave(6);
     add(left, offer.t + 60); add(left, stops[0][1] - 60, 'S', .7, 2); run(stops, steps, 'done', 2); add(right - 40, stops[4][1], 'H', .55, 2, .92); add(right, stops[4][1] + 50, 'out', .7, 2, .98); leave(2);
-    for (const i of [7, 8]) { const r = box(holds[i].wrap); add(right, r.t + 90, 'S', .84, i); add(right, r.b - 90, 'S', .84, i, .6); leave(i); }
+    for (const i of [7, 9, 8]) { const r = box(holds[i].wrap); add(right, r.t + 90, 'S', .84, i); add(right, r.b - 90, 'S', .84, i, .6); leave(i); }
     add(right, ask.t + 100, 'S', .84, 3); add(right, ask.b - 80, 'S', .92, 3, .5); leave(3);
   } else {
     add(left, world.b); add(left, dots[0][1] - 50, 'S', .7, 0); run(dots, chain, 'on', 0); add(left, dots.at(-1)[1] + 60, 'S', .7, 0, .95); leave(0);
@@ -83,7 +83,7 @@ function plan() {
 
   /* what each section keeps unlit until the light is level with it, or until it is on screen if that comes first: nothing in view waits */
   const level = y => path.find(p => p.y >= y)?.s ?? path.at(-1).s;
-  for (const e of document.querySelectorAll('#biz,.sheet,#who,#say,#figs,#jobs,.see .fine,#events,#hand,.track,.qs details,.spread li,.shot,.get li,.kinds li,.both>div,.photo')) { const r = box(e); marks.push({ e, name: 'shown', s: Math.min(level(r.t + Math.min(26, (r.b - r.t) / 2)), r.t - .92 * H) }); }
+  for (const e of document.querySelectorAll('#biz,.sheet,#who,#say,#figs,#jobs,.see .fine,#events,#hand,.track,.qs details,.spread li,.shot,.get li,.kinds li,.both>div,.safe dl div,.photo')) { const r = box(e); marks.push({ e, name: 'shown', s: Math.min(level(r.t + Math.min(26, (r.b - r.t) / 2)), r.t - .92 * H) }); }
   if (holds[1].long) marks.find(m => m.name === 'shown' && m.e.id === 'hand').s = box($('hand')).t - .92 * H;      // race.js brings in the other half when its turn comes
   for (const e of $('answers').querySelectorAll('tr')) { const s = box(e).t - .92 * H; marks.push({ e, name: 'shown', s }); if (e.parentNode === $('asks')) marks.push({ e, name: 'on', s: s + 10 }); }
   for (const m of marks.filter(m => m.e.matches('#chain li,.flow li'))) marks.push({ e: m.e, name: 'shown', s: m.s });
@@ -101,7 +101,7 @@ function plan() {
   /* A section lights up when the light is level with its heading */
   lamps = [...document.querySelectorAll('main>section:not(.hero)')].map(e => { const h = box(e.querySelector('h2')), y = (h.t + h.b) / 2; return { e, s: Math.min(path.find(p => p.y >= y)?.s ?? dock.go, dock.go) }; });
   /* One light from each section: out of the thing it shows, down into the empty space under it, and across to the main light */
-  for (const [id, thing, part, boxed = 'none'] of [['spread', 'ul', .4], ['see', '.sheet', .8, '.sheet'], ['trace', '#chain', .5], ['race', '#auto', .5, '#auto .stage'], ['get', '.shot', .4, '.shot'], ['answers', 'table', .6], ['fits', '.kinds', .5], ['offer', '#flow', .5], ['free', '.both', .5], ['maker', '.photo', .5, '.photo'], ['questions', '.qs', .5]]) {
+  for (const [id, thing, part, boxed = 'none'] of [['spread', 'ul', .4], ['see', '.sheet', .8, '.sheet'], ['trace', '#chain', .5], ['race', '#auto', .5, '#auto .stage'], ['get', '.shot', .4, '.shot'], ['answers', 'table', .6], ['fits', '.kinds', .5], ['offer', '#flow', .5], ['free', '.both', .5], ['safe', 'dl', .5], ['maker', '.photo', .5, '.photo'], ['questions', '.qs', .5]]) {
     const section = document.querySelector('.' + id), from = box(section.querySelector(thing)), gap = box(section.querySelector('.wrap')).b, inside = within(section.querySelector('.wrap')), h = holds[inside], beside = !wide && boxed !== 'none', x = beside ? from.r + 10 : from.l + (from.r - from.l) * part, end = path.find(p => p.y >= gap) ?? out;
     let y = from.b;
     for (const e of section.querySelectorAll('p,button')) { const q = document.createRange(); q.selectNodeContents(e); const t = box(q); if (t.b > y && t.l < x + 16 && t.r > x - 16) y = t.b; }      // start below any words in the way
