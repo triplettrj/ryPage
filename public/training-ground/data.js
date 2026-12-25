@@ -184,7 +184,7 @@ const THERAPISTS = [['Dao', 71, 92400, 14200], ['Fah', 64, 94800, 10800]];   // 
 const PARTS = [['Gym projects', ['Gym projects'], 1282000], ['Equipment', ['Equipment sales'], 804600], ['Gym', ['Memberships', 'ClassPass'], 41000], ['Spa', ['Spa'], 14500], ['EveryWear', ['EveryWear'], 61400], ['Yoga studio', ['Yoga studio'], 3200]];
 const RUNNING = [['Rent', 420000], ['Power and water', 96400], ['Ads', 42000], ['Repairs', 23600], ['Internet and software', 18900], ['Accountant', 15000], ['Insurance', 11500]];
 const BANK = 2940000;
-const CASHFLOW = [[610000, 1048000], [520000, 482000], [1210000, 395000], [340000, 716000], [480000, 1105000], [905000, 380000], [760000, 455000], [430000, 690000]];   // next 8 weeks: in, out
+const CASHFLOW = [[610000, 1048000], [620000, 530000], [1210000, 395000], [340000, 716000], [480000, 380000], [905000, 1105000], [760000, 455000], [430000, 690000]];   // next 8 weeks: in, out. Weeks 1 and 6 hold payday, weeks 2 and 6 the rent
 const BILLS = [['Spa supplies', 'Oil and towels', 8300, -2, 'oil'], ['Rubber floor supplier', 'Hotel gym, Phuket', 386000, 2], ['Electricity', 'Meter bill', 71200, 4], ['Internet and software', 'Monthly', 18900, 6], ['Accountant', 'Monthly', 15000, 7], ['Landlord', 'Rent', 420000, 8], ['Sportswear factory', 'Mint restock', 64500, 11]];
 const TAXES = [['Tax held back from pay', 15], ['Social security', 15], ['VAT return', 15]];   // day of the month
 const TILL = [['QR transfer', 41300], ['Card', 28600], ['Cash', 12400]];
@@ -218,3 +218,42 @@ const PURCHASE = [['Bumper plates', 'Plate factory', 412000, 13], ['Mint restock
 
 // Paperwork: what, kind, days until it runs out
 const PAPERS = [['Fire inspection', 'Building', 18], ['Public liability insurance', 'Insurance', 27], ['Music licence', 'Licence', 55], ['Spa licence', 'Licence', 96], ['ClassPass agreement', 'Contract', 131], ['Car and van insurance', 'Insurance', 160], ['Building lease', 'Contract', 410]];
+
+
+/* ---------- what is behind the numbers: the details that open when one is pressed ----------
+   Each list follows the order of the list it explains, and amounts add up to the number they explain. */
+const BILLITEMS = {
+  'Spa supplies': [['Massage oil, 12 bottles', 5400], ['Towels, 20', 2900]],
+  'Rubber floor supplier': [['Rubber floor, 300 sqm', 342000], ['Delivery to Phuket', 44000]],
+  Electricity: [['Gym air con', 38400], ['Lights and machines', 14900], ['Spa and sauna', 11300], ['Yoga studio', 6600]],
+  'Internet and software': [['Member app hosting', 6900], ['Accounts', 3200], ['Staff rota', 2900], ['Internet', 2400], ['Everything else', 3500]],
+  Accountant: [['Monthly books', 12000], ['Payroll forms', 3000]],
+  Landlord: [['Rent', 400000], ['Service charge', 20000]],
+  'Sportswear factory': [['400 pieces', 58000], ['Labels and bags', 6500]]
+};
+const COSTITEMS = {
+  'Power and water': [['Electricity', 71200], ['Water', 14700], ['Gas', 10500]],
+  Repairs: [['Air con', 9800], ['Shower pump', 7600], ['Rower parts', 6200]],
+  Insurance: [['Public liability', 7000], ['Car and van', 4500]]
+};
+const TILLFOR = [['Memberships', 45], ['Spa', 28], ['Drop-ins', 17], ['Drinks and clothing', 10]];   // what the front desk sells, as shares
+const JOBS = [[30, 40, 'Somsak'], [7, 20, 'Ben'], [1, 10, 'Dao'], [14, 15, 'Somsak'], [30, 60, 'Outside company'], [30, 45, 'Somsak'], [90, 90, 'Outside company'], [365, 30, 'Outside company']];   // days between, minutes, who
+const REPAIRMORE = [[2, 3200, 'New chain and a clean'], [1, 1500, 'Post welded back on'], [9, 4800, 'Full service']];   // days ago, likely cost, what it needs
+const SAFETYMORE = [['Ben', 'Landed badly on a box jump'], ['Gift', 'Wet floor by the door'], ['Ploy', 'Plasters and ice packs ran low']];
+const RENEWMORE = [['January 2025', 14, 54000], ['December 2024', 9, 36000], ['January 2024', 18, 54000], ['July 2026', 6, 27000]];   // member since, visits, worth
+const ASKS = [['Is there a class on Sunday evening?', 'What time does yoga start?'], ['How much is a month?', 'Can I pay by the day?'], ['Is Dao free on Saturday?', 'How long is the ice bath?'], ['Can I stop for a month?', 'Can I move to All access?'], ['Did you find a black bottle?', 'I left my wraps']];
+const SPASOLD = [[[66, 1400]], [[56, 900], [6, 700, ', short']], [[67, 600]]];   // how many, at what price
+const SUPPLYUSE = [2, 23, 3, 4];   // used in a week
+const SHIPMORE = [
+  ['Hotel gym, Phuket', 'project:hotel', 'Factory in Qingdao', [['Dumbbells to 40 kg', '2 sets'], ['Cardio machines', 8], ['Wall rack', 1], ['Mirrors', 12]]],
+  ['Hotel gym, Phuket', 'project:hotel', 'Rubber floor supplier', [['Rubber tiles', '300 sqm'], ['Glue', '12 tubs']]],
+  ['Stock to sell', 'board:eqstock', 'Plate factory', [['Bumper plates 10 kg', '2 pallets'], ['Bumper plates 15 kg', '2 pallets'], ['Bumper plates 20 kg', '2 pallets']]],
+  ['EveryWear', 'board:sizes', 'Sportswear factory', [['Mint V Bra', 160], ['Butt Huggers', 140], ['Training shorts', 100]]]
+];
+const AFTERMORE = [[['Problem', 'Cable frays at the pulley'], ['Costs the customer', 'Nothing, under warranty'], ['Going', 'Wit']], [['Covers', 'All 14 machines'], ['Price', '฿18,000'], ['Going', 'Chai']], [['Covers', 'Rig and wall racks'], ['Price', 'Included'], ['Going', 'Wit']]];
+const ORDERITEMS = [[['10 kg plates', 168000], ['15 kg plates', 122000], ['20 kg plates', 122000]], [['400 pieces', 58000], ['Labels and bags', 6500]], [['20 kg bars, 24', 151200], ['15 kg bars, 16', 84800]]];
+const PAPERWITH = ['Building inspector', 'Insurance company', 'Music rights office', 'District office', 'ClassPass', 'Insurance company', 'Landlord'];
+const GEAR = [
+  [['Half racks', 41], ['Rigs', 38], ['Benches', 21]], [['Bumper plates', 52], ['Olympic bars', 34], ['Collars and storage', 14]], [['Dumbbells', 61], ['Kettlebells', 39]],
+  [['Rowers', 45], ['Bikes', 33], ['Ski machines', 22]], [['Jump boxes', 38], ['Turf', 36], ['Sleds', 26]]
+];   // what sold, as shares
