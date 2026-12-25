@@ -40,9 +40,11 @@ $('other').onsubmit = e => {
   $('another').value = '';
 };
 /* One tap does it all: the email is already written (see update), and the list is copied too, for when no email app opens or for LINE */
-const copy = async () => {
-  try { await navigator.clipboard.writeText(message()); return true; }
-  catch { const t = document.createElement('textarea'), at = document.activeElement; t.value = message(); t.readOnly = true; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); const done = document.execCommand('copy'); t.remove(); at?.focus(); return done; }
+const copy = async () => {      // the old way first: it is done at once, before the email app takes over
+  const t = document.createElement('textarea'), at = document.activeElement; t.value = message(); t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(t); t.select();
+  let done = false; try { done = document.execCommand('copy'); } catch {} t.remove(); at?.focus({ preventScroll: true });
+  if (!done) try { await navigator.clipboard.writeText(message()); done = true; } catch {}
+  return done;
 };
 for (const [id, done, not] of [
   ['contact', `Your email is ready to send. If no email opened, your list is copied, so you can paste it into an email to ${OFFER.email}.`, `Your email is ready to send. If no email opened, write to ${OFFER.email} with the list above.`],
