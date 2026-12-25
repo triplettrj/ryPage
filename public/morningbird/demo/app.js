@@ -12,7 +12,7 @@ const TICK='<span class="lamp"><svg viewBox="0 0 14 14" aria-hidden="true"><path
 
 let biz='', screen='', C, P, SRC, COLS;            // the client on show and what is worked out from it
 let place=-1, kpi='rev', dayAt=7, pick='';  // what is clicked on the dashboard
-let panel=null, tab='rev';                           // the item open in the side panel, {kind:'place'|'todo', id}, and its tab
+let panel=null, tab='rev';                           // the item open in the side panel, {kind:'place'|'todo'|'new'|'cell', id}, and its tab
 const memory={};                                     // per client: to-dos done and people added
 const mine=()=>memory[biz]??={done:new Set,added:[]};
 const img=(id,alt='')=>`<img src="icons/${SRC.find(s=>s.id===id).icon}.svg" alt="${alt}">`;
@@ -24,12 +24,12 @@ function load(id){
   P=C.places.map(([name,ses,booked,spots,rev,ords,bills,shifts,cost],i)=>({i,name,ses,booked,spots,rev,ords,bills,shifts,cost,fix:C.fixes.filter(f=>f[0]===i).length,open:C.gaps.filter(g=>g[0]===i).length,fail:C.fails.filter(f=>f[0]===i).length}));
   const S=k=>add(P,p=>p[k]), W=C.words, n={book:S('booked'),shop:S('ords'),rota:S('shifts'),fix:S('fix'),acc:S('bills')};
   SRC=C.src.map(([name,icon,unit,eg,num],i)=>({id:ROLES[i],name,icon,unit,eg:eg?` <span class="eg">e.g. ${eg}</span>`:'',n:num??n[ROLES[i]],slow:i===5}));
-  const col=(h,s,k,f=x=>x)=>({h,s:[s],v:p=>f(p[k]),t:()=>f(S(k))});
+  const col=(h,s,k,f=x=>x)=>({k,h,s:[s],v:p=>f(p[k]),t:()=>f(S(k))});
   COLS=[col(W.ses,'book','ses'),col(W.booked,'book','booked'),
-    {h:W.fill,s:['book'],v:p=>pct(p.booked,p.spots)+'%',t:()=>pct(S('booked'),S('spots'))+'%',f:W.booked.toLowerCase()+' ÷ places available'},
+    {k:'fill',h:W.fill,s:['book'],v:p=>pct(p.booked,p.spots)+'%',t:()=>pct(S('booked'),S('spots'))+'%',f:W.booked.toLowerCase()+' ÷ places available'},
     col('Sales','pay','rev',usd),col(W.fail,'pay','fail'),col(cap(C.src[2][2]),'shop','ords'),
     col(W.shifts,'rota','shifts'),col(W.open,'rota','open'),col(W.cost,'rota','cost',usd),col('Open repairs','fix','fix'),col('Bills to pay','acc','bills'),
-    {h:W.left,s:['pay','rota'],v:p=>usd(p.rev-p.cost),t:()=>usd(S('rev')-S('cost')),f:'sales − '+W.cost.toLowerCase()}];
+    {k:'left',h:W.left,s:['pay','rota'],v:p=>usd(p.rev-p.cost),t:()=>usd(S('rev')-S('cost')),f:'sales − '+W.cost.toLowerCase()}];
 }
 
 // One place on one of the last eight days (7 = yesterday, 0 = the same weekday last week).
@@ -108,9 +108,10 @@ function todos(where=place){
 const isDone=t=>t.keys.every(k=>mine().done.has(k));
 
 /* ---------- the side panel: one item in detail, with the dashboard still in view and in use ---------- */
-const host=()=>screen==='dashboard'?$('full'):document.querySelector('#mini .dash');
+const onSheet=()=>screen==='sync'&&view==='sheet';
+const host=()=>screen==='dashboard'?$('full'):onSheet()?$('grid'):document.querySelector('#mini .dash');
 const ready=s=>screen==='dashboard'||has(s);
-const items=()=>panel.kind==='place'?P.map(p=>p.i):panel.kind==='new'?news().map(n=>n[1]):todos().map(t=>t.id);
+const items=()=>panel.kind==='cell'?COLS.map((c,i)=>i).filter(i=>has(COLS[i].s)).map(i=>sel[0]+','+i):panel.kind==='place'?P.map(p=>p.i):panel.kind==='new'?news().map(n=>n[1]):todos().map(t=>t.id);
 const doBtn=t=>`<button type="button" class="do${isDone(t)?' un':''}" data-do="${t.keys}">${isDone(t)?'Undo':t.btn}</button>`;
 const lines=l=>`<ul class="lines">${l.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>`;
 const badge=(ok,t)=>`<span class="badge${ok?' ok':''}">${t}</span>`;
@@ -127,7 +128,7 @@ function placePanel(p){
       <p class="key"><span class="a">${W.cost} ${paid?usd(p.cost):'–'}</span><span>Left over ${paid?usd(p.rev-p.cost):'–'}</span></p></div>
     <div class="ptabs" role="group" aria-label="More about ${p.name}">${Object.entries(tabs).map(([k,t])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>
     <div class="tabbed">${body}</div>
-    ${place<0?`<button type="button" class="link" data-place="${p.i}">Show only ${p.name}</button>`:''}`;
+    ${place<0&&!onSheet()?`<button type="button" class="link" data-place="${p.i}">Show only ${p.name}</button>`:''}`;
 }
 // One new record, and every system it reached.
 function newPanel(f){
@@ -135,6 +136,32 @@ function newPanel(f){
   return `<div class="pt"><h2 id="p-title" tabindex="-1">${f[2]}</h2>${badge(f[5],f[4])}</div>
     <dl class="facts"><div><dt>${cap(C.one)}</dt><dd class="sm">${P[f[3]].name}</dd></div><div><dt>Added</dt><dd class="sm">Yesterday, ${f[0]}</dd></div></dl>
     <div><h3>Where it went</h3><ol class="path">${[[f[1],'Added here, once'],...f[6]].map(([id,t],i)=>`<li style="--i:${i}">${icon(id)}<span><b>${sys(id)}</b>${t}</span></li>`).join('')}</ol></div>`;
+}
+// One number in the spreadsheet, and what it is made of. The parts always add up to the number.
+const DAYPART=['Morning','Afternoon','Evening'], shiftsBy=p=>share(p.shifts,[.4,.35,.25]);
+const billsAt=p=>C.bills.slice(0,p.bills).map(([n,a,where],i)=>[n,usd(where===p.i||where==null&&!p.i?a:Math.round(a*(.8+(p.i*3+i*2)%5*.1)/10)*10)]);
+function parts(k,p){
+  const list=l=>lines(l), bars=l=>{const max=Math.max(...l.map(x=>x[1]));return l.map(([n,v,t])=>bar(n,[v],t??v,max)).join('')}, zip=(n,v,f)=>n.map((x,i)=>[x,v[i],f?.(v[i])]);
+  const sp=k=>{const x=split(p,k);return x.rows.map(([n,v,t])=>bar(n,[v],t,x.max)).join('')}, taking=split(p,'fill').rows;
+  return {ses:()=>bars(zip(C.sesBy.map(x=>x[0]),share(p.ses,C.sesBy.map(x=>x[1])))), booked:()=>bars(taking.map(([n,,t])=>[n,+t.split(' ')[0]])), fill:()=>sp('fill'), rev:()=>sp('rev'), ords:()=>sp('orders'), left:()=>sp('left'),
+    shifts:()=>bars(zip(DAYPART,shiftsBy(p))), cost:()=>bars(zip(DAYPART,share(p.cost,shiftsBy(p)),usd)),
+    fail:()=>list(C.fails.filter(x=>x[0]===p.i).map(x=>[x[1],usd(x[2])])), open:()=>list(C.gaps.filter(x=>x[0]===p.i).map(x=>[x[1],'Nobody yet'])),
+    fix:()=>list(C.fixes.filter(x=>x[0]===p.i).map(x=>[x[1],x[2]?'Date booked':'No date yet'])), bills:()=>list(billsAt(p))}[k]();
+}
+function cellPanel(id){
+  const [r,i]=id.split(',').map(Number), c=COLS[i], k=c.k, p=P[r], ps=p?[p]:P, val=p?c.v(p):c.t(), W=C.words;
+  const old=k==='fill'||k==='left'?KPI[k]:k==='ords'?KPI.orders:CURVE[k]&&{of:(l,d)=>add(l,x=>at(x,k,d)),f:k==='booked'?n=>n:usd};
+  const was=old&&old.of(ps,0), how={fill:()=>`${add(ps,x=>x.booked)} ${W.booked.toLowerCase()} out of ${add(ps,x=>x.spots)} places`,left:()=>`${usd(add(ps,x=>x.rev))} in sales, minus ${usd(add(ps,x=>x.cost))} in ${W.cost.toLowerCase()}`}[k];
+  const max=Math.max(...P.map(x=>+String(c.v(x)).replace(/[^\d.-]/g,'')))||1, job=p&&todos(r).find(t=>t.id==={open:'gap',fail:'fail',fix:'fix'}[k]);
+  const body=p?(+String(val).replace(/[^\d.-]/g,'')?parts(k,p):`<p class="none">None at ${p.name} yesterday.</p>`)
+    :P.map(x=>`<button type="button" class="row" data-open="cell:${x.i},${i}"><span>${x.name}</span><span class="track"><i data-w="${+String(c.v(x)).replace(/[^\d.-]/g,'')/(k==='fill'?100:max)*100}"></i></span><span>${c.v(x)}</span>${GO}</button>`).join('');
+  return `<div class="pt"><h2 id="p-title" tabindex="-1">${c.h} at ${p?p.name:'all '+C.many}</h2></div>
+    <dl class="facts"><div><dt>Yesterday</dt><dd>${val}</dd></div>${old?`<div><dt>A week earlier</dt><dd>${old.f(was)}</dd></div>`:''}</dl>
+    ${how?`<p class="how">${how()}.</p>`:''}
+    <div class="made"><h3>${p?'What it’s made of':'By '+C.one}</h3>${body}</div>
+    ${job?`<div>${isDone(job)?`<p class="did">${job.did}</p>`:''}${doBtn(job)}</div>`:''}
+    <div><h3>Where it came from</h3><ul class="src2">${c.s.map(x=>`<li>${img(x)}<span>${SRC.find(s=>s.id===x).name}</span></li>`).join('')}</ul></div>
+    ${p?`<button type="button" class="link" data-open="cell:${P.length},${i}">Compare all ${C.many}</button>`:''}`;
 }
 function todoPanel(t){
   const d=isDone(t), s=SRC.find(x=>x.id===t.s);
@@ -146,34 +173,40 @@ function drawPanel(){
   const el=$('panel'), ids=panel?items():[], n=panel?ids.indexOf(panel.id):-1;
   if(n<0)panel=null;
   el.hidden=!panel; document.body.classList.toggle('paneled',!!panel);
+  all('[data-open]',$('grid')).forEach(e=>e.classList.toggle('at',!!panel&&e.dataset.open===panel.kind+':'+panel.id));
   if(!panel){el.dataset.now='';return}
   const now=panel.kind+panel.id, body=$('p-body'), y=body.scrollTop, moved=el.dataset.now!==now;
-  $('p-count').textContent=`${panel.kind==='place'?cap(C.one):panel.kind==='new'?'Record':'To do'} ${n+1} of ${ids.length}`;
+  $('p-count').textContent=panel.kind==='cell'?`Cell ${$('ref').textContent}`:`${panel.kind==='place'?cap(C.one):panel.kind==='new'?'Record':'To do'} ${n+1} of ${ids.length}`;
   all('[data-step]',el).forEach(b=>b.disabled=ids.length<2);
-  body.innerHTML=panel.kind==='place'?placePanel(P[panel.id]):panel.kind==='new'?newPanel(C.feed[panel.id]):todoPanel(todos().find(t=>t.id===panel.id));
+  body.innerHTML=panel.kind==='cell'?cellPanel(panel.id):panel.kind==='place'?placePanel(P[panel.id]):panel.kind==='new'?newPanel(C.feed[panel.id]):todoPanel(todos().find(t=>t.id===panel.id));
   body.scrollTop=moved?0:y; el.dataset.now=now;
   next(()=>all('.track i',body).forEach(e=>e.style.width=e.dataset.w+'%')); seat();
 }
 // Beside the dashboard on a wide screen, starting level with it; a sheet along the bottom on a phone (see the styles).
 function seat(){
   if(!panel)return;
-  const r=(screen==='dashboard'?$('board'):$('mini')).getBoundingClientRect(), s=$('panel').style;
+  const s=$('panel').style, left=onSheet()&&innerWidth>1060;   // beside the spreadsheet it sits over the systems, so every column stays in view
+  $('panel').classList.toggle('west',left);
+  if(left){const r=$('src').getBoundingClientRect();s.setProperty('--top',Math.max(16,r.top)+'px');s.setProperty('--left',r.left+'px');return}
+  const r=(screen==='dashboard'?$('board'):$(view)).getBoundingClientRect();
   s.setProperty('--top',Math.max(16,r.top)+'px'); s.setProperty('--right',document.documentElement.clientWidth-r.right+'px');
 }
 const opener=()=>panel&&host().querySelector(`[data-open="${panel.kind}:${panel.id}"]`);
 // Keep the item the panel is about in view, above the sheet on a phone.
 function reveal(){
   const e=opener(); if(!e)return;
-  const r=e.getBoundingClientRect(), sheet=$('panel'), end=sheet.offsetLeft<r.right?sheet.offsetTop:innerHeight;  // offsets, not the box: it may still be sliding in
+  if(onSheet()){const b=box(),l=e.offsetLeft-$('grid').querySelector('tbody th').offsetWidth;if(e.tagName==='TD'&&(l<b.scrollLeft||e.offsetLeft+e.offsetWidth>b.scrollLeft+b.clientWidth))b.scrollTo({left:l<b.scrollLeft?l:e.offsetLeft+e.offsetWidth-b.clientWidth+12,behavior:still?'auto':'smooth'})}
+  const r=e.getBoundingClientRect(), sheet=$('panel'), end=sheet.offsetLeft<r.right&&!sheet.classList.contains('west')?sheet.offsetTop:innerHeight;  // offsets, not the box: it may still be sliding in
   if(r.top<8||r.bottom>end-8)scrollBy({top:r.top-Math.max(8,(end-r.height)/2),behavior:still?'auto':'smooth'});
 }
 function openPanel(kind,id){
   const was=panel; if(was&&was.kind===kind&&was.id===id)return closePanel();
-  if(!was)tab='rev'; panel={kind,id}; paint(); reveal();
-  was?opener()?.focus({preventScroll:true}):$('p-title').focus({preventScroll:true});
+  if(!was)tab='rev'; panel={kind,id}; if(onSheet())touched=true; if(kind==='cell')pickCell(id); paint(); reveal();
+  was||kind==='cell'?opener()?.focus({preventScroll:true}):$('p-title').focus({preventScroll:true});
 }
+const pickCell=id=>{sel=id.split(',').map(Number);sheet()};
 function closePanel(){const at=panel; panel=null; paint(); if(at)host().querySelector(`[data-open="${at.kind}:${at.id}"]`)?.focus({preventScroll:true})}
-function step(by){const l=items(); panel.id=l[(l.indexOf(panel.id)+by+l.length)%l.length]; paint(); reveal()}
+function step(by){const l=items(); panel.id=l[(l.indexOf(panel.id)+by+l.length)%l.length]; if(panel.kind==='cell')pickCell(panel.id); paint(); reveal()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&panel)closePanel()});
 addEventListener('scroll',seat,{passive:true}); addEventListener('resize',seat);
 
@@ -185,11 +218,11 @@ function paint(){
   drawPanel();
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b)return; const d=b.dataset, area=b.closest('.dash,#panel');
+  const b=e.target.closest('button'); if(!b)return; const d=b.dataset, area=b.closest('.dash,#panel,#grid');
   if(d.go)return to(biz,d.go);
   if(d.src!=null)return choose(pick===d.src?'':d.src);
   if(!area)return;
-  if(d.open){const [kind,id]=d.open.split(':');return openPanel(kind,kind==='todo'?id:+id)}
+  if(d.open){const [kind,id]=d.open.split(':');return openPanel(kind,kind==='todo'||kind==='cell'?id:+id)}
   if(d.close!=null)return closePanel();
   if(d.step)return step(+d.step);
   if(d.place!=null){place=+d.place;dayAt=7;panel=null;paint();return host().querySelector(`.chips [data-place="${place}"]`)?.focus({preventScroll:true})}
@@ -216,11 +249,11 @@ let got=new Set, view='sheet', run=0, touched=false, sel=[0,0], played='';
 const soon=new Set;                                  // cells whose number is still in the air, as 'row,column'
 const has=s=>s.every(x=>got.has(x));
 function sheet(){
-  const cell=(c,i,r,val)=>{const ok=has(c.s)&&!soon.has(r+','+i),on=sel[0]===r&&sel[1]===i;return `<td class="${pk(c.s)}${on?' sel':''}" tabindex="${on?0:-1}" data-r="${r}" data-c="${i}">${ok?val():SK}</td>`};
+  const cell=(c,i,r,val)=>{const ok=has(c.s)&&!soon.has(r+','+i),on=sel[0]===r&&sel[1]===i;return `<td class="${pk(c.s)}${on?' sel':''}" tabindex="${on?0:-1}" data-r="${r}" data-c="${i}"${ok?` data-open="cell:${r},${i}"`:''}>${ok?val():SK}</td>`};
   const n=P.length;
   $('grid').innerHTML=`<thead><tr class="grp"><th></th>${SRC.map(s=>`<th colspan="${COLS.filter(c=>c.s.length===1&&c.s[0]===s.id).length}" class="${pk([s.id])}">${img(s.id)}${s.name}</th>`).join('')}<th>Worked out</th></tr>
     <tr class="hd"><th scope="col">Location</th>${COLS.map(c=>`<th scope="col">${c.h}</th>`).join('')}</tr></thead>
-    <tbody>${P.map((p,r)=>`<tr><th scope="row">${p.name}</th>${COLS.map((c,i)=>cell(c,i,r,()=>c.v(p))).join('')}</tr>`).join('')}</tbody>
+    <tbody>${P.map((p,r)=>`<tr><th scope="row"><button type="button" data-open="place:${r}" aria-controls="panel">${p.name}</button></th>${COLS.map((c,i)=>cell(c,i,r,()=>c.v(p))).join('')}</tr>`).join('')}</tbody>
     <tfoot><tr><th scope="row">All ${C.many}</th>${COLS.map((c,i)=>cell(c,i,n,c.t)).join('')}</tr></tfoot>`;
   const [r,i]=sel,c=COLS[i];
   $('ref').textContent=String.fromCharCode(66+i)+(r+2);
@@ -259,7 +292,7 @@ function deal(s,me,quiet){
   if(first&&(last.offsetLeft+last.offsetWidth>box().scrollLeft+box().clientWidth||first.offsetLeft-side<box().scrollLeft))box().scrollTo({left:Math.max(0,first.offsetLeft-side-8),behavior:'smooth'});
   mine.forEach((i,n)=>{for(let r=0;r<=P.length;r++)out.push(Flight.throwTo(()=>{const t=cellAt(r,i);return t&&t.offsetWidth?Flight.spot(t,box()):null},r*70+n*55).then(()=>{
     if(me!==run)return; soon.delete(r+','+i); const t=cellAt(r,i); if(!t)return;
-    if(!quiet)t.innerHTML=r<P.length?COLS[i].v(P[r]):COLS[i].t();
+    if(!quiet){t.innerHTML=r<P.length?COLS[i].v(P[r]):COLS[i].t();t.dataset.open=`cell:${r},${i}`}
     t.classList.remove('land'); void t.offsetWidth; t.classList.add('land')}))});
   return Promise.all(out);
 }
@@ -299,10 +332,16 @@ async function idle(me){
 $('again').onclick=play;
 /* on a phone the button sits beside the bird, so the sheet is on the first screen */
 const phone=matchMedia('(max-width:640px)'), seatAgain=()=>(phone.matches?document.querySelector('#stage .mid'):document.querySelector('#v-sync .top')).append($('again')); phone.addEventListener('change',seatAgain); seatAgain();
-$('grid').onclick=e=>{const t=e.target.closest('td');if(t){sel=[+t.dataset.r,+t.dataset.c];sheet();document.querySelector('td.sel').focus({preventScroll:true})}};
+// Press a number to open what is behind it. Arrow keys move about, and take the open panel along; Enter opens.
+const openCell=t=>{const [r,i]=[+t.dataset.r,+t.dataset.c];if(has(COLS[i].s)&&!soon.has(r+','+i))openPanel('cell',r+','+i);else{sel=[r,i];sheet()}};
+$('grid').onclick=e=>{const t=e.target.closest('td');if(t){openCell(t);document.querySelector('td.sel')?.focus({preventScroll:true})}};
 $('grid').onkeydown=e=>{
+  const t=e.target.closest('td'); if(!t)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();openCell(t);return (panel?$('p-title'):document.querySelector('td.sel'))?.focus({preventScroll:true})}
   const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key]; if(!m)return; e.preventDefault();
-  sel=[Math.min(P.length,Math.max(0,sel[0]+m[0])),Math.min(COLS.length-1,Math.max(0,sel[1]+m[1]))];sheet();document.querySelector('td.sel').focus();
+  const r=Math.min(P.length,Math.max(0,sel[0]+m[0])), i=Math.min(COLS.length-1,Math.max(0,sel[1]+m[1]));
+  if(panel?.kind==='cell'&&r+','+i!==panel.id&&has(COLS[i].s))openPanel('cell',r+','+i);else{sel=[r,i];sheet()}
+  document.querySelector('td.sel').focus();
 };
 
 /* ---------- add one record: a primary and five copies ---------- */

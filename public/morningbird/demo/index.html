@@ -88,7 +88,9 @@ thead tr:first-child th{border-top:0}
 .hd th{height:54px;font-size:13px;line-height:1.2;color:var(--muted);vertical-align:bottom;padding-bottom:7px}
 tbody th,.hd th:first-child{text-align:left;font-weight:600;white-space:nowrap;color:var(--ink);padding-left:18px}
 tfoot td,tfoot th{font-weight:600;background:var(--soft);text-align:right}tfoot th{text-align:left;padding-left:18px}
-td{cursor:cell;transition:background .9s}
+td{cursor:pointer;transition:background .9s}#grid td[data-open]:hover{background:var(--pick);transition:none}
+#grid tbody th{padding:0}#grid th button{width:100%;height:100%;min-height:inherit;padding:0 8px 0 18px;border:0;background:none;color:inherit;font:inherit;text-align:left}#grid th button:hover,#grid th .at{color:var(--leaf);text-decoration:underline;text-underline-offset:4px}
+#grid td.at{background:var(--pick)}
 td.new{background:var(--ok-soft);transition:none}
 td.pick,.grp th.pick{background:var(--pick)}
 td.sel{outline:2px solid var(--ok);outline-offset:-2px}
@@ -197,6 +199,11 @@ button.row:hover{background:var(--panel)}
   .paneled main{padding-bottom:66dvh}
 }
 @keyframes up{from{transform:translateY(100%)}}
+/* over the systems, beside the spreadsheet */
+#panel.west{right:auto;left:var(--left);width:282px;min-height:min(590px,calc(100dvh - var(--top,16px) - 16px));border-radius:12px;animation-name:west}@keyframes west{from{opacity:0;transform:translateX(-24px)}}
+.how{font-size:14px;line-height:1.45;color:var(--muted)}.made .row{padding:0;grid-template-columns:minmax(0,42%) minmax(0,1fr) minmax(52px,auto)}.made button.row{grid-template-columns:minmax(0,36%) minmax(0,1fr) minmax(48px,auto) 8px}
+.src2{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.src2 li{display:flex;gap:10px;align-items:center}.src2 img{width:16px;height:16px;background:var(--leaf);border-radius:4px;padding:2px;box-sizing:content-box}
+@media(min-width:641px) and (max-width:1060px){.paneled #sheet{padding-right:366px}}
 .note{margin-top:16px;font-size:14px;color:var(--ink)}.note a{color:var(--leaf);margin-left:12px;line-height:32px}
 
 @media(max-width:1060px){
@@ -356,7 +363,7 @@ td.land{animation:land .9s ease-out}@keyframes land{0%{background:var(--leaf);co
         <div class="view" id="sheet" role="tabpanel" aria-labelledby="t-sheet">
           <p class="fx"><b id="ref"></b><span id="fx"></span></p>
           <div class="scroll"><table id="grid"></table></div>
-          <p class="foot">Press a system to see which numbers came from it.</p>
+          <p class="foot">Press any number to see what’s behind it, or a system to see which numbers came from it.</p>
         </div>
         <div class="view" id="mini" role="tabpanel" aria-labelledby="t-mini" hidden><div class="dash"></div></div>
       </section>
@@ -405,8 +412,8 @@ td.land{animation:land .9s ease-out}@keyframes land{0%{background:var(--leaf);co
     <div id="p-body"></div>
   </aside>
 </main>
-<script src="clients.js?v=10"></script>
-<script src="flight.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="clients.js?v=11"></script>
+<script src="flight.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

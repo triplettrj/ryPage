@@ -2,6 +2,7 @@
 // src: [system, icon, what it counts, an example of the software, how many if it isn't in places]
 // places: [name, sessions, booked, spots, sales, online orders, bills to pay, shifts, staff pay]
 // gaps: [place, shift with nobody on it]   fails: [place, person, amount]   fixes: [place, repair, true if a date is booked]
+// sesBy: how the sessions split up   bills: [who, amount, the place in feed that has exactly this bill]
 // feed: [time, system, what was added, place, state, true if settled, where it went [[system, what changed]]]
 //   systems in feed: book, pay, shop, rota, fix, acc, or any other name for one outside the six
 // copies use {name} {first} {phone} {email} {plan} {price} {place} {day} {paid}: that is also how a detail is traced to its source.
@@ -14,6 +15,8 @@ const CLIENTS = {
     gaps: [[1, '6:00 pm HIIT'], [3, '7:30 pm Yoga']], gapText: ['shift has no coach', 'shifts have no coach'], gapBtn: 'Text 5 free coaches', gapDone: 'Coaches texted',
     fails: [[0, 'Leo M.', 149], [0, 'Priya S.', 99], [1, 'Tom W.', 149], [1, 'Bea R.', 59], [1, 'Omar K.', 99], [2, 'Nina F.', 149]], failText: ['card payment failed', 'card payments failed'],
     lowBtn: 'Invite recent members', lowDone: 'Invites sent',
+    sesBy: [['HIIT', .28], ['Strength', .25], ['Yoga', .2], ['Spin', .15], ['Boxing', .12]],
+    bills: [['Cleaning', 260, 2], ['Rent', 1900], ['Electricity', 410], ['Water', 90], ['Towels', 120], ['Equipment service', 180]],
     types: ['HIIT', 'Strength', 'Yoga', 'Spin', 'Boxing'], sales: [['Memberships', .58], ['Personal training', .24], ['Drop-ins', .12], ['Shop', .06]], orders: ['Clothing', 'Bottles', 'Supplements', 'Gift cards'],
     fixes: [[1, 'Rower 4, broken chain', false], [0, 'Shower 2, no hot water', true], [3, 'Air con service', true]],
     feed: [
@@ -41,6 +44,8 @@ const CLIENTS = {
     gaps: [[1, 'Hygienist, 1:00 to 5:00 pm']], gapText: ['shift has no cover', 'shifts have no cover'], gapBtn: 'Text 3 cover hygienists', gapDone: 'Cover staff texted',
     fails: [[0, 'Ruth A.', 180], [0, 'Marco D.', 95], [1, 'Helen P.', 240], [2, 'Sam J.', 120], [2, 'Ivy L.', 95]], failText: ['bill is unpaid', 'bills are unpaid'],
     lowBtn: 'Text the waiting list', lowDone: 'Waiting list texted',
+    sesBy: [['Treatment', .6], ['Hygiene', .4]],
+    bills: [['Lab', 1140, 2], ['Rent', 2600], ['Dental supplies', 720], ['Electricity', 380], ['Waste collection', 140], ['Cleaning', 260]],
     types: ['Check-up', 'Hygiene', 'Fillings', 'Whitening', 'Emergency'], sales: [['Treatment', .61], ['Hygiene', .2], ['Whitening', .12], ['Care plans', .07]], orders: ['Brushes', 'Whitening kits', 'Floss', 'Mouthguards'],
     fixes: [[1, 'Chair 3, light is out', false], [2, 'Steriliser service', true]],
     feed: [
@@ -68,6 +73,8 @@ const CLIENTS = {
     gaps: [[0, 'Host, 5:00 pm'], [0, 'Line cook, 4:00 pm'], [3, 'Server, 6:00 pm']], gapText: ['shift has no cover', 'shifts have no cover'], gapBtn: 'Text 6 free staff', gapDone: 'Staff texted',
     fails: [[0, 'Grant party of 12', 240], [1, 'Lopez party of 8', 160], [3, 'Hill party of 10', 200], [3, 'Chen party of 9', 180]], failText: ['event deposit is unpaid', 'event deposits are unpaid'],
     lowBtn: 'Offer tables to regulars', lowDone: 'Offer sent',
+    sesBy: [['For two', .45], ['For four', .4], ['For six or more', .15]],
+    bills: [['Fish supplier', 860, 0], ['Vegetables', 340], ['Drinks supplier', 620], ['Rent', 3100], ['Electricity', 540], ['Gas', 210], ['Laundry', 130]],
     types: ['Lunch', 'Early dinner', 'Dinner', 'Late', 'Bar seats'], sales: [['Food', .64], ['Drinks', .27], ['Events', .06], ['Takeaway', .03]], orders: ['Set meals', 'Mains', 'Sides', 'Drinks'],
     fixes: [[1, 'Dishwasher, leaking', false], [0, 'Walk-in fridge seal', false], [2, 'Extractor clean', true]],
     feed: [
@@ -95,6 +102,8 @@ const CLIENTS = {
     gaps: [[0, 'Deep clean, 9:00 am'], [2, 'Move-out clean, 1:00 pm']], gapText: ['job has no cleaner', 'jobs have no cleaner'], gapBtn: 'Text 4 free cleaners', gapDone: 'Cleaners texted',
     fails: [[0, 'Parker home', 210], [1, 'Quinn home', 180], [1, 'Bell Street office', 640], [2, 'Shah home', 160]], failText: ['invoice is overdue', 'invoices are overdue'],
     lowBtn: 'Offer slots to past customers', lowDone: 'Offer sent',
+    sesBy: [['Homes', .6], ['Offices', .4]],
+    bills: [['Cleaning supplies', 310], ['Fuel', 420], ['Van insurance', 260], ['Storage', 380], ['Phones', 90], ['Uniforms', 140], ['Laundry', 110]],
     types: ['Regular clean', 'Deep clean', 'Office', 'Move-out', 'Windows'], sales: [['Regular cleans', .52], ['One-off jobs', .3], ['Offices', .13], ['Extras', .05]], orders: ['Cleaning kits', 'Cloths', 'Refills', 'Gift cards'],
     fixes: [[1, 'Van 2, worn brakes', false], [0, 'Floor machine 3 service', true]],
     feed: [
