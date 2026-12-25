@@ -7,6 +7,8 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* The offer */
 for (const e of document.querySelectorAll('[data-trial]')) e.textContent = e.dataset.trial === 'cap' ? cap(OFFER.trial) : OFFER.trial;
 $('slogan').textContent = OFFER.slogan;
+for (const a of document.querySelectorAll('[data-line]')) { a.hidden = !OFFER.line; a.href = `https://line.me/ti/p/~${OFFER.line}`; }
+for (const e of document.querySelectorAll('[data-id]')) e.textContent = OFFER.line;
 for (const a of document.querySelectorAll('[data-write]')) { a.href = `mailto:${OFFER.email}?subject=${encodeURIComponent('MorningBird')}`; if ('address' in a.dataset) a.textContent = OFFER.email; }
 for (const [ask, from] of ASKS) { const tr = el('tr'); tr.append(el('td', '', ask), el('td', '', from)); $('asks').append(tr); }
 

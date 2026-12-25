@@ -6,7 +6,7 @@ const picked = () => [...box.children].filter(li => li.classList.contains('on'))
 const message = () => `Hello Ryan, my business uses: ${picked().join(', ')}.\nWhat my business does: \nWho should have a view: `;
 function update() {
   const all = picked(); $('list').textContent = all.length ? all.join(', ') : 'Nothing picked yet.'; $('copy').disabled = !all.length;
-  const send = $('sendList'); if (send) { send.hidden = !all.length; send.href = OFFER.sendTo(message()); }
+  const send = $('sendList'); if (send) { send.hidden = !all.length; $('contact').hidden = !!all.length; send.href = OFFER.sendTo(message()); }
 }
 function add(name, own, exact = own) {      // own: typed in by the visitor; exact: the name already says which software it is
   const li = document.createElement('li'), b = document.createElement('button'); li.dataset.name = name;
@@ -32,7 +32,7 @@ $('copy').onclick = async () => {
   let done = true;
   try { await navigator.clipboard.writeText(message()); }
   catch { const t = document.createElement('textarea'); t.value = message(); t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); done = document.execCommand('copy'); t.remove(); $('copy').focus(); }
-  $('how').textContent = done ? `Copied. Paste it into an email to ${OFFER.email}, and add what your business does and who should have a view.` : `Your browser didn’t allow copying. Select the list above and send it to ${OFFER.email}.`;
+  $('how').textContent = done ? `Copied. Paste it into LINE or an email to ${OFFER.email}, and add what your business does and who should have a view.` : `Your browser didn’t allow copying. Select the list above and send it to ${OFFER.email}.`;
 };
 if (OFFER.sendTo) { const a = document.createElement('a'); a.className = 'btn'; a.id = 'sendList'; a.textContent = 'Send my list'; $('copy').before(a); $('copy').classList.add('line', 'light'); }
 update();

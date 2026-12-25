@@ -78,7 +78,7 @@ function plan() {
     if (holds[1].long) { add(left, race.t + 100, 'S', .7, 1); add(left, race.b - 60, 'S', .7, 1, .9); leave(1); }
     add(left, stops[0][1] - 50, 'S', .7, 2); run(stops, steps, 'done', 2); add(left, stops[4][1] + 60, 'S', .7, 2, .95); leave(2);
     add(left, ask.t + 60, 'S', .8, 3); add(left, ask.b - 60, 'S', .8, 3, .5); leave(3);
-    add(left, box($('contact')).b + 10);
+    add(left, box(document.querySelector('.send')).b + 10);
   }
 
   /* what each section keeps unlit until the light is level with it, or until it is on screen if that comes first: nothing in view waits */
