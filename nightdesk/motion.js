@@ -1,5 +1,6 @@
 /* Scroll scenes for the home page (styles in motion.css).
    Scrolling sets where each scene should be, and the scene glides there, so a mouse wheel looks as smooth as a finger.
+   When the scrolling stops, the scene on screen plays on by itself. Scrolling again carries on from wherever it got to.
    One loop drives everything. It runs only while something is still gliding, and skips scenes that are off screen. */
 (function () {
   var root = document.documentElement;
@@ -90,7 +91,13 @@
       first = mid ? Math.max(lead[0], (box.offsetHeight - layers[0].firstElementChild.offsetHeight) / 2 - 30) : 0;
     }, draw: function (p) {
       var AT = [[-1, 0, .195, .22], [.215, .24, .485, .51], [.505, .53, .735, .76], [.755, .78]];
-      beats.forEach(function (b, i) { var t = AT[i]; show(b, p, t[0], t[1], t[2], t[3], 36, mid ? -b.offsetHeight / 2 : 0); });
+      beats.forEach(function (b, i) {
+        var t = AT[i];
+        if (!mid) return show(b, p, t[0], t[1], t[2], t[3], 36);
+        // On a wide window all four steps stay in view, and the one being played is lit
+        b.style.transform = 'none'; b.style.opacity = (.45 + .55 * s(p, t[0], t[1]) * (t[2] ? 1 - s(p, t[2], t[3]) : 1)).toFixed(3);
+        b.style.setProperty('--t', seg(p, Math.max(0, t[0]), t[2] ? t[3] : .95).toFixed(4));
+      });
       var rise = function (e, a, b, d) { var i = s(p, a, b); put(e, 0, (1 - i) * (d || 24), 1, i); };
       // The chat, then your correction, typed as you scroll
       put(layers[0], 0, mix(first, lead[0], s(p, .21, .3)) - over[0] * s(p, .22, .3) - 40 * s(p, .485, .51), 1, 1 - s(p, .485, .51));
@@ -109,19 +116,37 @@
   /* 3 · The night runs through to morning */
   (function () {
     var el = $('.night'); if (!el) return;
-    var clock = $('.clock', el), dawn = $('.night-dawn', el), sky = $('.night-sky', el), sun = $('.sun', el), log = $$('.night-log li', el), stats = $('.stats', el), last = '';
-    var START = 22 * 60 + 41, LONG = 8 * 60 + 49;
-    log.forEach(function (li) { var t = li.dataset.at.split(':'), m = t[0] * 60 + +t[1]; li.at = ((m < START ? m + 1440 : m) - START) / LONG; });
-    scenes.push({ el: el, size: function () {}, draw: function (p) {
-      var q = seg(p, .06, .84), m = Math.round(START + LONG * q) % 1440, t = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    var clock = $('.clock', el), dawn = $('.night-dawn', el), sky = $('.night-sky', el), sun = $('.sun', el), feed = $('.night-feed', el), log = $('.night-log', el), stats = $('.stats', el), tally = $('.night-count', el), sums = $$('b', tally), last = '', said = -1;
+    var START = 22 * 60 + 41, LONG = 8 * 60 + 49, fh = 0, from = 0, to = 0, small = false;
+    var time = function (q) { var m = Math.round(START + LONG * q) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+    var chats = $$('li', log).map(function (li) { return { el: li, answer: $('.nl-an', li), dots: $('.typing', li), when: $('time', li), team: li.classList.contains('you') }; });
+    /* The chats run up the window in columns, so several are always being answered at once. The clock sets how far they have come. */
+    scenes.push({ el: el, size: function () {
+      small = W <= 860; fh = feed.clientHeight;
+      var fw = feed.clientWidth, side = small ? 18 : 0, cols = fw >= 560 ? 2 : 1, gap = 16, w = (fw - side * 2 - gap * (cols - 1)) / cols, y = cols === 2 ? [0, 74] : [0];
+      chats.forEach(function (c) { c.el.style.width = w + 'px'; });
+      chats.forEach(function (c, i) { c.h = c.el.offsetHeight; var k = i % cols; c.y = y[k]; y[k] += c.h + gap; c.el.style.transform = 'translate(' + (side + k * (w + gap)) + 'px,' + c.y + 'px)'; });
+      from = fh * (small ? .1 : .16); to = fh - Math.max.apply(0, y) - 12;
+      chats.forEach(function (c) { c.at = clamp((from + c.y - fh * .8) / (from - to)); c.when.textContent = time(c.at); });
+      said = -1;
+    }, draw: function (p) {
+      var q = seg(p, .03, .86), t = time(q);
       if (t !== last) { last = t; $$('i', clock).forEach(function (d, i) { if (d.textContent !== t[i]) d.textContent = t[i]; }); }
       dawn.style.opacity = s(q, .58, 1).toFixed(3); sky.style.opacity = (1 - s(q, .55, .9)).toFixed(3);
-      var up = out(seg(q, .66, 1)); sun.style.opacity = seg(q, .64, .7); sun.style.transform = 'translate3d(0,' + ((1 - up) * (W > 860 ? 85 : 6)).toFixed(2) + 'vh,0)';
-      log.forEach(function (li, i) {
-        var next = i + 1 < log.length ? log[i + 1].at : 1;   // the last one is gone before the numbers arrive
-        show(li, q, li.at - .014, li.at, next - .028, next - .014, 22);
+      var up = out(seg(q, .66, 1)); sun.style.opacity = seg(q, .64, .7); sun.style.transform = 'translate3d(0,' + ((1 - up) * (small ? 20 : 85)).toFixed(2) + 'vh,0)';
+      var shift = mix(from, to, q), n = 0, team = 0;
+      log.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0)';
+      chats.forEach(function (c, i) {
+        // First the question, then the dots, then the answer, as the chat climbs. The first ones are being answered as the scene opens.
+        var up = 1 - (c.y + shift) / fh, a = Math.max(s(up, .24, .34), i < 4 ? s(p, .02 + i * .025, .05 + i * .025) : 0, s(q, .92, .98));
+        put(c.answer, 0, (1 - a) * 14, mix(.94, 1, a), a); c.dots.style.opacity = (s(up, .08, .14) * (1 - seg(a, 0, .4))).toFixed(3);
+        if (a > .5) { n++; if (c.team) team++; }
       });
-      show(stats, p, .84, .93, null, null, 26);
+      if (n !== said) { said = n; sums[0].textContent = n; sums[1].textContent = n - team; sums[2].textContent = team; }
+      var end = s(p, .87, .93);
+      tally.style.opacity = small ? 1 : (1 - s(p, .85, .89)).toFixed(3);
+      log.style.opacity = small ? (1 - s(p, .86, .91)).toFixed(3) : 1;
+      put(stats, 0, (1 - end) * 26, 1, end);
     } });
   })();
 
@@ -200,7 +225,6 @@
       if (!on.length || on.some(function (c) { return c.busy || now - c.last < 3000; })) return;
       var c = on.sort(function (a, b) { return a.last - b.last; })[0];
       if (now - c.last < 10000) return;                         // time to read it
-      if (c.el.matches(':hover')) { c.last = now; return; }     // and never under the pointer
       c.busy = true; c.el.classList.add('again');
       later(c, function () { play(c, .2); c.el.classList.remove('again'); }, .4);
     }, 500);
@@ -210,12 +234,20 @@
     });
   })();
 
+  /* On a wide window the training heading is held with its lesson, so the lesson never stands alone in white space */
+  var trainH = $('#trainingH'), teach = $('.teach');
+  function dock(on) {
+    if (!trainH || !teach) return;
+    var home = on ? teach.firstElementChild : teach.parentNode;
+    if (trainH.parentNode !== home) home.insertBefore(trainH, on ? home.firstChild : teach);
+  }
   function measure() {
-    W = root.clientWidth; H = innerHeight;
+    W = root.clientWidth; H = innerHeight; dock(W > 860);
     scenes.forEach(function (c) {
       var pin = !c.free && !c.word && !c.rail && c.el.firstElementChild, r = c.el.getBoundingClientRect();
       c.top = r.top + scrollY; c.h = r.height;
-      if (pin) { var ph = pin.offsetHeight; c.from = c.top; c.long = Math.max(1, c.h - ph); c.size(ph); }
+      if (c.word) { var held = c.el.closest('.mo .stage-pin'); if (held) c.top += held.parentNode.getBoundingClientRect().top - held.getBoundingClientRect().top; }
+      if (pin) { var ph = pin.offsetHeight; c.from = c.top; c.long = Math.max(1, c.h - ph); c.pin = true; c.ph = ph; c.size(ph); }
       else if (c.free) { c.from = c.top; c.long = c.h; }
       else if (c.word) { 
         c.from = c.top - H * .97; c.long = H * .34 + c.h * .3;
@@ -227,34 +259,55 @@
       c.dirty = true;
     });
   }
-  var raf = 0, before = 0;
+  var raf = 0, before = 0, still = 0, idle = 0, SECS = { rush: 15, teach: 17, night: 13 };
+  /* Where the scroll puts a held scene. c.at is where it had got to by itself: from there, down leads to the end and up to the start. */
+  function place(c, x) {
+    if (c.done) return 1;
+    var a = c.at; if (!a) return x;
+    return x >= a.x ? (a.x >= 1 ? 1 : a.p + (1 - a.p) * (x - a.x) / (1 - a.x)) : a.p * x / a.x;
+  }
+  /* A scene that has played out has nothing left to scroll through, so the scroll still to come is cut short.
+     That is all below the window, so nothing on screen moves. It gets its length back once it is below the window again. */
+  function finish(c, y) {
+    c.done = true; c.at = null;
+    var left = Math.max(0, y - c.from) + H * .4;
+    if (left < c.long - 40) { c.el.style.height = left + c.ph + 'px'; measure(); }
+  }
+  function restore(c) { c.done = false; c.at = null; if (c.el.style.height) { c.el.style.height = ''; return true; } }
   function frame(now) {
     raf = 0;
     if (!root.classList.contains('mo')) return;
-    var dt = Math.min(.05, before ? (now - before) / 1000 : .016), go = false, y = scrollY, k = 1 - Math.exp(-dt * 11);
+    var dt = Math.min(.05, before ? (now - before) / 1000 : .016), go = false, y = scrollY, k = 1 - Math.exp(-dt * 11), again = false, over = null;
     before = now;
     scenes.forEach(function (c) {
-      var to = clamp((y - c.from) / c.long), seen = y > c.near0 && y < c.near1;
+      var x = clamp((y - c.from) / c.long), seen = y > c.near0 && y < c.near1, to = c.pin ? place(c, x) : x;
+      if (c.pin && !seen) { if (y <= c.near0) again = restore(c) || again; else if (!c.done) c.at = null; to = c.done ? 1 : x; }
+      if (c.pin && still && !c.done && c.p < 1 && y > c.from - H * .25 && y < c.from + c.long) {
+        c.p = Math.min(1, c.p + dt / SECS[c.el.classList[0]] * clamp((now - still) / 500)); c.at = { x: x, p: c.p }; c.dirty = false;
+        c.draw(c.p, c.h); go = true; if (c.p === 1) over = c; return;
+      }
       if (c.p === undefined || !seen) { if (c.p !== to || c.dirty) { c.p = to; c.dirty = false; c.draw(to, c.h); } return; }
       if (c.p === to && !c.dirty) return;
       c.p = Math.abs(to - c.p) * c.long < .4 ? to : mix(c.p, to, k); c.dirty = false;
       c.draw(c.p, c.h); if (c.p !== to) go = true;
     });
-    if (go) kick(); else before = 0;
+    if (over) finish(over, y); else if (again) measure();
+    if (go || over || again) kick(); else before = 0;
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
   function reset() { if (root.classList.contains('mo')) { measure(); kick(); } }
-  addEventListener('scroll', kick, { passive: true });
+  function moved() { still = 0; clearTimeout(idle); idle = setTimeout(function () { still = performance.now(); kick(); }, 350); kick(); }
+  addEventListener('scroll', moved, { passive: true });
   /* Heights change when the window, the fonts, the example or an open question does. A phone's address bar doesn't count. */
   if ('ResizeObserver' in window) new ResizeObserver(reset).observe(document.body);
   var w0 = innerWidth, h0 = innerHeight;
-  addEventListener('resize', function () { if (innerWidth !== w0 || Math.abs(innerHeight - h0) > 130) { w0 = innerWidth; h0 = innerHeight; reset(); } });
+  addEventListener('resize', function () { if (innerWidth !== w0 || Math.abs(innerHeight - h0) > 130) { w0 = innerWidth; h0 = innerHeight; scenes.forEach(function (c) { if (c.pin) restore(c); }); reset(); } });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(reset);
   addEventListener('load', reset);
   $$('[data-tr]').forEach(function (b) { b.addEventListener('click', function () { setTimeout(reset, 0); }); });
   if (window.ndMotion) window.ndMotion.addEventListener('change', function () {       // motion switched off or on, or the window got too short
     if (root.classList.contains('mo')) reset();
-    else scenes.forEach(function (c) { $$('[style]', c.el).forEach(function (e) { e.style.transform = e.style.opacity = e.style.clipPath = ''; if (e.classList.contains('msg')) e.style.display = ''; }); });
+    else dock(false), scenes.forEach(function (c) { if (c.pin) restore(c); $$('[style]', c.el).forEach(function (e) { e.style.transform = e.style.opacity = e.style.clipPath = ''; if (e.classList.contains('msg')) e.style.display = ''; }); });
   });
-  reset();
+  reset(); moved();
 })();
