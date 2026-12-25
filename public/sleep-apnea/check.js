@@ -100,7 +100,7 @@ function finish() {
   const day = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
   const ticked = list => list.filter(([id]) => has[id]).map(([, t]) => `- ${t}`).join('\n') || '- None reported';
   const size = metric ? `${num('cm')} cm, ${num('kg')} kg` : `${num('ft')} ft ${num('inch') || 0} in, ${num('lb')} lb`;
-  const text = `Sleep apnea screening, ${day}
+  const text = `ApneaCheck sleep apnea screening, ${day}
 NoSAS score: ${range} of 17 (cut-off 8)
 Age ${age}, ${sex} at birth
 ${size}, BMI ${bmi.toFixed(1)}
