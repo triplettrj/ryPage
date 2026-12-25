@@ -2,10 +2,12 @@
    tapping again brings it back. What is picked becomes a list to copy, or to send by email (OFFER.sendTo in content.js). */
 {
 const $ = id => document.getElementById(id), box = $('systems');
+const notes = [...$('how').children];      // what to do next: with nothing picked, and with a list
 const picked = () => [...box.children].filter(li => li.classList.contains('on')).map(li => { const which = li.querySelector('input')?.value.trim(); return li.dataset.name + (which ? ` (${which})` : ''); });
 const message = () => `Hello Ryan, my business uses: ${picked().join(', ')}.\nWhat my business does: \nWho should have a view: `;
 function update() {
   const all = picked(); $('list').textContent = all.length ? all.join(', ') : 'Nothing picked yet.'; $('copy').disabled = !all.length;
+  const note = notes[all.length ? 1 : 0]; if (note.parentNode !== $('how') || note.hidden) { for (const n of notes) n.hidden = n !== note; $('how').replaceChildren(...notes); }
   const send = $('sendList'); if (send) { send.hidden = !all.length; $('contact').hidden = !!all.length; send.href = OFFER.sendTo(message()); }
 }
 function add(name, own, exact = own) {      // own: typed in by the visitor; exact: the name already says which software it is

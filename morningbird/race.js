@@ -129,6 +129,7 @@ function bird(t, life) {
   const { pen, W, unit, dpr } = R; if (!W) return;
   const px = 1 / unit, off = (W - 160 * unit) / 2, more = R.idle - 1.5, stay = clamp((t - R.end + .3) / .3), n = more > 0 ? Math.floor(more / AGAIN) : -1, u2 = more > 0 ? more / AGAIN - n : 0, kind = (n * 2 + 5) % 5, bump = more > 0 ? Math.exp(-(((u2 - .72) / .08) ** 2)) : 0;
   const full = ease((t - 3.6) / 1.8), glow = full + .55 * Math.exp(-(((t - GATHER) / .4) ** 2)) + .3 * bump, breath = Math.sin(life * 1.2) * .012;
+  const live = beside() && !still ? 1 : 0, puff = live * (.5 + .5 * Math.sin(life * 1.5)), gulp = live * (Math.exp(-(((t - GATHER) / .4) ** 2)) + bump), wide = .035 * puff + .07 * gulp, high = 1 + .025 * puff - .045 * gulp;      // livelier on a computer, as in world.js
   const grid = (x, y) => pen.setTransform(dpr * unit, 0, 0, dpr * unit, dpr * (off + x * unit), dpr * y * unit);
   pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, W, 100 * unit); grid(0, 0);
   page(pen, KINDS.map((_, i) => ease((t - FILLED - .55 - i * EACH) / .4)), ease((t - FILLED - EACH * 4 - 1) / .5));
@@ -140,7 +141,7 @@ function bird(t, life) {
   for (let i = Math.ceil(flock.length * PACE.keep); i--;) {
     const p = flock[i];
     const u = clamp((t - p.late) / 1.6); if (u <= 0) continue;
-    const e = ease(u), low = clamp((p.y + 30) / 20), tx = p.x * SMALL * (.97 + low * (.03 * full + breath)), ty = p.y * SMALL, X = mix(p.sx, tx, e), Y = mix(p.sy, ty, e) + Math.sin(Math.PI * e) * p.arc * (u < 1), belly = clamp(1 - Math.hypot(p.x, p.y - 5) / 27);
+    const e = ease(u), low = clamp((p.y + 30) / 20), tx = p.x * SMALL * (.97 + low * (.03 * full + breath + wide)), ty = (40 + (p.y - 40) * high) * SMALL, X = mix(p.sx, tx, e), Y = mix(p.sy, ty, e) + Math.sin(Math.PI * e) * p.arc * (u < 1), belly = clamp(1 - Math.hypot(p.x, p.y - 5) / 27);
     pen.fillStyle = p.r > 3 ? '#a9ecbc' : '#eafdef'; pen.globalAlpha = Math.min(1, (.36 + .42 * p.a * (.6 + .4 * Math.sin(life * 2 + p.r)) + .5 * belly * glow) * clamp(u * 5) * (u < 1 ? 1.4 : p.own ? 1 : 1.15 - .15 * full));
     const size = px * (1.05 + .6 * p.a); pen.fillRect(X, Y, size, size);
   }
