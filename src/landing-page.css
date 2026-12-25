@@ -42,6 +42,7 @@ body { margin: 0; background: var(--paper); }
 /* pitch and the first six */
 .board { padding: 0 var(--edge) clamp(56px, 7vw, 104px); }
 .wall, .row-3, .row-phones, .sides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--gap) * 1.5) var(--gap); }
+.row-3:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pitch { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; padding: clamp(36px, 5vw, 72px) 0 clamp(8px, 1.4vw, 20px); }
 .pitch h1 { font-size: clamp(2.5rem, 6.7vw, 6rem); }
 .pitch h1 span { display: inline-block; }
@@ -128,7 +129,7 @@ body { margin: 0; background: var(--paper); }
   .pitch h1 { font-size: clamp(2.3rem, 12.4vw, 5rem); }
   .pitch h1 span { display: block; }
   .pitch p { font-size: 1.05rem; }
-  .wall, .row-3, .row-phones, .sides { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .wall, .row-3, .row-3:has(> :nth-child(4):last-child), .row-phones, .sides { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .about { grid-template-columns: 1fr; }
   .ticket-in { gap: 8px; padding-block: 10px; }
   .ticket p { font-size: 1rem; line-height: 1.25; }

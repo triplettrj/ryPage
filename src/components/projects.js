@@ -15,6 +15,7 @@ const apps = [
   { href: './kitchen/', img: 'kitchen', name: 'My Kitchen', desc: 'Tracks what is in the fridge, scans barcodes and suggests dinner.' },
   { href: './kitchenfandb/', img: 'kitchenfandb', name: 'Cafe F&B', desc: 'Menu, stock, prep and supplier orders for a cafe.' },
   { href: './gyms/', img: 'gyms', name: 'Gym automation', desc: 'Tools that take busy work off gym staff.' },
+  { href: './sleep-apnea/', img: 'sleep-apnea', name: 'Sleep apnea check', desc: 'Records a night of snoring and scores your risk. A screening tool, not a diagnosis.' },
 ];
 
 const phoneApps = [
