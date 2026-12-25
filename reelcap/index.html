@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReelCap: time limits for reels apps on iPhone</title>
 <meta name="description" content="ReelCap blocks the iPhone apps that eat your time when your time is up. Set a limit and hit it in the browser demo.">
-<meta name="theme-color" content="#4B45C6">
+<meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ReelCap: you set the limit, we hold the line">
 <meta property="og:description" content="Set a limit, scroll the feed, and see what happens when your time is up.">
@@ -18,19 +18,55 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<a class="skip" href="#plans">Skip the demo</a>
+<a class="skip" href="#demo">Skip to the demo</a>
 
-<div class="hero">
-  <header class="top">
-    <a class="brand" href="./"><img src="icon.svg" alt="" width="36" height="36">ReelCap</a>
-    <nav aria-label="Main"><a href="#plans">Plans</a><a href="#questions">Questions</a><a href="support.html">Support</a></nav>
-  </header>
+<header class="top">
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="36" height="36">ReelCap</a>
+  <nav aria-label="Main"><a href="#plans">Plans</a><a href="#questions">Questions</a><a href="support.html">Support</a><a class="cta" href="#demo">Try the demo</a></nav>
+</header>
 
-  <main class="stage" id="demo">
-    <div class="pitch">
+<main>
+<!-- film.js turns this into one long scroll scene. Without it, it reads as plain sections. -->
+<section class="film" id="film">
+  <div class="stage3d">
+    <canvas aria-hidden="true"></canvas>
+    <div class="beat open" data-from="0" data-to="0.95">
       <h1>You set the limit. We hold the line.</h1>
-      <p>Feeds are built so you never reach the end. Willpower was never a fair fight, so ReelCap puts the end back: when your time is up, the app is blocked.</p>
-      <p class="status">Made for iPhone and free at launch. It isn't in the App Store yet, but you can try how it works right here.</p>
+      <p>Time limits for reels apps on iPhone. Free at launch, not in the App Store yet.</p>
+    </div>
+    <div class="beat night" data-from="1.15" data-to="9">
+      <p class="line one">You opened it for one message.</p>
+      <p class="late" id="late">11:47 PM</p>
+      <p class="line two">Feeds are built so you never reach the end.</p>
+    </div>
+    <div class="beat stopped" data-from="-1" data-to="5.3">
+      <p class="line">You gave yourself 30 minutes.</p>
+      <p class="late">9:30 PM</p>
+      <h2 class="line">Time's up. The app is blocked, and the night is yours.</h2>
+    </div>
+    <div class="beat right" data-from="5.5" data-to="6.6">
+      <h2>Choose what gets blocked.</h2>
+      <p>The apps you use most, the ones you pick, or everything except the few you need.</p>
+      <img src="shot-schedule.webp" width="640" height="1391" loading="lazy" alt="ReelCap's main screen: reels apps are off and open again at 7 PM, with a schedule allowing 15 minutes from 7 to 9 PM">
+    </div>
+    <div class="beat" data-from="6.95" data-to="8.05">
+      <h2>See it before it starts.</h2>
+      <p>One check shows which apps are blocked and when. Nothing changes until you tap Start.</p>
+      <img src="shot-start-check.webp" width="640" height="1391" loading="lazy" alt="ReelCap asking Start this rule, showing every day from 10 PM to 6 AM and what gets blocked">
+    </div>
+    <div class="beat right" data-from="8.4" data-to="20">
+      <h2>Watch the time you have left.</h2>
+      <p>With a break plan, the countdown also shows on your Lock Screen and in the Dynamic Island.</p>
+      <img src="shot-cooldown.webp" width="640" height="1391" loading="lazy" alt="ReelCap showing 18 minutes 56 seconds of reels time left before a break">
+    </div>
+  </div>
+</section>
+
+<section class="hero">
+  <div class="stage" id="demo">
+    <div class="pitch">
+      <h2>Now run out of time yourself.</h2>
+      <p>Pick a plan on this phone, open an app and scroll. Your 30 minutes last about 16 seconds here. Then try to open the app again.</p>
     </div>
 
     <div class="rig">
@@ -50,27 +86,10 @@
       <p class="sr" id="live" aria-live="polite"></p>
       <noscript><p class="hint">The demo needs JavaScript. Everything else on this page works without it.</p></noscript>
     </div>
-  </main>
-</div>
-
-<section class="story" id="story">
-  <div class="pin">
-    <div class="scene">
-      <div class="says">
-        <p class="line one">You opened it for one message.</p>
-        <p class="late" id="late">11:47 PM</p>
-        <p class="line two">Where did the night go?</p>
-      </div>
-      <div class="wall" id="wall" aria-hidden="true"></div>
-    </div>
-    <div class="slab">
-      <h2>Or it stops when you said it would.</h2>
-      <p>You gave yourself 30 minutes at 9:00. At 9:30 the app is blocked, and the night is yours.</p>
-    </div>
   </div>
 </section>
 
-<section class="plans" id="plans">
+<section class="plans" id="plans"><div class="hold">
   <h2>Pick when your feeds are open</h2>
   <p class="lead">Four plans to start from. Change the times and minutes, or build your own rules.</p>
   <p class="key"><span class="o">Open</span><span>Blocked</span>The daily cap and break rows show example days.</p>
@@ -97,15 +116,10 @@
     </div>
     <div class="hours" aria-hidden="true"><span>Midnight</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>Midnight</span></div>
   </div>
-</section>
+</div></section>
 
-<section class="shots">
-  <h2>The real app</h2>
-  <div class="three">
-    <figure><img src="shot-schedule.webp" width="640" height="1391" loading="lazy" alt="ReelCap's main screen: reels apps are off and open again at 7 PM, with a schedule allowing 15 minutes from 7 to 9 PM"><figcaption><strong>Choose what gets blocked.</strong> The apps you use most, the ones you pick, or everything except the few you need.</figcaption></figure>
-    <figure><img src="shot-start-check.webp" width="640" height="1391" loading="lazy" alt="ReelCap asking Start this rule, showing every day from 10 PM to 6 AM and what gets blocked"><figcaption><strong>See it before it starts.</strong> One check shows which apps are blocked and when. Nothing changes until you tap Start.</figcaption></figure>
-    <figure><img src="shot-cooldown.webp" width="640" height="1391" loading="lazy" alt="ReelCap showing 18 minutes 56 seconds of reels time left before a break"><figcaption><strong>Watch the time you have left.</strong> With a break plan, the countdown also shows on your Lock Screen and in the Dynamic Island.</figcaption></figure>
-  </div>
+<section class="private">
+  <p class="fill">ReelCap never sees your app names or what you watch. No account. No ads. No tracking. Nothing leaves your iPhone.</p>
 </section>
 
 <section class="questions" id="questions">
@@ -126,6 +140,7 @@
     <a href="#demo">Try the demo again</a>
   </div>
 </section>
+</main>
 
 <footer>
   <span>ReelCap</span>
@@ -135,5 +150,6 @@
 </footer>
 <script src="demo.js"></script>
 <script src="motion.js"></script>
+<script src="film.js"></script>
 </body>
 </html>
