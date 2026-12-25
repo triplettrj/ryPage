@@ -6,8 +6,8 @@ const clamp = n => Math.max(0, Math.min(1, n));
 export function startScenes(root) {
   const $ = s => root.querySelector(s), all = s => [...root.querySelectorAll(s)];
   const calm = window.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
-  const sections = all('section'), videos = all('video'), lines = all('#mon li'), dots = all('.night button');
-  const inbox = $('#claude picture'), tv = $('.tv video'), cap = $('#cap'), night = $('.night'), curve = $('.night svg');
+  const sections = all('section'), lines = all('#mon li'), dots = all('.night button');
+  const inbox = $('#claude picture'), tv = $('.board'), night = $('.night'), curve = $('.night svg');
   let queued = 0;
 
   const draw = () => {
@@ -27,13 +27,7 @@ export function startScenes(root) {
 
     // PulseClass: the TV shrinks from the full width of the window.
     const p = clamp((v * 0.8 - box(tv.parentElement).top) / (v * 0.8)), full = window.innerWidth / tv.offsetWidth;
-    tv.style.transform = `scale(${full + (1 - full) * p})`;
-
-    // ReelCap: time runs out down the phone.
-    const off = clamp((v * 0.42 - box(cap).top) / (v * 0.42)), [, after, edge] = cap.children;
-    after.style.clipPath = `inset(0 0 ${(1 - off) * 100}% 0)`;
-    edge.style.top = `${off * 100}%`;
-    edge.style.opacity = off > 0 && off < 1 ? 1 : 0;
+    tv.style.setProperty('--grow', full + (1 - full) * p);
 
     // Night Noises: the night draws itself, and each noise appears on its hour.
     const drawn = clamp((v * 0.9 - box(night).top) / (v * 0.7));
@@ -47,19 +41,17 @@ export function startScenes(root) {
   window.addEventListener('load', ask);
   draw();
 
-  let eye;
-  if (calm) videos.forEach(v => { v.controls = true; });
-  else if (window.IntersectionObserver) {
-    eye = new IntersectionObserver(seen => seen.forEach(({ target, isIntersecting }) =>
-      isIntersecting ? target.play().catch(() => {}) : target.pause()), { threshold: 0.15 });
-    videos.forEach(v => eye.observe(v));
-  }
+  // The projects' own animations are plain files in public/home/, loaded as the page is read rather than built into it.
+  let gone = false, stop;
+  const url = new URL('home/scenes.js', document.baseURI).href;
+  import(/* webpackIgnore: true */ url).then(m => { if (!gone) stop = m.start(root); }).catch(e => console.warn('No animations:', e));
 
   return () => {
     window.removeEventListener('scroll', ask);
     window.removeEventListener('resize', ask);
     window.removeEventListener('load', ask);
     cancelAnimationFrame(queued);
-    eye?.disconnect();
+    gone = true;
+    stop?.();
   };
 }

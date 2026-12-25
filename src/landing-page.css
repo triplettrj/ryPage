@@ -32,9 +32,8 @@ h2{font-size:clamp(56px,11vw,190px);line-height:.88;letter-spacing:-.05em;font-w
 /* MorningBird: the dashboard slides up over the globe */
 #morningbird{background:#000;color:#fff}
 .globe{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;padding:0 var(--edge) 48px;display:flex;flex-direction:column;justify-content:flex-end}
-.globe video{position:absolute;right:-13vw;top:50%;height:112%;width:auto;max-width:none;translate:0 -50%}
-.globe .say{position:relative;margin-top:26px}
-.globe h2{position:relative}
+.globe .say{position:relative;margin-top:26px;width:fit-content}
+.globe h2{position:relative;pointer-events:none;font-size:clamp(56px,7.5vw,140px)}
 .dash{position:relative;margin:26svh var(--edge) 0 calc(var(--edge) + (100vw - 2*var(--edge))/12*2);background:#000;box-shadow:0 0 0 1px #2a3a30}
 .dash img{width:100%}
 
@@ -47,22 +46,15 @@ h2{font-size:clamp(56px,11vw,190px);line-height:.88;letter-spacing:-.05em;font-w
 
 #pulseclass{padding:clamp(40px,6vw,90px) 0 0}
 #pulseclass .tv{padding:0 var(--edge)}
-#pulseclass video{width:100%;transform-origin:50% 0;will-change:transform}
 #pulseclass .row{padding-top:clamp(40px,5vw,80px);align-items:start}
 #pulseclass .say{grid-column:1/8}#pulseclass h2{font-size:clamp(52px,9.9vw,170px)}
-#pulseclass .phone{grid-column:8/11;height:min(44vw,640px);overflow:hidden}#pulseclass .phone img{width:100%}
-#pulseclass .watch{grid-column:11/13;width:100%}
+#pulseclass .wear{grid-column:8/13}
 
-#reelcap{padding:clamp(110px,14vw,220px) 0 0}
-#reelcap .row{align-items:center}
-#reelcap .phone{grid-column:1/6;position:relative;width:min(100%,430px);justify-self:center}
-#reelcap .phone img{width:100%}#reelcap .off{position:absolute;inset:0;border-bottom:0}
-#reelcap .phone i{position:absolute;left:0;right:0;height:3px;background:#4b44c6}
-#reelcap .say{grid-column:6/-1;padding-bottom:clamp(60px,8vw,130px)}
+#reelcap{padding:clamp(60px,8vw,120px) 0 0}
+#reelcap .say{grid-column:1/9;padding-top:clamp(40px,5vw,80px)}
 
 #nightdesk{padding:clamp(120px,15vw,240px) 0 0}
-#nightdesk .row{align-items:center}
-#nightdesk .say{grid-column:1/9}#nightdesk video{grid-column:9/-1;width:100%;border-radius:16px}
+#nightdesk .say{grid-column:1/-1;padding-bottom:clamp(50px,6vw,100px)}
 
 /* Night Noises */
 #nightnoises{padding:clamp(130px,16vw,260px) 0 clamp(80px,10vw,150px)}
@@ -93,16 +85,14 @@ h2{font-size:clamp(56px,11vw,190px);line-height:.88;letter-spacing:-.05em;font-w
  .cover li a{display:block;padding:9px 0;border-top:1px solid #ffffff33}.cover li span{display:block}
  h2{font-size:15.6vw}
  .row{display:block}.say>*+*{margin-top:16px}
- .globe{min-height:0;padding-bottom:28px}.globe video{right:auto;left:50%;top:0;height:62%;translate:-50% 0}.globe .say{margin-top:14px}
+ .globe{min-height:0;padding-bottom:28px}.globe .world{bottom:auto;height:58%}.globe .say{margin-top:14px}
  .dash{margin:12svh 0 0;box-shadow:0 -1px #2a3a30;padding-top:26px}
  #claude{padding-top:100px}#claude h2{font-size:11.9vw}#claude .say{position:static}#claude li{opacity:1;padding:5px 0}#claude picture{display:block;margin:30px 0 0;border-top:1px solid #d3dcd6}
- #pulseclass .tv{padding:0}#pulseclass h2{font-size:15.6vw}#pulseclass video{height:82vw;object-fit:cover;object-position:0 0}
- #pulseclass .pair{margin-top:34px;display:grid;grid-template-columns:7fr 5fr;gap:18px;align-items:start}#pulseclass .phone,#pulseclass .watch{grid-column:auto}#pulseclass .phone{height:104vw}
- #reelcap{display:flex;flex-direction:column}#reelcap .row{display:flex;flex-direction:column-reverse;align-items:stretch;gap:30px}#reelcap .say{padding:0}#reelcap .phone{width:84%;align-self:center}
- #nightdesk video{margin-top:34px;border-radius:12px}
+ #pulseclass .tv{padding:0}#pulseclass h2{font-size:15.6vw}
+ .globe h2{font-size:15.6vw}
+ #pulseclass .wear{margin-top:40px}
  .night{height:92vw}.night button{width:max(44px,calc(var(--w)*.62))}.hours span:nth-child(even){display:none}
  .heard{min-height:3.5em}.why{margin:26px 0 0;max-width:none}
 }
-@media(min-width:761px){#pulseclass .pair{display:contents}}
-@media(min-width:761px) and (max-aspect-ratio:1/1){.globe video{right:auto;left:50%;top:0;height:66%;translate:-50% 0}}
-@media(prefers-reduced-motion:reduce){body,#claude li{transition:none}.night button.on{animation:none;outline:3px solid #fff}.globe{position:relative}.dash{margin-top:0}#reelcap .phone i{display:none}}
+@media(min-width:761px) and (max-aspect-ratio:1/1){.globe .world{bottom:auto;height:62%}}
+@media(prefers-reduced-motion:reduce){body,#claude li{transition:none}.night button.on{animation:none;outline:3px solid #fff}.globe{position:relative}.dash{margin-top:0}}
