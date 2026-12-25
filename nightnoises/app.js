@@ -211,7 +211,7 @@ function startNight() {
   $('caught').textContent = 'Lights out.';
   $('puffs').innerHTML = '';
   shownScreen = null;
-  if (innerWidth < 900) document.querySelector('.phone').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
+  if (innerWidth < 900) showPhone();
   else if (document.activeElement === document.body) document.querySelector('[data-do=skip]').focus({ preventScroll: true });
   requestAnimationFrame(tick);
 }
@@ -277,8 +277,8 @@ function wakeUp(early) {
   const farts = value(n, 'fart'), quote = n.events.find(e => e.quote);
   $('verdict').textContent = n.kinds.includes('fart') ? farts ? `You farted ${farts === 1 ? 'once' : farts === 2 ? 'twice' : `${farts} times`}.` : 'Not one fart.' : 'Good morning.';
   const loud = n.events.filter(e => e.rating).sort((a, b) => b.peakDB - a.peakDB)[0];
-  $('verdict-more').textContent = [loud && `The loudest was a ${loud.rating} at ${time(loud.start)}.`, quote && `You also said “${quote.quote}.”`,
-    'The full report is on the phone. Do your gut check, then ask why.'].filter(Boolean).join(' ');
+  $('verdict-more').textContent = [loud && `The loudest was a ${loud.rating} at ${time(loud.start)}.`, quote && `You also said “${quote.quote}.”`].filter(Boolean).map(x => x + ' ').join('');
+  $('verdict-more').insertAdjacentHTML('beforeend', `<span${loud ? ' class="roomy"' : ''}>The full report is on the phone. Do your gut check, then ask why.</span>`);
   draw();
   drawProof();
   $('verdict').focus({ preventScroll: true });
@@ -319,6 +319,8 @@ $('app').addEventListener('click', ev => {
 });
 $('app').addEventListener('change', ev => { if (ev.target.id === 'meal') s.meal = ev.target.value || null; });
 
+/** Phones show the words and the demo on one screen. Tablets stack them. */
+const showPhone = () => (innerWidth < 600 ? goTop() : document.querySelector('.phone').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' }));
 const goTop = () => scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
 function evening() {
   stop();
@@ -337,7 +339,7 @@ document.addEventListener('click', ev => {
   if (what === 'why') {
     stop();
     s.open = null; s.tab = 'why'; draw();
-    if (innerWidth < 900) document.querySelector('.phone').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
+    if (innerWidth < 900) showPhone();
   }
 });
 const hush = () => {
@@ -408,13 +410,15 @@ function drawProof() {
 $('lineup').addEventListener('click', ev => {
   const t = ev.target.closest('[data-t]')?.dataset.t;
   if (!t) return;
+  picked = true;
   s.suspect = t;
   drawProof();
   $('lineup').querySelector(`[data-t=${t}]`).focus({ preventScroll: true });
 });
 
 // The scroll story picks the suspect too, until the reader steps in.
-export const accuse = t => { if (s.suspect !== t) { s.suspect = t; drawProof(); } };
+let picked = false;
+export const accuse = t => { if (!picked && s.suspect !== t) { s.suspect = t; drawProof(); } };
 
 hush();
 draw();

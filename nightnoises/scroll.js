@@ -54,12 +54,14 @@ function start() {
     // Phone toolbars come and go while scrolling. Only a real change of size counts.
     if (innerWidth === wide && Math.abs(innerHeight - tall) < 140) return;
     wide = innerWidth; tall = innerHeight;
+    // The room left when a phone's toolbars are showing.
+    const room = film.firstElementChild.offsetHeight;
     for (const h of held) {
       h.el.style.setProperty('--hold', h.hold);
       h.el.classList.add('held');
       if (h.el.matches('.ratings')) act.ratings(0.5); // Measured with a row open, its tallest
       h.p = -1;
-      if (h.wrap.offsetHeight > innerHeight + 1) { h.el.classList.remove('held'); h.p = 1; reset(h.el); }
+      if (h.wrap.offsetHeight > room + 1) { h.el.classList.remove('held'); h.p = 1; reset(h.el); }
     }
   }
   function reset(el) { el.style.removeProperty('--p'); $$('[style*="--a"],[style*="--w"],[style*="--l"]', el).forEach(x => { for (const v of ['--a', '--w', '--l']) x.style.removeProperty(v); }); }
