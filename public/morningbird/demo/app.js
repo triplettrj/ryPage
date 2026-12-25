@@ -202,6 +202,7 @@ document.addEventListener('pointerover',e=>{const b=e.target.closest('.days butt
   dayAt=+b.dataset.day;const box=b.closest('.box'),v=b.getAttribute('aria-label');box.querySelector('.hh p').textContent=v;all('.days button',box).forEach(x=>x.classList.toggle('on',x===b))});
 function choose(id){
   pick=id; all('[data-src]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===id)); sheet(); paint();
+  if(id&&screen==='sync'&&view==='sheet'&&finished){Flight.hit(.7);deal(SRC.find(s=>s.id===id),run,true)}
 }
 function side(){
   $('conns').innerHTML=SRC.map(s=>`<button type="button" class="conn" data-src="${s.id}" aria-pressed="${pick===s.id}">${img(s.id)}<span>${s.name}${s.eg}<small>${s.n} ${s.unit}</small></span><i title="Connected"></i></button>`).join('');
@@ -212,9 +213,10 @@ function side(){
 
 /* ---------- daily sync ---------- */
 let got=new Set, view='sheet', run=0, touched=false, sel=[0,0], played='';
+const soon=new Set;                                  // cells whose number is still in the air, as 'row,column'
 const has=s=>s.every(x=>got.has(x));
-function sheet(fresh){
-  const cell=(c,i,r,val)=>{const ok=has(c.s),on=sel[0]===r&&sel[1]===i;return `<td class="${fresh&&ok&&c.s.includes(fresh)?'new':''}${pk(c.s)}${on?' sel':''}" tabindex="${on?0:-1}" data-r="${r}" data-c="${i}">${ok?val():SK}</td>`};
+function sheet(){
+  const cell=(c,i,r,val)=>{const ok=has(c.s)&&!soon.has(r+','+i),on=sel[0]===r&&sel[1]===i;return `<td class="${pk(c.s)}${on?' sel':''}" tabindex="${on?0:-1}" data-r="${r}" data-c="${i}">${ok?val():SK}</td>`};
   const n=P.length;
   $('grid').innerHTML=`<thead><tr class="grp"><th></th>${SRC.map(s=>`<th colspan="${COLS.filter(c=>c.s.length===1&&c.s[0]===s.id).length}" class="${pk([s.id])}">${img(s.id)}${s.name}</th>`).join('')}<th>Worked out</th></tr>
     <tr class="hd"><th scope="col">Location</th>${COLS.map(c=>`<th scope="col">${c.h}</th>`).join('')}</tr></thead>
@@ -223,7 +225,6 @@ function sheet(fresh){
   const [r,i]=sel,c=COLS[i];
   $('ref').textContent=String.fromCharCode(66+i)+(r+2);
   $('fx').textContent=(r<n?P[r].name:'All '+C.many)+', '+c.h.toLowerCase()+(c.f?` = ${c.f}`:'')+', from '+c.s.map(x=>SRC.find(s=>s.id===x).name).join(' and ');
-  if(fresh)next(()=>all('td.new').forEach(t=>t.classList.remove('new')));
 }
 function show(v){
   view=v; panel=null; for(const n of ['sheet','mini']){$(n).hidden=n!==v;$('t-'+n).setAttribute('aria-selected',n===v);$('t-'+n).tabIndex=n===v?0:-1} paint();
@@ -237,9 +238,9 @@ const mark=()=>{for(const s of SRC)$('w-'+s.id)?.classList.toggle('on',got.has(s
 // Wires: side by side they fan out per system; stacked they are one line down.
 const spot=(e,o)=>{const r=e.getBoundingClientRect();return {l:r.left-o.left,r:r.right-o.left,t:r.top-o.top,b:r.bottom-o.top,x:(r.left+r.right)/2-o.left,y:(r.top+r.bottom)/2-o.top,h:r.height}};
 function wires(){
-  if(!$('stage').offsetWidth)return;
+  if(!$('stage').offsetWidth)return; Flight.size();
   const o=$('stage').getBoundingClientRect(), h=spot($('hub'),o), w=spot(document.querySelector('#stage .win'),o), wide=w.t<10, up=spot($('src'),o).b;
-  $('wires').innerHTML=SRC.map(s=>{const r=spot($('s-'+s.id),o),m=(r.r+h.x)/2;return `<path id="w-${s.id}" d="${wide?`M${r.r} ${r.y}C${m} ${r.y} ${m-6} ${h.y} ${h.l} ${h.y}`:`M${h.x} ${up}V${h.t}`}"/>`}).join('')+`<path id="w-out" d="${wide?`M${h.r} ${h.y}H${w.l}`:`M${h.x} ${h.b}V${w.t}`}"/>`;
+  $('wires').innerHTML=SRC.map(s=>{const r=spot($('s-'+s.id),o),m=(r.r+h.l-5)/2;return `<path id="w-${s.id}" d="${wide?`M${r.r} ${r.y}C${m+3} ${r.y} ${m-3} ${h.y} ${h.l-5} ${h.y}`:`M${h.x} ${up}V${h.t-5}`}"/>`}).join('')+`<path id="w-out" d="${wide?`M${h.r+5} ${h.y}H${w.l}`:`M${h.x} ${h.b+5}V${w.t}`}"/>`;
   mark();
 }
 function pulse(id,ms){
@@ -248,24 +249,56 @@ function pulse(id,ms){
   const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms)),q=p.getPointAtLength(len*k);c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);k<1&&c.isConnected&&p.isConnected?requestAnimationFrame(step):c.remove()};
   requestAnimationFrame(step);
 }
+/* a system's numbers, thrown by the bird into their own cells; until one lands, its cell stays blank */
+const cellAt=(r,i)=>$('grid').querySelector(`td[data-r="${r}"][data-c="${i}"]`), box=()=>$('grid').parentNode;
+function deal(s,me,quiet){
+  const mine=COLS.map((c,i)=>i).filter(i=>COLS[i].s.includes(s.id)&&has(COLS[i].s)), out=[];
+  if(!quiet){for(const i of mine)for(let r=0;r<=P.length;r++)soon.add(r+','+i);sheet()}
+  const first=cellAt(0,mine[0]);
+  const last=first&&cellAt(0,mine.filter(i=>COLS[i].s.length===1).pop()??mine[0]), side=first&&$('grid').querySelector('tbody th').offsetWidth;
+  if(first&&(last.offsetLeft+last.offsetWidth>box().scrollLeft+box().clientWidth||first.offsetLeft-side<box().scrollLeft))box().scrollTo({left:Math.max(0,first.offsetLeft-side-8),behavior:'smooth'});
+  mine.forEach((i,n)=>{for(let r=0;r<=P.length;r++)out.push(Flight.throwTo(()=>{const t=cellAt(r,i);return t&&t.offsetWidth?Flight.spot(t,box()):null},r*70+n*55).then(()=>{
+    if(me!==run)return; soon.delete(r+','+i); const t=cellAt(r,i); if(!t)return;
+    if(!quiet)t.innerHTML=r<P.length?COLS[i].v(P[r]):COLS[i].t();
+    t.classList.remove('land'); void t.offsetWidth; t.classList.add('land')}))});
+  return Promise.all(out);
+}
 async function pull(s,me){
-  light(s,'wait','Signing in'); await wait(650); if(me!==run)return;
-  if(s.slow){light(s,'wait','Slow, trying again');await wait(1100);if(me!==run)return}
-  for(let i=1;i<=6;i++){pulse(s.id,480);light(s,'pull',`${Math.round(s.n*i/6)} ${s.unit}`);await wait(150);if(me!==run)return}
-  await wait(250); if(me!==run)return;
-  got.add(s.id); light(s,'ok',`${s.n} ${s.unit}`); hub(); mark(); pulse('out',300); sheet(s.id); paint();
-  status(got.size<SRC.length?`${got.size} of ${SRC.length} systems in`:'All systems in, adding it up');
+  const b=$('s-'+s.id);
+  light(s,'wait','Signing in'); Flight.gather(b,620); await wait(620); if(me!==run)return;
+  if(s.slow){light(s,'wait','Slow, trying again');await wait(700);if(me!==run)return;Flight.gather(b,500);await wait(500);if(me!==run)return}
+  const w=$('w-'+s.id); w?.classList.add('hot'); b.classList.add('giving'); Flight.stream(b,w,1300);
+  for(let i=1;i<=8;i++){light(s,'pull',`${Math.round(s.n*i/8)} ${s.unit}`);await wait(150);if(me!==run)return}
+  got.add(s.id); Flight.feed(got.size/SRC.length); Flight.hit(1); light(s,'ok',`${s.n} ${s.unit}`); hub(); mark(); b.classList.remove('giving'); $('w-'+s.id)?.classList.remove('hot');
+  status(got.size<SRC.length?`${got.size} of ${SRC.length} systems in`:'Adding it up');
+  paint(); await wait(120); if(me!==run)return; await deal(s,me);
 }
 async function play(){
-  const me=++run; got=new Set; touched=false; played=biz; panel=null; choose('');
-  SRC.forEach(s=>light(s,'off','Not started')); hub(); mark(); show('sheet'); status('Starting');
+  const me=++run; got=new Set; soon.clear(); touched=false; played=biz; panel=null; finished=false; Flight.clear(); choose('');
+  $('stage').classList.remove('done'); SRC.forEach(s=>{light(s,'off','Not started');$('s-'+s.id).classList.remove('giving')}); hub(); mark(); show('sheet'); status('Starting');
   if(still){SRC.forEach(s=>{got.add(s.id);light(s,'ok',`${s.n} ${s.unit}`)});hub();mark();sheet();show('mini');return status('Ready at 6:00 am',true)}
+  if(innerWidth<641)$('v-sync').scrollIntoView({behavior:'smooth',block:'start'});
   await wait(500);
-  await Promise.all(SRC.map(async(s,i)=>{await wait(i*750);if(me===run)await pull(s,me)}));
-  if(me!==run)return; await wait(1500); if(me!==run)return;
-  status('Ready at 6:00 am',true); if(!touched)show('mini');
+  await Promise.all(SRC.map(async(s,i)=>{await wait(i*950);if(me===run)await pull(s,me)}));
+  if(me!==run)return; await wait(250); if(me!==run)return;
+  Flight.burst(); $('stage').classList.add('done'); box().scrollTo({left:0,behavior:'smooth'}); status('Ready at 6:00 am',true);
+  await wait(2000); if(me!==run)return;
+  if(!touched){show('mini');$('mini').classList.add('arrive');setTimeout(()=>$('mini').classList.remove('arrive'),1500)}
+  finished=true; idle(me);
+}
+/* the finished screen stays alive: every so often one more light goes from a system, through the bird, to where its numbers are */
+let finished=false;
+async function idle(me){
+  for(let n=0;me===run;n++){
+    await wait(1300); if(me!==run)return; if(screen!=='sync')continue;
+    const s=SRC[n*5%SRC.length]; await Flight.drift($('s-'+s.id),$('w-'+s.id)); if(me!==run)return;
+    if(view==='sheet'){const cols=COLS.map((c,i)=>i).filter(i=>COLS[i].s[0]===s.id),i=cols[n%cols.length],r=n%P.length;await Flight.throwTo(()=>{const t=cellAt(r,i);return t&&t.offsetWidth?Flight.spot(t,box()):null},0);const t=cellAt(r,i);if(t&&view==='sheet'){t.classList.remove('land');void t.offsetWidth;t.classList.add('land')}}
+    else{const e=all('#mini .kpi .from img').find(e=>e.src.endsWith('/'+s.icon+'.svg'));if(e){const where=()=>e.isConnected&&e.offsetWidth?Flight.spot(e):null;await Flight.throwTo(where,0);const k=e.closest('button');k?.classList.add('glint');setTimeout(()=>k?.classList.remove('glint'),500)}}
+  }
 }
 $('again').onclick=play;
+/* on a phone the button sits beside the bird, so the sheet is on the first screen */
+const phone=matchMedia('(max-width:640px)'), seatAgain=()=>(phone.matches?document.querySelector('#stage .mid'):document.querySelector('#v-sync .top')).append($('again')); phone.addEventListener('change',seatAgain); seatAgain();
 $('grid').onclick=e=>{const t=e.target.closest('td');if(t){sel=[+t.dataset.r,+t.dataset.c];sheet();document.querySelector('td.sel').focus({preventScroll:true})}};
 $('grid').onkeydown=e=>{
   const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key]; if(!m)return; e.preventDefault();
@@ -375,7 +408,7 @@ function go(id,s){
   }
   for(const n of SCREENS){$('v-'+n).hidden=n!==s;$('m-'+n).setAttribute('aria-selected',n===s);$('m-'+n).tabIndex=n===s?0:-1}
   side(); paint();
-  if(s==='sync'){wires();if(played!==biz)play()} if(s==='add')wires2();
+  Flight.stop(); if(s==='sync'){wires();Flight.start();if(played!==biz)play()} if(s==='add')wires2();
 }
 function to(id,s){const h='#'+id+'-'+s;if(location.hash!==h)location.hash=h;go(id,s);if(scrollY>200)scrollTo(0,0)}
 function route(){const [a,b]=location.hash.slice(1).split('-');go(CLIENTS[a]?a:biz||'gyms',SCREENS.includes(b)?b:screen||'dashboard')}
