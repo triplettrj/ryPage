@@ -13,7 +13,9 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let off = still || !pen, path = [], marks = [], joins = [], lamps = [], fades = [], picks = [], bursts = [], W = 0, H = 0, now = scrollY, ticking = false, last = 0, jumped = null, picked = null, dpr = 1, tall = 0, room = 0, dock = null, q = 0;
 /* The held sections: { e, wrap, from, long, secs }, secs being the least time the light takes to run through. Scrolled between from and from + long, the section stays where it is on screen,
    so on the page it slides down by as much. Everything planned below is where it is before that slide */
-const holds = [['.trace', 1.1, 2.6], ['.race', 3, 10], ['.offer', 1.6, 4], ['.questions', 1.5, 2.2]].map(([name, screens, secs]) => { const e = document.querySelector(name); return { e, wrap: e.querySelector('.wrap'), screens, secs, from: 0, long: 0 }; });
+const holds = [['.trace', 1.1, 2.6], ['.race', 3, 10], ['.offer', 1.6, 4], ['.questions', 1.5, 2.2],
+  /* these only stop for a moment, to be read, when they fit the window */
+  ['.spread', .45, .6], ['.get', .5, .7], ['.fits', .5, .7], ['.free', .5, .7], ['.maker', .4, .6]].map(([name, screens, secs]) => { const e = document.querySelector(name); return { e, wrap: e.querySelector('.wrap'), screens, secs, from: 0, long: 0 }; });
 const slide = i => i < 0 || !holds[i].long ? 0 : Math.max(0, Math.min(holds[i].long, scrollY - holds[i].from));
 const screen = document.createElement('div'); screen.style.cssText = 'position:absolute;top:0;width:0;height:100svh;visibility:hidden'; document.body.append(screen);      // the height that a phone's address bar doesn't change
 function hold() {
@@ -64,11 +66,12 @@ function plan() {
   const mid = wide ? (box(document.querySelector('.pitch')).r + W) / 2 : W / 2;
   add(mid, (world.t + world.b) / 2);
   if (wide) {
-    const gap = box(document.querySelector('.sample')).l - 32, gap2 = table.l - 32;
-    add(mid, world.b - 10); add(gap, see.t + 90, 'S', .84); add(gap, see.b - 90, 'S', .98);
+    const spread = box(holds[4].wrap), gap0 = box(document.querySelector('.spread ul')).l - 32, get = box(holds[5].wrap), fits = box(holds[6].wrap), gap = box(document.querySelector('.sample')).l - 32, gap2 = table.l - 32;
+    add(mid, world.b - 10); add(gap0, spread.t + 90, 'S', .84, 4); add(gap0, spread.b - 90, 'S', .84, 4, .6); leave(4); add(gap, see.t + 90, 'S', .84); add(gap, see.b - 90, 'S', .98);
     add(left, see.b + 60); add(left, dots[0][1] - 60, 'S', .7, 0); run(dots, chain, 'on', 0); add(right, dots[0][1] + 110, 'out', .7, 0, .97); leave(0);
-    add(right, race.t + 130, 'S', .7, 1); add(right, race.b - 60, 'S', .7, 1, .9); leave(1); add(gap2, table.t, 'S', .84); add(gap2, table.b, 'S', .95);
+    add(right, race.t + 130, 'S', .7, 1); add(right, race.b - 60, 'S', .7, 1, .9); leave(1); add(right, get.t + 90, 'S', .84, 5); add(right, get.b - 90, 'S', .84, 5, .6); leave(5); add(gap2, table.t, 'S', .84); add(gap2, table.b, 'S', .95); add(left, fits.t + 90, 'S', .84, 6); add(left, fits.b - 90, 'S', .84, 6, .6); leave(6);
     add(left, offer.t + 60); add(left, stops[0][1] - 60, 'S', .7, 2); run(stops, steps, 'done', 2); add(right - 40, stops[4][1], 'H', .55, 2, .92); add(right, stops[4][1] + 50, 'out', .7, 2, .98); leave(2);
+    for (const i of [7, 8]) { const r = box(holds[i].wrap); add(right, r.t + 90, 'S', .84, i); add(right, r.b - 90, 'S', .84, i, .6); leave(i); }
     add(right, ask.t + 100, 'S', .84, 3); add(right, ask.b - 80, 'S', .92, 3, .5); leave(3);
   } else {
     add(left, world.b); add(left, dots[0][1] - 50, 'S', .7, 0); run(dots, chain, 'on', 0); add(left, dots.at(-1)[1] + 60, 'S', .7, 0, .95); leave(0);
@@ -80,7 +83,7 @@ function plan() {
 
   /* what each section keeps unlit until the light is level with it, or until it is on screen if that comes first: nothing in view waits */
   const level = y => path.find(p => p.y >= y)?.s ?? path.at(-1).s;
-  for (const e of document.querySelectorAll('#biz,.sheet,#who,#say,#figs,#jobs,.see .fine,#events,#hand,.track,.qs details')) { const r = box(e); marks.push({ e, name: 'shown', s: Math.min(level(r.t + Math.min(26, (r.b - r.t) / 2)), r.t - .92 * H) }); }
+  for (const e of document.querySelectorAll('#biz,.sheet,#who,#say,#figs,#jobs,.see .fine,#events,#hand,.track,.qs details,.spread li,.shot,.get li,.kinds li,.both>div,.photo')) { const r = box(e); marks.push({ e, name: 'shown', s: Math.min(level(r.t + Math.min(26, (r.b - r.t) / 2)), r.t - .92 * H) }); }
   if (holds[1].long) marks.find(m => m.name === 'shown' && m.e.id === 'hand').s = box($('hand')).t - .92 * H;      // race.js brings in the other half when its turn comes
   for (const e of $('answers').querySelectorAll('tr')) { const s = box(e).t - .92 * H; marks.push({ e, name: 'shown', s }); if (e.parentNode === $('asks')) marks.push({ e, name: 'on', s: s + 10 }); }
   for (const m of marks.filter(m => m.e.matches('#chain li,.flow li'))) marks.push({ e: m.e, name: 'shown', s: m.s });
@@ -98,7 +101,7 @@ function plan() {
   /* A section lights up when the light is level with its heading */
   lamps = [...document.querySelectorAll('main>section:not(.hero)')].map(e => { const h = box(e.querySelector('h2')), y = (h.t + h.b) / 2; return { e, s: Math.min(path.find(p => p.y >= y)?.s ?? dock.go, dock.go) }; });
   /* One light from each section: out of the thing it shows, down into the empty space under it, and across to the main light */
-  for (const [id, thing, part, boxed = 'none'] of [['see', '.sheet', .8, '.sheet'], ['trace', '#chain', .5], ['race', '#auto', .5, '#auto .stage'], ['answers', 'table', .6], ['offer', '#flow', .5], ['questions', '.qs', .5]]) {
+  for (const [id, thing, part, boxed = 'none'] of [['spread', 'ul', .4], ['see', '.sheet', .8, '.sheet'], ['trace', '#chain', .5], ['race', '#auto', .5, '#auto .stage'], ['get', '.shot', .4, '.shot'], ['answers', 'table', .6], ['fits', '.kinds', .5], ['offer', '#flow', .5], ['free', '.both', .5], ['maker', '.photo', .5, '.photo'], ['questions', '.qs', .5]]) {
     const section = document.querySelector('.' + id), from = box(section.querySelector(thing)), gap = box(section.querySelector('.wrap')).b, inside = within(section.querySelector('.wrap')), h = holds[inside], beside = !wide && boxed !== 'none', x = beside ? from.r + 10 : from.l + (from.r - from.l) * part, end = path.find(p => p.y >= gap) ?? out;
     let y = from.b;
     for (const e of section.querySelectorAll('p,button')) { const q = document.createRange(); q.selectNodeContents(e); const t = box(q); if (t.b > y && t.l < x + 16 && t.r > x - 16) y = t.b; }      // start below any words in the way
@@ -108,7 +111,7 @@ function plan() {
     const frame = section.querySelector(boxed), e = frame && box(frame), reach = Math.min(300, W * .42);
     const rails = [-1, 1].map(d => { const at = e && (d < 0 ? e.l : e.r); if (beside && d > 0) return [[at, e.t + 16], [at, e.b - 16], [x, e.b], [x, y]]; return e ? [[at, e.t + 16], [at, e.b - 16], [at - d * 5, e.b - 5], [at - d * 16, e.b], [x, e.b], [x, y]] : [[Math.max(from.l, Math.min(from.r, x + d * reach)), y], [x, y]]; });
     /* it starts as soon as the thing is in view, and after the light has run along its row (in a held section, partway through the hold), so it is over while there is plenty left to see */
-    const row = marks.findLast(m => m.name !== 'on' || m.e.parentNode === chain[0]?.parentNode ? section.contains(m.e) : false), go = Math.min(h ? h.from + h.long * (id === 'race' ? .9 : id === 'questions' ? .05 : .5) : Math.max(y - H * .92, row && wide ? row.s : 0), dock.go - 60), sides = rails.map(rail => { const long = rail.slice(1).map((p, i) => Math.hypot(p[0] - rail[i][0], p[1] - rail[i][1])); return { rail, long, all: long.reduce((a, b) => a + b, 0) }; });
+    const row = marks.findLast(m => m.name !== 'on' || m.e.parentNode === chain[0]?.parentNode ? section.contains(m.e) : false), go = Math.min(h ? h.from + h.long * (id === 'race' ? .9 : id === 'trace' || id === 'offer' ? .5 : .05) : Math.max(y - H * .92, row && wide ? row.s : 0), dock.go - 60), sides = rails.map(rail => { const long = rail.slice(1).map((p, i) => Math.hypot(p[0] - rail[i][0], p[1] - rail[i][1])); return { rail, long, all: long.reduce((a, b) => a + b, 0) }; });
     joins.push({ id, inside, boxed: boxed !== 'none', x, y, gap, sides, area: from, go, p: before.find(j => j.id === id)?.p ?? (now > go ? FILL + FLY : 0) });      // p: seconds into its own little show
   }
   document.documentElement.classList.toggle('reveals', !off);
@@ -189,10 +192,6 @@ function draw() {
   for (const m of marks) if (m.name !== 'shown') m.e.classList.toggle(m.name, off || now >= m.s - 1); else m.e.classList.toggle('shown', off || passed >= m.s - 1 || !!jumped?.e.contains(m.e) || m.e.parentNode.classList.contains('again'));
   for (const l of lamps) { if (!off && now >= l.s) l.e.classList.add('lit'); else if (off || now < l.s - H * .25) l.e.classList.remove('lit'); }      // some slack, so small scrolls don't make it blink
   for (const f of fades) { const o = off ? 1 : Math.min(clamp((scrollY - f.in) / (f.full - f.in)), 1 - clamp((scrollY - f.go) / (f.gone - f.go))), v = o > .995 ? '' : o.toFixed(3); if (f.v !== v) f.e.style.opacity = f.v = v; }
-  /* "You pay nothing" and its line keep level with the light from the first step to the last */
-  const [first, final] = [0, 4].map(i => marks.find(m => m.name === 'done' && m.e === $('flow').querySelectorAll('li')[i])?.s ?? 0), n5 = path.findIndex(p => p.s > now), ends = [first, final].map(s => path.find(p => p.s >= s)?.x ?? 0);
-  const paid = off || jumped?.e.contains($('flow')) || now >= final - 1 ? 1 : now <= first || n5 < 1 ? 0 : clamp((path[n5 - 1].x + (path[n5].x - path[n5 - 1].x) * (now - path[n5 - 1].s) / (path[n5].s - path[n5 - 1].s || 1) - ends[0]) / (ends[1] - ends[0] || 1));
-  $('flow').style.setProperty('--paid', paid.toFixed(4));
   if (!pen) return;
   /* while a section is held, the canvas is held with it, so the two can't drift apart between drawings */
   const slides = holds.map((_, i) => slide(i)), fixed = holds.some((h, i) => slides[i] > 0 && slides[i] < h.long), top = fixed ? scrollY - SPARE : Math.max(0, Math.min(room - tall, Math.floor(scrollY) - SPARE)), foot = top + tall;

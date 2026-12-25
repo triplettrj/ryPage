@@ -2,8 +2,8 @@
 const OFFER = {
   slogan: 'A little bird told me how business is doing.', // also in the link preview, in index.html
   trial: 'one month',                    // the flow in index.html also says "free month" and "two weeks"
-  contact: 'https://ryrydev.com/#ryan',  // where "Write to Ryan" goes,
-  sendTo: null,      // where a visitor's list goes: a function from the message to a link, such as text => 'https://line.me/R/oaMessage/ID/?' + encodeURIComponent(text). Until it is set, visitors copy their list
+  email: 'triplettrj@gmail.com',         // where "Write to Ryan" and a visitor's list go; Ryan chose this address for the site
+  sendTo: text => `mailto:${OFFER.email}?subject=${encodeURIComponent('MorningBird: what my business uses')}&body=${encodeURIComponent(text)}`,      // what "Send my list" opens, given the message. null hides the button
 };
 /* The systems to tap under "Pick what you use" */
 const PICKS = ['POS', 'Booking', 'Accounting', 'Scheduling', 'Payroll', 'Maintenance', 'Stock', 'Shopee', 'Lazada'];
