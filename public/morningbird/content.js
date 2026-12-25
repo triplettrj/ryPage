@@ -3,6 +3,7 @@ const OFFER = {
   slogan: 'A little bird told me how business is doing.', // also in the link preview, in index.html
   trial: 'one month',                    // the flow in index.html also says "free month" and "two weeks"
   email: 'triplettrj@gmail.com',         // where "Write to Ryan" and a visitor's list go; Ryan chose this address for the site
+  line: 'ryrytriplett',                 // Ryan's LINE ID, for the "Chat on LINE" buttons. Empty hides them
   sendTo: text => `mailto:${OFFER.email}?subject=${encodeURIComponent('MorningBird: what my business uses')}&body=${encodeURIComponent(text)}`,      // what "Send my list" opens, given the message. null hides the button
 };
 /* The systems to tap under "Pick what you use" */
