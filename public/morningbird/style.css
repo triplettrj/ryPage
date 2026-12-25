@@ -5,7 +5,7 @@ body{margin:0;background:#000;color:var(--ink);font:17px/1.55 Figtree,system-ui,
 h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 h1,h2{font-family:var(--sign);font-weight:300;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
-.dawn{color:var(--dawn)}      /* sunrise coral, the one color beside green: only for the morning and for what is free */
+.dawn{color:var(--dawn)}      /* sunrise coral, the one color beside green. Each word gets it only once on the whole page */
 h1{font-size:clamp(40px,4.7vw,70px)}
 h2{font-size:clamp(33px,3.7vw,54px)}
 h3{font-size:20px;line-height:1.25;font-weight:600;text-wrap:balance}
