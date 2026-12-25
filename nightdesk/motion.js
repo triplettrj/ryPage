@@ -117,35 +117,50 @@
   (function () {
     var el = $('.night'); if (!el) return;
     var clock = $('.clock', el), dawn = $('.night-dawn', el), sky = $('.night-sky', el), sun = $('.sun', el), feed = $('.night-feed', el), log = $('.night-log', el), stats = $('.stats', el), tally = $('.night-count', el), sums = $$('b', tally), last = '', said = -1;
-    var START = 22 * 60 + 41, LONG = 8 * 60 + 49, fh = 0, from = 0, to = 0, small = false;
+    var START = 22 * 60 + 41, LONG = 8 * 60 + 49, fh = 0, small = false;
     var time = function (q) { var m = Math.round(START + LONG * q) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-    var chats = $$('li', log).map(function (li) { return { el: li, answer: $('.nl-an', li), dots: $('.typing', li), when: $('time', li), team: li.classList.contains('you') }; });
-    /* The chats run up the window in columns, so several are always being answered at once. The clock sets how far they have come. */
+    var chats = $$('li', log).map(function (li) { return { el: li, answer: $('.nl-an', li), dots: $('.typing', li), team: li.classList.contains('you') }; });
+    var life = 1, step = 1;
+    var pop = function (t) { return t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2); };
+    /* Chats pop up around the point where the lines meet, get their answer, and pop away again. A few overlap at any time.
+       Each has a spot to itself for as long as it stays, and once the sun is on its way up they keep clear of it. */
     scenes.push({ el: el, size: function () {
       small = W <= 860; fh = feed.clientHeight;
-      var fw = feed.clientWidth, side = small ? 18 : 0, cols = fw >= 560 ? 2 : 1, gap = 16, w = (fw - side * 2 - gap * (cols - 1)) / cols, y = cols === 2 ? [0, 74] : [0];
+      var fw = feed.clientWidth, wide = fw >= 600, w = Math.min(wide ? 322 : 300, fw - 36), tall = 0, spots, free;
       chats.forEach(function (c) { c.el.style.width = w + 'px'; });
-      chats.forEach(function (c, i) { c.h = c.el.offsetHeight; var k = i % cols; c.y = y[k]; y[k] += c.h + gap; c.el.style.transform = 'translate(' + (side + k * (w + gap)) + 'px,' + c.y + 'px)'; });
-      from = fh * (small ? .1 : .16); to = fh - Math.max.apply(0, y) - 12;
-      chats.forEach(function (c) { c.at = clamp((from + c.y - fh * .8) / (from - to)); c.when.textContent = time(c.at); });
+      chats.forEach(function (c) { tall = Math.max(tall, c.el.offsetHeight); });
+      if (wide) spots = [[0, .08], [1, .62], [.03, .86], [.92, .03], [.97, 1]];
+      else spots = [[0, 0], [1, .5], [.1, 1]].slice(0, fh > tall * 2.8 ? 3 : fh > tall * 1.75 ? 2 : 1);
+      if (wide && innerHeight < 720) spots = [[0, .08], [1, .9], [.03, 1], [.96, .03]];  // a short window: the corners only
+      if (spots.length === 2) spots = [[0, 0], [1, 1]];
+      life = Math.min(2.95, (spots.length === 4 ? 2 : spots.length) - .05); step = .97 / (chats.length - 2.4 + life);
+      var top = wide ? 28 : 6, side = wide ? 0 : 18;
+      free = spots.map(function (_, i) { return i - 9; });                       // when each spot was last taken
+      chats.forEach(function (c, i) {
+        var late = wide && (i - 1.4 + life) * step > .66, best = -1;
+        spots.forEach(function (_, k) { if (!(late && k % 2) && (best < 0 || free[k] < free[best])) best = k; });
+        free[best] = i;
+        c.x = side + spots[best][0] * (fw - w - side * 2); c.y = top + spots[best][1] * Math.max(0, fh - (wide ? tall : c.el.offsetHeight) - top - (wide ? 34 : 12));
+        c.el.style.setProperty('--ox', spots[best][0] < .5 ? '100%' : '0%');
+      });
       said = -1;
     }, draw: function (p) {
-      var q = seg(p, .03, .86), t = time(q);
+      var q = seg(p, .03, .86), t = time(q), n = 0, team = 0;
       if (t !== last) { last = t; $$('i', clock).forEach(function (d, i) { if (d.textContent !== t[i]) d.textContent = t[i]; }); }
       dawn.style.opacity = s(q, .58, 1).toFixed(3); sky.style.opacity = (1 - s(q, .55, .9)).toFixed(3);
       var up = out(seg(q, .66, 1)); sun.style.opacity = seg(q, .64, .7); sun.style.transform = 'translate3d(0,' + ((1 - up) * (small ? 20 : 85)).toFixed(2) + 'vh,0)';
-      var shift = mix(from, to, q), n = 0, team = 0;
-      log.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0)';
       chats.forEach(function (c, i) {
-        // First the question, then the dots, then the answer, as the chat climbs. The first ones are being answered as the scene opens.
-        var up = 1 - (c.y + shift) / fh, a = Math.max(s(up, .24, .34), i < 4 ? s(p, .02 + i * .025, .05 + i * .025) : 0, s(q, .92, .98));
-        put(c.answer, 0, (1 - a) * 14, mix(.94, 1, a), a); c.dots.style.opacity = (s(up, .08, .14) * (1 - seg(a, 0, .4))).toFixed(3);
-        if (a > .5) { n++; if (c.team) team++; }
+        // One life: the question pops in, dots, the answer pops in, time to read it, gone. The first two are there as the scene opens.
+        var age = (q / step - i + 1.4) / life, gone = s(age, .93, 1), shown = age > 0 && age < 1;
+        if (c.shown !== shown) { c.shown = shown; c.el.style.visibility = shown ? 'visible' : 'hidden'; }
+        if (age > .35) { n++; if (c.team) team++; }
+        if (!shown) return;
+        put(c.el, c.x, c.y - age * 10, mix(.35, 1, pop(seg(age, 0, .11))) * (1 - .35 * gone), seg(age, 0, .05) * (1 - gone));
+        put(c.answer, 0, 0, mix(.4, 1, pop(seg(age, .3, .4))), seg(age, .3, .34)); c.dots.style.opacity = (seg(age, .14, .18) * (1 - seg(age, .28, .31))).toFixed(3);
       });
-      if (n !== said) { said = n; sums[0].textContent = n; sums[1].textContent = n - team; sums[2].textContent = team; }
+      if (n !== said) { said = n; sums[0].textContent = n - team; sums[1].textContent = team; }
       var end = s(p, .87, .93);
       tally.style.opacity = small ? 1 : (1 - s(p, .85, .89)).toFixed(3);
-      log.style.opacity = small ? (1 - s(p, .86, .91)).toFixed(3) : 1;
       put(stats, 0, (1 - end) * 26, 1, end);
     } });
   })();
@@ -259,7 +274,7 @@
       c.dirty = true;
     });
   }
-  var raf = 0, before = 0, still = 0, idle = 0, SECS = { rush: 15, teach: 17, night: 13 };
+  var raf = 0, before = 0, still = 0, idle = 0, SECS = { rush: 15, teach: 17, night: 26 };
   /* Where the scroll puts a held scene. c.at is where it had got to by itself: from there, down leads to the end and up to the start. */
   function place(c, x) {
     if (c.done) return 1;
