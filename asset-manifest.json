@@ -1,17 +1,17 @@
 {
   "files": {
     "main.css": "./static/css/main.66e25e4f.css",
-    "main.js": "./static/js/main.3449f5e2.js",
+    "main.js": "./static/js/main.04b6092a.js",
     "static/js/787.6f324554.chunk.js": "./static/js/787.6f324554.chunk.js",
     "static/media/bricolage-grotesque-latin.woff2": "./static/media/bricolage-grotesque-latin.3a62a02c649b889712ff.woff2",
     "static/media/figtree-latin.woff2": "./static/media/figtree-latin.6ca36fd0b60f178bef64.woff2",
     "index.html": "./index.html",
     "main.66e25e4f.css.map": "./static/css/main.66e25e4f.css.map",
-    "main.3449f5e2.js.map": "./static/js/main.3449f5e2.js.map",
+    "main.04b6092a.js.map": "./static/js/main.04b6092a.js.map",
     "787.6f324554.chunk.js.map": "./static/js/787.6f324554.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.66e25e4f.css",
-    "static/js/main.3449f5e2.js"
+    "static/js/main.04b6092a.js"
   ]
 }
