@@ -1,10 +1,11 @@
-:root{color-scheme:dark;--panel:#09110c;--panel-2:#101c14;--line:#213228;--ink:#eff7f1;--soft:#a3b8aa;--leaf:#b4efc4;--edge:max(20px,calc((100vw - 1240px)/2));--sign:Outfit,"Trebuchet MS",sans-serif;--lit:0 0 14px rgb(180 239 196/.55)}
+:root{color-scheme:dark;--panel:#09110c;--panel-2:#101c14;--line:#213228;--ink:#eff7f1;--soft:#a3b8aa;--leaf:#b4efc4;--dawn:#ffb199;--edge:max(20px,calc((100vw - 1240px)/2));--sign:Outfit,"Trebuchet MS",sans-serif;--lit:0 0 14px rgb(180 239 196/.55)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:102px;-webkit-text-size-adjust:100%;background:#000}
 body{margin:0;background:#000;color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 h1,h2{font-family:var(--sign);font-weight:300;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
+.dawn{color:var(--dawn)}      /* sunrise coral, the one color beside green: only for the morning and for what is free */
 h1{font-size:clamp(40px,4.7vw,70px)}
 h2{font-size:clamp(33px,3.7vw,54px)}
 h3{font-size:20px;line-height:1.25;font-weight:600;text-wrap:balance}
@@ -220,7 +221,7 @@ footer span{margin-right:auto;line-height:44px}footer a{line-height:44px}
   .flow .end::before{top:62px}
   .flow li.end:last-child::after{display:block;bottom:auto;height:62px}
   .track{display:none}
-  .flow .end h3::before{content:"You pay nothing up to here";display:block;color:var(--leaf);border-bottom:1px solid var(--leaf);padding:4px 0 10px;margin:0 0 24px;font-size:18px;line-height:22px}
+  .flow .end h3::before{content:"You pay nothing up to here";display:block;color:var(--dawn);border-bottom:1px solid var(--leaf);padding:4px 0 10px;margin:0 0 24px;font-size:18px;line-height:22px}
   .start .wrap{width:100%;padding-right:var(--edge);padding-bottom:98vw}
 }
 @media(max-width:700px){
