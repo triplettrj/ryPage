@@ -1,16 +1,21 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import App from './App';
-import { ALL } from './components/projects';
 
-test('menu numbers run 1 to N with no gaps', () => {
-  expect(ALL.map(p => p.no)).toEqual(ALL.map((_, i) => i + 1));
+const SIX = ['MorningBird', 'Claude for small businesses', 'PulseClass', 'ReelCap', 'Nightdesk', 'Night Noises'];
+
+test('shows the six projects and nothing else', () => {
+  render(<App />);
+  expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(SIX);
 });
 
-test('picking a number adds it to the order email', () => {
+test('links to our own pages are relative, so they work under /ryPage/ too', () => {
+  const { container } = render(<App />);
+  const own = [...container.querySelectorAll('a.go')].map(a => a.getAttribute('href')).filter(h => h.startsWith('.'));
+  expect(own).toEqual(['./morningbird/', './reelcap/', './nightdesk/', './nightnoises/']);
+});
+
+test('pressing a noise names it', () => {
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: /^Number 2, Donut City/ }));
-  const href = decodeURIComponent(screen.getByRole('link', { name: 'Email it' }).href);
-  expect(href).toContain('No. 2  Donut City');
-  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-  expect(screen.queryByRole('link', { name: 'Email it' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /The Trombone/ }));
+  expect(screen.getByText('The Trombone')).toBeInTheDocument();
 });

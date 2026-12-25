@@ -1,140 +1,98 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import '../landing-page.css';
-import { ALL, APPS, FOOD, PHONE_APPS, SPAS, SPECIALS, TRADES } from './projects';
+import { COLORS, NIGHT, dotAt } from './night';
+import { play } from './noises';
+import { startScenes } from './scenes';
+import birdJpg from '../home/bird.jpg';
+import birdMp4 from '../home/bird.mp4';
+import claudeMWebp from '../home/claude-m.webp';
+import claudeWebp from '../home/claude.webp';
+import dashMWebp from '../home/dash-m.webp';
+import dashWebp from '../home/dash.webp';
+import nightdeskJpg from '../home/nightdesk.jpg';
+import nightdeskMp4 from '../home/nightdesk.mp4';
+import pulsePhoneWebp from '../home/pulse-phone.webp';
+import pulseWatchWebp from '../home/pulse-watch.webp';
+import reelOffWebp from '../home/reel-off.webp';
+import reelOnWebp from '../home/reel-on.webp';
+import tvJpg from '../home/tv.jpg';
+import tvMp4 from '../home/tv.mp4';
+import whyWebp from '../home/why.webp';
 
-const EMAIL = 'triplettrj@gmail.com';
+const CURVE = 'M0 250C40 240 50 180 90 190S140 262 180 250 210 150 240 210 300 270 330 246 370 226 400 244 440 90 470 110 510 240 540 236 580 200 600 190 630 40 660 70 690 230 720 220 770 200 800 180';
 
-function orderLink(picked) {
-  const items = ALL.filter(p => picked.includes(p.no));
-  const subject = items.length
-    ? `I’d like something like No. ${items.map(p => p.no).join(', ')}`
-    : 'I’d like a website or app';
-  const list = items.map(p => `No. ${p.no}  ${p.name}`).join('\n');
-  const body = `Hi Ryan,\n\n${list ? `I like these from your menu:\n${list}\n\n` : ''}My business is:\nWhat I need:\n`;
-  return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
-function Dish({ item, picked, onPick, eager }) {
-  const on = picked.includes(item.no);
+function NightChart({ onHear, playing }) {
   return (
-    <li className={`dish${on ? ' is-on' : ''}`}>
-      <span className={`photo${item.icon ? ' photo-icon' : ''}${item.end ? ' photo-end' : ''}`}>
-        <img src={`./menu/${item.img}.webp`} alt="" loading={eager ? 'eager' : 'lazy'} />
-      </span>
-      <h3 className="dish-name">
-        {item.href ? <a className="dish-link" href={item.href}>{item.name}</a> : item.name}
-      </h3>
-      <p className="dish-desc">{item.desc}</p>
-      <button
-        type="button"
-        className="pick"
-        aria-pressed={on}
-        aria-label={`Number ${item.no}, ${item.name}: ${on ? 'remove from' : 'add to'} your order`}
-        onClick={() => onPick(item.no)}
-      >
-        <span className="pick-no">{item.no}</span>
-        <svg className="pick-mark" viewBox="0 0 16 16" aria-hidden="true">
-          <path d={on ? 'M3 8.5l3.3 3.3L13 5' : 'M8 3v10M3 8h10'} />
-        </svg>
-      </button>
-    </li>
+    <div className="night">
+      <svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d={CURVE} /></svg>
+      {NIGHT.map(event => (
+        <button
+          key={event.hour}
+          type="button"
+          className={playing === event ? 'on' : undefined}
+          aria-label={`${event.name}, ${event.when}`}
+          style={{ left: `${dotAt(event) * 100}%`, bottom: `${event.height}%`, '--w': `${34 + event.height * 1.25}px`, '--c': COLORS[event.kind] }}
+          onClick={() => onHear(event)}
+        />
+      ))}
+    </div>
   );
 }
 
 const LandingPage = () => {
-  const [picked, setPicked] = useState([]);
-  const pick = no =>
-    setPicked(now => (now.includes(no) ? now.filter(n => n !== no) : [...now, no].sort((a, b) => a - b)));
-  const dishes = (list, opts = {}) =>
-    list.map(item => <Dish key={item.no} item={item} picked={picked} onPick={pick} {...opts} />);
+  const root = useRef(null), timer = useRef(0);
+  const [heard, setHeard] = useState(null);
+  const [playing, setPlaying] = useState(null);
+  const [blocked, setBlocked] = useState(false);
+
+  useEffect(() => {
+    const stop = startScenes(root.current), waiting = timer;
+    return () => { stop(); clearTimeout(waiting.current); };
+  }, []);
+
+  const hear = event => {
+    clearTimeout(timer.current);
+    setHeard(event);
+    setPlaying(event.seconds ? event : null);
+    timer.current = setTimeout(() => setPlaying(null), event.seconds * 1000);
+    try { play(event); setBlocked(false); } catch { setBlocked(true); }
+  };
 
   return (
-    <div className={`menu${picked.length ? ' has-order' : ''}`}>
-      <a className="skip" href="#specials">Skip to the menu</a>
-
-      <header className="top">
-        <a className="mark" href="./">Ryan Triplett</a>
-        <nav aria-label="Menu sections">
-          <a href="#apps">Apps</a>
-          <a href="#food">Food</a>
-          <a href="#spas">Spas</a>
-          <a href="#trades">Trades</a>
-          <a href="#ryan">About</a>
-        </nav>
-      </header>
-
+    <div ref={root}>
+      <header className="cover"><nav><span>ryrydev</span><a href="#email">Email</a></nav>
+      <h1>I’m Ryan. I build these myself.</h1>
+      <p>Websites, iPhone apps and automations. Here are six.</p>
+      <ul>
+      <li><a href="#morningbird">MorningBird<span>Your whole business on one page</span></a></li>
+      <li><a href="#claude">Claude for small businesses<span>An inbox that’s already sorted</span></a></li>
+      <li><a href="#pulseclass">PulseClass<span>Everyone’s heart rate on the gym TV</span></a></li>
+      <li><a href="#reelcap">ReelCap<span>A limit on Reels and TikTok</span></a></li>
+      <li><a href="#nightdesk">Nightdesk<span>Answers customers after you close</span></a></li>
+      <li><a href="#nightnoises">Night Noises<span>Counts your farts</span></a></li>
+      </ul></header>
       <main>
-        <section className="board" id="specials">
-          <ul className="wall">
-            <li className="pitch">
-              <h1><span>Point at one.</span> <span>I’ll make yours.</span></h1>
-              <p>
-                Websites and apps for small businesses. Tap a photo to try the real thing.
-                Tap a number to add it to your order.
-              </p>
-              <a className="order-btn" href={orderLink(picked)}>Email your order</a>
-            </li>
-            {dishes(SPECIALS, { eager: true })}
-          </ul>
-        </section>
-
-        <section className="band band-grey" id="apps">
-          <h2>Apps</h2>
-          <ul className="row-3">{dishes(APPS)}</ul>
-          <ul className="row-phones">{dishes(PHONE_APPS)}</ul>
-        </section>
-
-        <section className="band" id="food">
-          <div className="side-head">
-            <h2>Food and shops</h2>
-            <p>Concept sites. I made these to show what’s possible. The businesses didn’t order them.</p>
-          </div>
-          <ul className="row-3">{dishes(FOOD)}</ul>
-        </section>
-
-        <section className="band band-grey" id="spas">
-          <div className="side-head">
-            <h2>Spas</h2>
-            <p>Concept sites, with treatments, prices and booking buttons in place.</p>
-          </div>
-          <ul className="row-3">{dishes(SPAS)}</ul>
-        </section>
-
-        <section className="band" id="trades">
-          <div className="side-head">
-            <h2>Trades and auto</h2>
-            <p>Concept sites built around one job: getting the phone to ring.</p>
-          </div>
-          <ul className="sides">{dishes(TRADES)}</ul>
-        </section>
-
-        <section className="band band-grey about" id="ryan">
-          <img src="./menu/ryan.webp" alt="Ryan Triplett giving a thumbs up" width="640" height="640" loading="lazy" />
-          <div>
-            <h2>I’m Ryan. I build these myself.</h2>
-            <p>
-              I design and build websites, iPhone apps and automations in Orange County, California.
-              Tell me which numbers you like and what your business does, and I’ll write back.
-            </p>
-            <a className="order-btn" href={orderLink(picked)}>Email your order</a>
-            <p className="address">{EMAIL}</p>
-          </div>
-        </section>
+      <section id="morningbird" data-g="black">
+      <div className="globe"><video src={birdMp4} poster={birdJpg} muted loop playsInline aria-label="A globe of small green lights, each one a record arriving from a business’s software" /><h2>MorningBird</h2><div className="say"><p>Your whole business on one page, every morning. It takes sales, bookings, shifts and repairs out of the software you already use and has them ready at 6:00.</p><a className="go" href="./morningbird/">See MorningBird</a></div></div>
+      <picture className="dash"><source media="(max-width:760px)" srcSet={dashMWebp} width="804" height="1088" /><img src={dashWebp} width="1700" height="2029" alt="The MorningBird dashboard for four gyms, with $11,120 in sales and 77% of class places filled" /></picture></section>
+      <section id="claude" data-g="white"><div className="row">
+      <div className="say"><h2>Claude for small businesses</h2><p>I set Claude up with the email, calendar and files a business already has. This is a Monday at an accounting firm.</p><ul id="mon"><li data-at="0">Twelve emails came in.</li><li data-at=".2">Seven are filed.</li><li data-at=".36">Two need the owner. One of those looks like a scam.</li><li data-at=".68">Three have replies written, ready to check.</li></ul><a className="go" href="#email">Ask me for a demo</a></div>
+      <picture><source media="(max-width:760px)" srcSet={claudeMWebp} width="805" height="2330" /><img src={claudeWebp} width="1700" height="2060" alt="A client inbox on the left and Claude’s work on the right: a tax letter and a suspicious bank change for the owner, then replies to check" /></picture></div></section>
+      <section id="pulseclass" data-g="green"><div className="tv"><video src={tvMp4} poster={tvJpg} muted loop playsInline aria-label="The gym TV: twelve people’s heart rates changing live beside the day’s workout" /></div>
+      <div className="row"><div className="say"><h2>PulseClass</h2><p>Everyone’s heart rate on the gym TV, live. Wear an Apple Watch or a chest strap, scan the code and you’re on the board.</p><a className="go" href="https://pulseclass-enyn.onrender.com/about">See PulseClass</a></div>
+      <div className="pair"><div className="phone"><img src={pulsePhoneWebp} width="660" height="1435" alt="PulseClass on iPhone showing 129 beats a minute, zone 2" /></div><img className="watch" src={pulseWatchWebp} width="416" height="496" alt="PulseClass on Apple Watch: 152 beats a minute, third of twelve" /></div></div></section>
+      <section id="reelcap" data-g="lilac"><div className="row">
+      <div className="phone" id="cap"><img src={reelOnWebp} width="640" height="1391" alt="ReelCap on iPhone with 18 minutes and 56 seconds of Reels left" /><img className="off" src={reelOffWebp} width="640" height="1391" alt="The same screen once time is up: Reels apps are off until 7:00 PM" /><i /></div>
+      <div className="say"><h2>ReelCap</h2><p>Puts limits on the apps that eat your time: TikTok, Instagram, YouTube and the rest. Set a schedule or a daily limit and it blocks them when your time is up. No account, no servers, no tracking.</p><p>Not in the App Store yet.</p><a className="go" href="./reelcap/">See ReelCap</a></div></div></section>
+      <section id="nightdesk" data-g="black"><div className="row">
+      <div className="say"><h2>Nightdesk</h2><p>The shop is shut and someone wants to know if the oak side table is still in stock. Juno, the AI assistant, answers from the shop’s own stock and prices, and leaves the hard ones for the team.</p><a className="go" href="./nightdesk/">See Nightdesk</a></div>
+      <video src={nightdeskMp4} poster={nightdeskJpg} width="692" height="1036" muted loop playsInline aria-label="A customer asks about an oak side table at 22:41 and Juno replies in eight seconds" /></div></section>
+      <section id="nightnoises" data-g="indigo"><div className="row"><div className="say"><h2>Night Noises</h2><p>Your iPhone listens while you’re asleep and counts the farts, the snoring and the sleep talk. Then it works out whether it was the beans. In private testing.</p><a className="go" href="./nightnoises/">Try a night</a></div></div>
+      <NightChart onHear={hear} playing={playing} /><div className="hours"><span>11 pm</span><span>12</span><span>1 am</span><span>2</span><span>3 am</span><span>4</span><span>5 am</span><span>6</span><span>7 am</span></div>
+      <div className="row after"><p className="heard" aria-live="polite" style={heard && { color: COLORS[heard.kind] }}>
+      {heard ? heard.name : 'Green ones are farts.'}<span>{blocked ? 'Your browser blocked the sound. Press it again.' : heard ? heard.when : 'Press one. It makes the noise.'}</span></p><img className="why" src={whyWebp} width="664" height="676" alt="The app’s list of usual suspects: beans and lentils, strong link; dairy and greasy food, likely link" /></div></section>
       </main>
-
-      <footer>© 2026 Ryan Triplett</footer>
-
-      <div className="ticket" role="status" aria-live="polite">
-        {picked.length > 0 && (
-          <div className="ticket-in">
-            <p>
-              Your order: <strong>No. {picked.join(', ')}</strong>
-            </p>
-            <button type="button" className="clear" onClick={() => setPicked([])}>Clear</button>
-            <a className="order-btn" href={orderLink(picked)}>Email it</a>
-          </div>
-        )}
-      </div>
+      <div className="end" id="email"><p>If you want something built, tell me what your business does and what’s eating your time. I’ll write back.</p><a className="mail" href="mailto:triplettrj@gmail.com">triplettrj@gmail.com</a><footer><span>© 2026 Ryan Triplett</span><span>The businesses, people and numbers in these screens are samples.</span></footer></div>
     </div>
   );
 };

@@ -1,22 +1,21 @@
 ---
 name: ryrydev
-description: A white gallery of numbered websites and apps
+description: Six projects, each shown as its own real screen on its own color
 colors:
-  paper: "#ffffff"
-  grey: "#f3f5f7"
-  line: "#dfe3e8"
-  ink: "#111418"
-  soft: "#565d66"
-  blue: "#1f4fe0"
+  wall: "#22382d"
+  ink: "#10150f"
+  black: "#000000"
+  white: "#ffffff"
+  lilac: "#f2f1f7"
+  indigo: "#14163a"
 ---
 # Design
 
-The home page is a white gallery. Visitors point at a number, and the number goes into an email.
+The home page opens on Ryan's flash photo, then shows six projects. The real screens and recordings carry the page.
 
-- **Color:** white and pale grey bands with near-black text. The screenshots supply the color. Blue means ordering only: the order buttons and picked items.
-- **Type:** Bricolage Grotesque for headings, names and numbers. Figtree for reading text. Both are self-hosted in `src/fonts`.
-- **Photos:** real screenshots in `public/menu/`, 800px wide webp at 4:3, with a thin grey line around them. Nothing sits on top of a photo.
-- **Numbers:** generated from the order in `src/components/projects.js`. The number is a button beside the name. The rest of the card opens the project.
-- **Motion:** one moment, the order bar sliding up from the bottom. Reduced motion turns it off.
-- **Avoid:** emoji, gradients, glass, glows, extra accent colors, small labels above headings, invented prices or testimonials.
-- **Honesty:** concept sites are labeled as concepts. Apps that cannot be downloaded say so.
+- **Color:** the wall green comes from the photo and opens and closes the page. In between, the page takes each project's own color: black, white, green, lilac, black, indigo.
+- **Type:** Libre Franklin only, self-hosted in `src/fonts`. Project names are the biggest thing on the page after the photo.
+- **Screens:** real captures in `src/home/`. Phones get captures taken at phone width, not a crop of the desktop one.
+- **Motion:** each project moves in its own way, driven by scrolling, in `src/components/scenes.js`. Reduced motion turns it all off.
+- **Avoid:** candy colors, wavy dividers, pill buttons, fake app mock-ups, cute copy, a running clock (tried, and visitors asked what it was for).
+- **Honesty:** people and numbers in the screens are samples and the footer says so. Apps that cannot be downloaded say so. The Claude demo is private: show the still image only and never link it.
