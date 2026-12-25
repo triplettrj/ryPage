@@ -16,8 +16,8 @@ function stage(id) {
   const box = document.querySelector(`#${id} .stage`), canvas = box.querySelector('canvas'), pen = canvas.getContext('2d');
   return { box, canvas, pen, W: 0 };
 }
-const L = stage('hand'), R = stage('auto');
-function fit(s) { const dpr = Math.min(devicePixelRatio || 1, PACE.sharp), w = s.box.clientWidth, h = s.box.clientHeight; if (s.canvas.width !== Math.round(w * dpr)) { s.canvas.width = Math.round(w * dpr); s.canvas.height = Math.round(h * dpr); } s.dpr = dpr; s.W = w; s.unit = h / 100; }      // everything is drawn on a grid 160 wide and 100 high
+const L = stage('hand'), R = stage('auto'), SHORT = 76;
+function fit(s) { const dpr = Math.min(devicePixelRatio || 1, PACE.sharp), w = s.box.clientWidth, h = s.box.clientHeight; if (s.canvas.width !== Math.round(w * dpr)) { s.canvas.width = Math.round(w * dpr); s.canvas.height = Math.round(h * dpr); } s.dpr = dpr; s.W = w; s.H = h; s.unit = Math.min(w / 160, h / SHORT); s.top = 17 * (1 - (h / s.unit - SHORT) / (100 - SHORT)); }      // everything is drawn on a grid 160 wide and 100 high. A flatter box, as on a phone, leaves out the empty strips above and below
 
 /* ---- What both pictures share: the cards, and the page they should end up on ---- */
 const DESK = 88, CARD = 29, TALL = 7.4, PAGE = { x: 119, y: 27, w: 38, row: i => 43.5 + i * 8.7 };
@@ -80,7 +80,7 @@ function arm(pen, s, el, h, side) {
 function person(t, life) {
   const { pen, W, unit, dpr } = L; if (!W) return;
   const off = (W - 160 * unit) / 2;
-  pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, W, 100 * unit); pen.setTransform(dpr * unit, 0, 0, dpr * unit, dpr * off, 0);
+  pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, W, L.H); pen.setTransform(dpr * unit, 0, 0, dpr * unit, dpr * off, -dpr * L.top * unit);
   const work = clamp((t - BEGIN) / (LONG - BEGIN)) * TAKEN.length, turns = Math.min(TAKEN.length - 1, Math.floor(work)), k = work - turns, busy = t > BEGIN && t < LONG, held = TAKEN[turns];
   const pile = pileAt(t), top = spot(Math.max(0, pile.length - (k < .22 ? 1 : 0))), tired = ease((t - LONG - .2) / 1), rested = ease((t - LONG) / .6);
   page(pen, KINDS.map((_, i) => { const n = TAKEN.indexOf(i); return n < 0 ? 0 : ease((t - BEGIN - (n + .84) * TURN) / .4); }), 0);
@@ -130,8 +130,8 @@ function bird(t, life) {
   const px = 1 / unit, off = (W - 160 * unit) / 2, more = R.idle - 1.5, stay = clamp((t - R.end + .3) / .3), n = more > 0 ? Math.floor(more / AGAIN) : -1, u2 = more > 0 ? more / AGAIN - n : 0, kind = (n * 2 + 5) % 5, bump = more > 0 ? Math.exp(-(((u2 - .72) / .08) ** 2)) : 0;
   const full = ease((t - 3.6) / 1.8), glow = full + .55 * Math.exp(-(((t - GATHER) / .4) ** 2)) + .3 * bump, breath = Math.sin(life * 1.2) * .012;
   const live = beside() && !still ? 1 : 0, puff = live * (.5 + .5 * Math.sin(life * 1.5)), gulp = live * (Math.exp(-(((t - GATHER) / .4) ** 2)) + bump), wide = .035 * puff + .07 * gulp, high = 1 + .025 * puff - .045 * gulp;      // livelier on a computer, as in world.js
-  const grid = (x, y) => pen.setTransform(dpr * unit, 0, 0, dpr * unit, dpr * (off + x * unit), dpr * y * unit);
-  pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, W, 100 * unit); grid(0, 0);
+  const grid = (x, y) => pen.setTransform(dpr * unit, 0, 0, dpr * unit, dpr * (off + x * unit), dpr * (y - R.top) * unit);
+  pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, W, R.H); grid(0, 0);
   page(pen, KINDS.map((_, i) => ease((t - FILLED - .55 - i * EACH) / .4)), ease((t - FILLED - EACH * 4 - 1) / .5));
   for (let i = 0; i < 5; i++) { const e = ease((t - .1 - i * .2) / .5), [x, y] = slot(i); card(pen, i, x - 40 * (1 - e), y, 1 - ease((t - leaves(i)) / .5)); }
   if (n >= 0) card(pen, kind, ...slot(2), stay * ease(u2 / .1) * (1 - ease((u2 - .3) / .15)));
@@ -157,16 +157,15 @@ function bird(t, life) {
 }
 
 /* ---- Running it. The story has a clock that heads for wherever the scroll says it should be, forwards or backwards, but not
-   faster than it can be followed: a quick flick starts it off and it plays on from there. Side by side, MorningBird's half sets off
-   while the person is still at it. On a phone the two share one place, so the second takes over from the first ---- */
-const section = document.querySelector('.race'), wrap = section.querySelector('.wrap'), pair = section.querySelector('.pair'), PAUSE = 1.3, QUICK = 1.5, BACK = 4;
+   faster than it can be followed: a quick flick starts it off and it plays on from there. MorningBird's half sets off
+   while the person is still at it: side by side, or on a phone one above the other ---- */
+const section = document.querySelector('.race'), wrap = section.querySelector('.wrap'), pair = section.querySelector('.pair'), QUICK = 1.5, BACK = 4;
 L.end = LONG + 1.8; R.end = FILLED + EACH * 4 + 1.6;
 L.words = [[0, 'Everything lands on one desk'], [BEGIN, 'One person, one card at a time'], [LONG + .4, 'Two done, and more waiting']];
-R.words = [[0, 'The same five come in'], [2, 'They all go in together'], [FILLED, 'MorningBird puts each in its place'], [FILLED + EACH * 4 + 1, 'All on your page']];
+R.words = [[0, 'The same five come in'], [2, 'They all go in together'], [FILLED, 'Each one goes in its place'], [FILLED + EACH * 4 + 1, 'All on your page']];
 for (const s of [L, R]) { s.say = s.box.parentNode.querySelector('.now'); s.t = 0; }
-R.box.parentNode.classList.add('veil');
 let last = 0, life = 0, seen = false, paused = false, ticking = false;
-const beside = () => innerWidth > 900, later = () => beside() ? .3 : L.end + PAUSE, all = () => Math.max(L.end, later() + R.end);
+const beside = () => innerWidth > 900, later = () => .3, all = () => Math.max(L.end, later() + R.end);
 const rise = (e, from, over) => { const b = e.getBoundingClientRect(); return clamp((innerHeight * from - (b.top + b.bottom) / 2) / (innerHeight * over)); };
 /* how far through the story the scroll is, 0 to 1 */
 const told = () => section.classList.contains('held') ? clamp(((wrap.getBoundingClientRect().top - section.getBoundingClientRect().top) / (section.offsetHeight - wrap.offsetHeight) - .01) / .84) : rise(pair, .95, .6);
@@ -176,8 +175,6 @@ const split = () => { L.t = Math.min(story, L.end); R.t = clamp((story - later()
 function show() {
   person(L.t, life); bird(R.t, life);
   for (const s of [L, R]) { const text = s.words.findLast(w => s.t >= w[0])[1]; if (s.say.textContent !== text) s.say.textContent = text; }
-  L.box.parentNode.classList.toggle('told', !still && !paused && !beside() && story > L.end + PAUSE * .7);
-  R.box.parentNode.classList.toggle('shown', still || paused || beside() || story > L.end + PAUSE * .7);
 }
 const finish = () => { story = all(); L.t = L.end; R.t = R.end; R.idle = 0; };
 const size = () => { fit(L); fit(R); show(); };
