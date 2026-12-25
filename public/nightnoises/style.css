@@ -202,7 +202,63 @@ footer{display:flex;justify-content:space-between;gap:12px 48px;margin-top:clamp
   .shot h2{font-size:clamp(38px,11vw,72px)}.shot.high{bottom:auto;top:max(8svh,48px)}.shot.high h2{font-size:clamp(50px,15vw,110px)}
   .ratings.held .track{height:calc(clamp(50px,7.800svh,74px) + var(--a,0)*clamp(80px,16svh,150px));grid-template-rows:clamp(48px,7.500svh,72px) minmax(0,1fr)}.ratings.held .name{transform-origin:0 50%;transform:scale(calc(1 + var(--a,0)*.2));align-self:center}.ratings.held .track .rule{align-self:center;padding:0;transform:none}.ratings.held .track .rule{opacity:1}
   .ratings.held .wave{height:calc((100% - 14px)*var(--tall,1));margin:0;opacity:calc(var(--a,0)*3)}.secret.held .tuck{max-width:min(420px,38svh);justify-self:center}.secret.held .two{gap:20px;align-content:center}.secret.held .two h2{margin-bottom:16px}
-  .proof.held .lineup{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding:4px 20px;scrollbar-width:none}.proof.held .lineup button{flex:none}
 }
 /* Short laptop windows: a closed row has room for its name only. */
 @media(min-width:900px) and (max-height:850px){.ratings.held .rule{opacity:calc(var(--a,0)*2 - .6)}.ratings.held .name{transform:translateY(calc((1 - var(--a,0))*11px)) scale(calc(1 + var(--a,0)*.32))}}
+/* On a phone the whole test, verdict included, is one screen. */
+@media(max-width:599px){
+  .roomy{display:none}
+  .proof .wrap,.proof.held .wrap{padding-block:clamp(16px,3svh,32px)}
+  .proof .wrap h2,.proof.held .wrap h2{font-size:clamp(30px,min(9.4vw,5.600svh),40px);margin-bottom:clamp(6px,1.200svh,12px)}
+  .proof .lead,.proof.held .lead{font-size:clamp(16px,2.300svh,18px);line-height:1.35}
+  .proof .lineup,.proof.held .lineup{gap:6px;margin:clamp(10px,1.800svh,18px) 0}
+  .proof .lineup button{min-height:42px;padding:0 2.700vw;font-size:clamp(12px,3.600vw,15px);box-shadow:inset 0 0 0 2px var(--ink)}
+  .proof .dots,.proof.held .dots{--rh:clamp(70px,13.500svh,116px);margin-right:15px}
+  .proof .dots b{right:-15px;font-size:15px;line-height:1.3}
+  .proof .dots i{--s:clamp(11px,1.900svh,15px);width:var(--s);height:var(--s);top:calc(var(--rh) - var(--s) - 4px + var(--row)*var(--rh) - var(--up)*var(--s))}
+  .proof .dots u{height:calc(var(--rh)*.6);margin-left:5px}.proof .avg-a{top:calc(var(--rh)*.4 - 2px)}.proof .avg-b{top:calc(var(--rh)*1.4 - 2px)}
+  .proof .axis{right:-15px;font-size:13px;top:calc(var(--rh)*2 + 3px)}
+  .proof .ruling,.proof.held .ruling{gap:4px;margin:4px 0 8px;min-height:0;align-content:start}
+  .proof .ruling strong{font-size:28px}.proof .ruling span{font-size:16px;line-height:1.3}.proof .ruling small{font-size:13px;margin-top:2px}
+  .proof .small{font-size:13px;line-height:1.35}
+}
+@media(max-width:599px) and (max-height:600px){
+  .proof .wrap h2,.proof.held .wrap h2{font-size:min(6.500vw,26px)}
+  .proof .dots,.proof.held .dots{--rh:62px}.proof .dots i{--s:10px}
+  .proof .lineup button{min-height:38px}.proof .ruling strong{font-size:24px}
+}
+/* Phones: every section is one screen. The demo drops its bezel and sits under the words, starting --cut down the screen. */
+@media(max-width:599px){
+  .night{--cut:clamp(246px,36svh,290px);display:block;height:100svh;min-height:500px;padding:0 10px}
+  .bar{padding:8px 20px}.logo img{width:30px;height:30px}.by{padding:8px 0}
+  .say{position:absolute;inset:0 20px auto;height:var(--cut);padding:54px 0 0;max-width:none;width:auto;display:flex;flex-direction:column}
+  .say h1,.say .verdict{font-size:clamp(32px,min(10vw,5.800svh),42px);margin-bottom:8px}
+  .say p{font-size:clamp(14px,4.100vw,16px);line-height:1.35;margin-bottom:6px}
+  .say [data-do=start],.say [data-do=skip],.say .clock{display:none}
+  .say .caught{font-size:21px;min-height:0}
+  .hush{position:absolute;right:-10px;top:84px;min-width:44px;min-height:44px;margin:0;justify-content:center}.hush svg{width:26px}
+  .hush span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  [data-phase=night] .hush{top:auto;bottom:0}
+  .say .row{flex-wrap:nowrap;gap:8px}.say .go{min-height:44px;margin-top:4px;padding:0 18px;font-size:16px}
+  [data-phase=morning] .hush{display:none}
+  .phone{position:absolute;inset:var(--cut) 10px 10px;width:auto;height:auto;min-height:0;padding:5px;border-radius:34px}
+  .glass{border-radius:29px}.status{display:none}.app{padding-top:8px}
+  .app .dock{padding:8px 14px}.app .start{min-height:46px}
+  .app .tabs{padding:3px 8px 5px}.app .tabs button{min-height:44px}
+  .app.rec{gap:clamp(6px,1.800svh,16px);padding:4px 20px 10px}.app .rec-time b{font-size:clamp(38px,6.500svh,54px)}
+  .app .counts{gap:clamp(4px,1.200svh,12px) 8px;grid-template-columns:repeat(4,1fr)}.app .counts span{font-size:18px}.app .counts b{font-size:16px}
+  .rec button{min-height:46px;margin-top:auto}.rec .lock{display:none}
+  .scroll>.press{order:1}.scroll>.press+.card>h3+.foot{display:none} /* Tonight's tags come before last night, so they show without scrolling. */
+  .bed{top:auto;bottom:calc(100% - var(--cut) - 4px);height:clamp(84px,14svh,116px);opacity:0;transition:opacity .8s}[data-phase=night] .bed{opacity:1}
+  .puffs{bottom:60%}.moon{display:none}
+
+  .ratings .wrap,.ratings.held .wrap,.secret .wrap,.secret.held .wrap{padding-block:clamp(16px,3svh,32px)}
+  .ratings .wrap h2,.ratings.held .wrap h2,.secret .wrap h2,.secret.held .wrap h2,.end .wrap h2{font-size:clamp(30px,min(9.4vw,5.600svh),40px);margin-bottom:clamp(6px,1.200svh,12px)}
+  .ratings .lead,.ratings.held .lead,.end .lead{font-size:clamp(16px,2.300svh,18px);line-height:1.35}
+  .ratings .tracks{margin-top:14px}.ratings .track{padding:6px 0}.ratings .name{font-size:clamp(24px,4.200svh,30px)}.ratings .rule{font-size:14px}.ratings .wave{height:36px;margin-top:2px}
+  .ratings.held .track{padding:0;height:calc(clamp(42px,7.600svh,74px) + var(--a,0)*clamp(66px,16svh,150px));grid-template-rows:clamp(40px,7.300svh,72px) minmax(0,1fr)}
+  .secret .wrap.two{gap:clamp(12px,2.500svh,24px)}.secret .two p{font-size:clamp(16px,2.300svh,18px);line-height:1.4}.secret .two p+p{margin-top:8px}
+  .secret .tuck,.secret.held .tuck{max-width:min(360px,34svh);justify-self:center}
+  .end .wrap{padding-top:clamp(28px,7svh,64px);padding-bottom:20px}.end .go{margin-top:16px}.end footer{margin-top:clamp(20px,6svh,56px);font-size:14px;line-height:1.4}
+}
+@media(max-width:599px) and (max-height:600px){.say [data-for=evening] p:first-of-type{display:none}.night{--cut:190px}.rec #r-last{display:none}#verdict-more{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}}
