@@ -1,17 +1,23 @@
 {
   "files": {
-    "main.css": "./static/css/main.66e25e4f.css",
-    "main.js": "./static/js/main.04b6092a.js",
+    "main.css": "./static/css/main.53c125f4.css",
+    "main.js": "./static/js/main.805bb613.js",
     "static/js/787.6f324554.chunk.js": "./static/js/787.6f324554.chunk.js",
-    "static/media/bricolage-grotesque-latin.woff2": "./static/media/bricolage-grotesque-latin.3a62a02c649b889712ff.woff2",
-    "static/media/figtree-latin.woff2": "./static/media/figtree-latin.6ca36fd0b60f178bef64.woff2",
+    "static/media/dash.webp": "./static/media/dash.19b521682cc1e47ebc34.webp",
+    "static/media/claude.webp": "./static/media/claude.de4a3faeead410fbda26.webp",
+    "static/media/hero.webp": "./static/media/hero.ac8bb8569cac838b549c.webp",
+    "static/media/hero-m.webp": "./static/media/hero-m.341f7661da892e374267.webp",
+    "static/media/claude-m.webp": "./static/media/claude-m.aabdf41ef5e5e8e813ee.webp",
+    "static/media/dash-m.webp": "./static/media/dash-m.74557681956ac07007fa.webp",
+    "static/media/libre-franklin-latin.woff2": "./static/media/libre-franklin-latin.407142802754df8dd14b.woff2",
+    "static/media/why.webp": "./static/media/why.bac274cfecc09a9fffad.webp",
     "index.html": "./index.html",
-    "main.66e25e4f.css.map": "./static/css/main.66e25e4f.css.map",
-    "main.04b6092a.js.map": "./static/js/main.04b6092a.js.map",
+    "main.53c125f4.css.map": "./static/css/main.53c125f4.css.map",
+    "main.805bb613.js.map": "./static/js/main.805bb613.js.map",
     "787.6f324554.chunk.js.map": "./static/js/787.6f324554.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.66e25e4f.css",
-    "static/js/main.04b6092a.js"
+    "static/css/main.53c125f4.css",
+    "static/js/main.805bb613.js"
   ]
 }
