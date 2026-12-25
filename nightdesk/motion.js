@@ -55,11 +55,11 @@
       // The night opens out from a card to the whole window
       var o = s(p, 0, .09), side = mix(small ? 14 : 40, 0, o), top = mix(small ? 60 : 90, 0, o);
       night.style.clipPath = o === 1 ? 'none' : 'inset(' + top + 'px ' + side + 'px ' + top * .4 + 'px round ' + mix(36, 0, o) + 'px)';
-      var g = 1 - s(p, .3, .4); put(say[0], 0, -say[0].offsetHeight / 2 * 1 - (1 - g) * 40, mix(.92, 1.06, seg(p, 0, .4)), s(p, .015, .07) * g);
-      show(say[1], p, .42, .5, .67, .72, 26);
-      show(say[2], p, .77, .84, null, null, 26);
-      var open = s(p, .72, .84);
-      put(win, -wide / 2, -tall / 2 + shiftY, k * mix(.9, 1, open), s(p, .74, .82));
+      var g = 1 - s(p, .37, .41); put(say[0], 0, -say[0].offsetHeight / 2 - (1 - g) * 40, mix(.92, 1.06, seg(p, 0, .4)), g);
+      show(say[1], p, .45, .485, .68, .71, 26);
+      show(say[2], p, .705, .75, null, null, 26);
+      var open = s(p, .7, .8);
+      put(win, -wide / 2, -tall / 2 + shiftY, k * mix(.9, 1, open), s(p, .715, .77));
       chat.style.opacity = s(p, .84, .9);
       heads.forEach(function (e, i) {
         var a = s(p, .4 + i * .015, .5 + i * .015);
@@ -67,9 +67,10 @@
       });
       var n = list.length;
       list.forEach(function (m, i) {
-        var f = i / n, a = out(seg(p, .05 + f * .2, .13 + f * .2)), l = s(p, .36 + f * .1, .47 + f * .1), r = s(p, .7 + f * .05, .79 + f * .05);
+        var f = i / n, a = i < 4 ? 1 : out(seg(p, .01 + f * .22, .09 + f * .22)), l = s(p, .36 + f * .1, .47 + f * .1), r = s(p, .7 + f * .05, .79 + f * .05);
         var near = small ? .66 : .86, drift = 1 + (p - .2) * (small ? .12 : .35) * m.deep;
         var x = mix(m.sx * drift, m.lx, l), y = mix(m.sy * drift, m.ly, l), sc = mix(near * m.deep, k, l), op = a;
+        var hug = mix(small ? .92 : .8, 1, o); x *= mix(hug, 1, l); y *= mix(hug, 1, l);     // inside the card until it opens
         x *= mix(1.7, 1, a); y *= mix(1.5, 1, a); sc *= mix(1.9, 1, a);                   // they arrive from behind you
         if (m.row >= 0) { x = mix(x, m.rx, r); y = mix(y, m.ry, r); } else { op *= 1 - s(p, .69, .75); sc *= mix(1, .9, r); }
         m.style.setProperty('--done', s(p, .56 + f * .07, .6 + f * .07).toFixed(3));
@@ -88,20 +89,20 @@
       layers.forEach(function (l, i) { var spare = box.offsetHeight - l.offsetHeight; over[i] = Math.max(0, -spare); lead[i] = mid ? Math.max(0, spare / 2 - 12) : 0; });
       first = mid ? Math.max(lead[0], (box.offsetHeight - layers[0].firstElementChild.offsetHeight) / 2 - 30) : 0;
     }, draw: function (p) {
-      var AT = [[-1, 0, .17, .22], [.22, .28, .46, .51], [.51, .57, .71, .76], [.76, .82]];
+      var AT = [[-1, 0, .195, .22], [.215, .24, .485, .51], [.505, .53, .735, .76], [.755, .78]];
       beats.forEach(function (b, i) { var t = AT[i]; show(b, p, t[0], t[1], t[2], t[3], 36, mid ? -b.offsetHeight / 2 : 0); });
       var rise = function (e, a, b, d) { var i = s(p, a, b); put(e, 0, (1 - i) * (d || 24), 1, i); };
       // The chat, then your correction, typed as you scroll
-      put(layers[0], 0, mix(first, lead[0], s(p, .21, .3)) - over[0] * s(p, .22, .3) - 40 * s(p, .49, .54), 1, 1 - s(p, .49, .54));
+      put(layers[0], 0, mix(first, lead[0], s(p, .21, .3)) - over[0] * s(p, .22, .3) - 40 * s(p, .485, .51), 1, 1 - s(p, .485, .51));
       rise(one[0], -.1, -.02); rise(one[1], .04, .11); rise(one[2], .23, .3, 60);
       typed.style.setProperty('--t', seg(p, .29, .42).toFixed(4)); rise(saved, .42, .46, 8);
       // The rules grow branch by branch
-      put(layers[1], 0, lead[1] + (1 - s(p, .52, .57)) * 40 - over[1] * s(p, .66, .72) - 40 * s(p, .74, .79), 1, s(p, .52, .57) * (1 - s(p, .74, .79)));
-      $$('#trTree li', el).forEach(function (li, i) { rise(li, .555 + i * .04, .6 + i * .04, -14); });
+      put(layers[1], 0, lead[1] + (1 - s(p, .505, .53)) * 40 - over[1] * s(p, .66, .72) - 40 * s(p, .735, .76), 1, s(p, .505, .53) * (1 - s(p, .735, .76)));
+      $$('#trTree li', el).forEach(function (li, i) { rise(li, .515 + i * .035, .55 + i * .035, -14); });
       // Another customer, and the rule at work
-      put(layers[2], 0, lead[2] + (1 - s(p, .77, .82)) * 40 - over[2] * s(p, .88, .95), 1, s(p, .77, .82));
+      put(layers[2], 0, lead[2] + (1 - s(p, .755, .78)) * 40 - over[2] * s(p, .88, .95), 1, s(p, .755, .78));
       layers[2].style.pointerEvents = 'none';
-      three.forEach(function (e, i) { rise(e, .79 + i * .045, .84 + i * .045); });
+      three.forEach(function (e, i) { rise(e, .76 + i * .045, .8 + i * .045); });
     } });
   })();
 
@@ -115,10 +116,10 @@
       var q = seg(p, .06, .84), m = Math.round(START + LONG * q) % 1440, t = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
       if (t !== last) { last = t; $$('i', clock).forEach(function (d, i) { if (d.textContent !== t[i]) d.textContent = t[i]; }); }
       dawn.style.opacity = s(q, .58, 1).toFixed(3); sky.style.opacity = (1 - s(q, .55, .9)).toFixed(3);
-      var up = out(seg(q, .66, 1)); sun.style.opacity = seg(q, .64, .7); sun.style.transform = 'translate3d(0,' + ((1 - up) * 85).toFixed(2) + 'vh,0)';
+      var up = out(seg(q, .66, 1)); sun.style.opacity = seg(q, .64, .7); sun.style.transform = 'translate3d(0,' + ((1 - up) * (W > 860 ? 85 : 6)).toFixed(2) + 'vh,0)';
       log.forEach(function (li, i) {
-        var next = i + 1 < log.length ? log[i + 1].at : 1.03;
-        show(li, q, li.at - .035, li.at, next - .07, next - .035, 22);
+        var next = i + 1 < log.length ? log[i + 1].at : 1;   // the last one is gone before the numbers arrive
+        show(li, q, li.at - .014, li.at, next - .028, next - .014, 22);
       });
       show(stats, p, .84, .93, null, null, 26);
     } });
@@ -139,7 +140,7 @@
     while (h.firstChild && h.firstChild.nodeType === 3) first.appendChild(h.firstChild);
     h.insertBefore(first, h.firstChild);
     var parts = $$('span', h), dark = h.hasAttribute('data-dark');
-    parts.forEach(function (e, i) { e.style.setProperty('--ink', i ? (dark ? '#A9BBD8' : '#5E7090') : (dark ? '#FFFFFF' : '#0B1F3A')); e.style.setProperty('--dim', dark ? '#263A63' : '#D5DFEE'); });
+    parts.forEach(function (e, i) { e.style.setProperty('--ink', i ? (dark ? '#A9BBD8' : '#5E7090') : (dark ? '#FFFFFF' : '#0B1F3A')); e.style.setProperty('--dim', dark ? '#4A5F8C' : '#A9B8CF'); });
     scenes.push({ el: h, word: true, size: function () {}, draw: function (p) { parts.forEach(function (e, i) { e.style.setProperty('--t', seg(p, i * .45, i * .45 + .55).toFixed(4)); }); } });
   });
 
@@ -151,6 +152,64 @@
     scenes.push({ el: w, rail: true, size: function () {}, draw: function (p, h) { b.style.transform = 'translate3d(0,' + (p * h).toFixed(1) + 'px,0)'; b.style.setProperty('--o', (seg(p, 0, 80 / h) * (1 - seg(p, 1 - 80 / h, 1))).toFixed(3)); } });
   });
 
+  /* Feature cards. A card plays as soon as enough of it is on screen, on its own clock. After that the ones on screen
+     replay one at a time, so something is always moving but never everything. */
+  (function () {
+    var PACE = .6, cards = $$('.play').map(function (el) {
+      var parts = $$('[data-at]', el);
+      return { el: el, parts: parts, end: Math.max.apply(0, parts.map(function (e) { return +e.dataset.at; })) * PACE + .8, timers: [], busy: false, last: 0, clock: $('[data-timer]', el) };
+    });
+    if (!cards.length || !('IntersectionObserver' in window)) { $$('.play [data-at]:not(.typing)').forEach(function (e) { e.classList.add('in'); }); return; }
+    function later(c, f, secs) { c.timers.push(setTimeout(f, secs * 1000)); }
+    function clear(c) {
+      c.timers.forEach(clearTimeout); c.timers = [];
+      c.parts.forEach(function (e) { e.classList.remove('in'); if (e.dataset.count) e.textContent = '0'; });
+      $$('.press', c.el).forEach(function (e) { e.classList.remove('press'); });
+    }
+    function count(c, e) {
+      var to = +e.dataset.count, n = 0, gap = Math.min(.12, .9 / to);
+      (function up() { e.textContent = ++n; if (n < to) later(c, up, gap); })();
+    }
+    function play(c, wait) {
+      clear(c); c.busy = true;
+      c.parts.forEach(function (e) {
+        var at = e.dataset.at * PACE + wait;
+        later(c, function () { e.classList.add('in'); if (e.dataset.count) count(c, e); }, at);
+        if (e.dataset.out) later(c, function () { e.classList.remove('in'); }, e.dataset.out * PACE + wait);
+        if ('press' in e.dataset) { later(c, function () { e.parentNode.classList.add('press'); }, at - .35); later(c, function () { e.parentNode.classList.remove('press'); }, at - .1); }
+      });
+      if (c.clock) { var s = 0; (function tick() { c.clock.textContent = '0:' + String(s++).padStart(2, '0'); if (s < c.end + 1) later(c, tick, 1); })(); }
+      later(c, function () { c.busy = false; c.last = performance.now(); }, c.end + wait);
+    }
+    cards.forEach(function (c) { if (root.classList.contains('mo')) clear(c); });
+    var io = new IntersectionObserver(function (es) {
+      if (!root.classList.contains('mo')) return;
+      var fresh = 0;
+      es.forEach(function (x) {
+        var c = cards.filter(function (k) { return k.el.querySelector('.stage') === x.target; })[0];
+        // A tall card on a phone may never show a large share of itself, so filling a good part of the window counts too
+        var on = x.isIntersecting && (x.intersectionRatio > .25 || x.intersectionRect.height > innerHeight * .25);
+        if (on && !c.on) { c.on = true; if (!c.busy && !c.last) play(c, .25 * fresh++); else if (c.last) c.last = performance.now(); }
+        else if (!x.isIntersecting) c.on = false;     // it keeps what it showed, so scrolling back up never finds an empty card
+      });
+    }, { threshold: [0, .1, .2, .26, .4] });
+    cards.forEach(function (c) { io.observe(c.el.querySelector('.stage')); });
+    setInterval(function () {
+      if (document.hidden || !root.classList.contains('mo')) return;
+      var on = cards.filter(function (c) { return c.on; }), now = performance.now();
+      if (!on.length || on.some(function (c) { return c.busy || now - c.last < 3000; })) return;
+      var c = on.sort(function (a, b) { return a.last - b.last; })[0];
+      if (now - c.last < 10000) return;                         // time to read it
+      if (c.el.matches(':hover')) { c.last = now; return; }     // and never under the pointer
+      c.busy = true; c.el.classList.add('again');
+      later(c, function () { play(c, .2); c.el.classList.remove('again'); }, .4);
+    }, 500);
+    if (window.ndMotion) window.ndMotion.addEventListener('change', function () {
+      cards.forEach(function (c) { clear(c); c.busy = c.on = false; c.last = 0; c.el.classList.remove('again'); c.parts.forEach(function (e) { if (e.dataset.count) e.textContent = root.classList.contains('mo') ? '0' : e.dataset.count; }); });
+      cards.forEach(function (c) { var s = c.el.querySelector('.stage'); io.unobserve(s); io.observe(s); });
+    });
+  })();
+
   function measure() {
     W = root.clientWidth; H = innerHeight;
     scenes.forEach(function (c) {
@@ -158,7 +217,11 @@
       c.top = r.top + scrollY; c.h = r.height;
       if (pin) { var ph = pin.offsetHeight; c.from = c.top; c.long = Math.max(1, c.h - ph); c.size(ph); }
       else if (c.free) { c.from = c.top; c.long = c.h; }
-      else if (c.word) { c.from = c.top - H * .92; c.long = H * .44 + c.h * .3; }
+      else if (c.word) { 
+        c.from = c.top - H * .97; c.long = H * .34 + c.h * .3;
+        var last = Math.max(1, root.scrollHeight - H - 24);            // the last heading is full before the page runs out
+        if (c.from + c.long > last) c.from = Math.max(0, last - c.long);
+      }
       else { c.from = c.top - H * .62; c.long = c.h; }
       c.near0 = c.top - H * 1.2; c.near1 = c.top + c.h + H * .2;
       c.dirty = true;

@@ -61,17 +61,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 
 /* Scroll reveal: fade and rise as each block enters the window (uses translate, so hover transforms still work) */
 @keyframes rv{from{opacity:0;translate:0 32px}to{opacity:1;translate:0 0}}
-@supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){.rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 60%}.rv.l1{animation-range:entry 12% entry 72%}.rv.l2{animation-range:entry 24% entry 84%}}}
-/* Sale chat that plays itself out on a 12 s loop */
-.cs{animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:ease}
-@keyframes c1{0%,2%{opacity:0;translate:0 8px}5%,89%{opacity:1;translate:0 0}93%,100%{opacity:0;translate:0 0}}
-@keyframes c2{0%,21%{opacity:0;translate:0 8px}24%,89%{opacity:1;translate:0 0}93%,100%{opacity:0;translate:0 0}}
-@keyframes c3{0%,33%{opacity:0;translate:0 8px}36%,89%{opacity:1;translate:0 0}93%,100%{opacity:0;translate:0 0}}
-@keyframes c4{0%,51%{opacity:0;translate:0 10px;scale:.96}55%,89%{opacity:1;translate:0 0;scale:1}93%,100%{opacity:0;translate:0 0;scale:1}}
-@keyframes c5{0%,62%{background:#EEF3FB;color:#5E7090}65%,100%{background:#DDF6EC;color:#0B6B4C}}
-@keyframes t1{0%,7%{opacity:0}9%,19%{opacity:1}21%,100%{opacity:0}}
-@keyframes t2{0%,41%{opacity:0}43%,49%{opacity:1}51%,100%{opacity:0}}
-.c1{animation-name:c1}.c2{animation-name:c2}.c3{animation-name:c3}.c4{animation-name:c4}.c5{animation-name:c5}.t1{animation-name:t1}.t2{animation-name:t2}
+@supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){.rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0px entry 170px}.rv.l1{animation-range:entry 30px entry 200px}.rv.l2{animation-range:entry 60px entry 230px}}}
 .typing{position:absolute;right:0;top:0;opacity:0;display:inline-flex;gap:4px;align-items:center;padding:10px 12px;border-radius:16px;border-bottom-right-radius:5px;background:#1E6BFF}
 .typing i{width:6px;height:6px;border-radius:50%;background:#FFFFFF;animation:tdot .9s ease-in-out infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
@@ -84,7 +74,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 .hubring.h2{animation-delay:1.2s}
 @keyframes hub{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}
 @media (max-width:860px){.bento{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}.hero-ui{display:none !important}.hero-grid{grid-template-columns:minmax(0,1fr) !important}.stats{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.navlinks{display:none !important}.hero-h{font-size:40px !important}.hide-sm{display:none !important}.hero-pad{padding:40px 0 170px !important}h2.d{font-size:30px !important}.stat b{font-size:40px}.two{grid-template-columns:minmax(0,1fr) !important}.band{height:700px !important;clip-path:polygon(0 0,100% 0,100% 88%,0 100%) !important}}
-@media (prefers-reduced-motion:reduce){.lift,.float,.pane,.cs,.typing i,.hwave i{animation:none}.flow{display:none}.drop,.nub{transition:none}}
+@media (prefers-reduced-motion:reduce){.lift,.float,.pane,.typing i,.hwave i{animation:none}.flow{display:none}.drop,.nub{transition:none}}
 .chhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px 40px;margin-bottom:44px}
 .chs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .cht{background:#FFFFFF;border:1px solid #E1E8F2;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:16px;transition:box-shadow .2s ease,transform .2s ease}
@@ -170,7 +160,12 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   .fl-head{flex-wrap:nowrap}
   .fl-head>div:first-child{flex:1 1 auto;max-width:620px}
   .fl-stats{flex:none;flex-wrap:nowrap}
-  #flowSvg{max-height:max(270px,calc(100svh - 190px))}
+  /* The whole card, 16px clear above and below: 340px is everything in it but the picture. */
+  #flowSvg{max-height:max(230px,calc(100svh - 372px))}
+  .fl-head{padding:18px 26px 12px}
+  .fl-steps{padding-bottom:12px}.fl-cap{margin-top:8px;min-height:1.45em}
+  .fl-stage{padding:14px 20px 14px}
+  .fl-log{min-height:0;margin-top:10px}.fl-log li:nth-child(3){display:none}
 }
 @media (max-width:720px){
   .fl-steps{padding:0 12px 12px}
@@ -221,7 +216,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 @media (max-width:860px){.tr-grid{grid-template-columns:minmax(0,1fr);gap:32px}.tr-demo{padding:16px}.tr-tree{grid-template-columns:minmax(0,1fr);padding:20px 16px}}
 @media (prefers-reduced-motion:reduce){.tr-in{animation:none}}
 </style>
-<link rel="stylesheet" href="motion.css?v=1">
+<link rel="stylesheet" href="motion.css?v=2">
 <script>
 /* Scroll scenes only run when the visitor allows motion and a held scene fits the window. */
 (function () {
@@ -423,7 +418,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
         <div class="fl-head">
           <div>
             <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">One assistant, one inbox, four lanes</h3>
-            <p style="margin: 6px 0 0; color: #4A5D7A">A sample night, one message at a time. Juno reads every message, sorts it, replies to most of them, and passes the rest to the person who owns that lane. <span class="fl-hover">Hover to pause.</span></p>
+            <p style="margin: 6px 0 0; color: #4A5D7A">A sample night, one message at a time. Juno sorts each one, replies to most, and passes the rest to the person who owns that lane. <span class="fl-hover">Hover to pause.</span></p>
           </div>
           <div class="fl-stats num" aria-hidden="true">
             <span><i style="background: #1E6BFF"></i>Juno answered <b id="flBot">30</b></span>
@@ -433,7 +428,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
         <div class="fl-steps" aria-hidden="true">
           <ol id="flSteps">
             <li><span class="row"><span class="n">1</span><span class="lg">Message arrives</span><span class="sh">Arrives</span></span><i><u></u></i></li>
-            <li><span class="row"><span class="n">2</span><span class="lg">Juno reads it</span><span class="sh">Juno reads</span></span><i><u></u></i></li>
+            <li><span class="row"><span class="n">2</span><span class="lg">Juno reads it</span><span class="sh">Read</span></span><i><u></u></i></li>
             <li><span class="row"><span class="n">3</span><span class="lg">Sorted into a lane</span><span class="sh">Sorted</span></span><i><u></u></i></li>
             <li><span class="row"><span class="n">4</span><span class="lg">Answered or handed over</span><span class="sh">Answered</span></span><i><u></u></i></li>
           </ol>
@@ -446,98 +441,96 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
       </article>
 
       <div class="bento">
-        <article id="sale" style="scroll-margin-top: 24px" class="card span2 rv">
-          <div style="padding: 24px 26px 20px">
-            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Juno answers in seconds, and collects the order</h3>
-            <p style="margin: 6px 0 0; color: #4A5D7A; max-width: 560px">It answers from your own products, prices and past chats, then collects the order or booking details and passes them to your team.</p>
-          </div>
+        <article id="sale" class="card play span2 rv">
+          <div class="pl-top"><h3 class="d">Juno answers, suggests and collects the order</h3><p>It knows your menu and prices, adds up the total, and asks for a name and number. Your team gets an order request, ready to confirm.</p></div>
           <div class="stage">
-            <svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 700 340" preserveAspectRatio="none" style="position: absolute; inset: 0"><path d="M -20 300 C 180 300, 260 180, 720 190" fill="none" stroke="#1E6BFF" stroke-opacity=".10" stroke-width="40"></path></svg>
-            <div style="position: relative; width: 340px; background: #F7FAFE; border: 1px solid #DCE5F2; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 50px 100px -20px rgba(30,60,130,.25), 0 30px 60px -30px rgba(0,0,0,.3)">
-              <div style="display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #E1E8F2; margin-bottom: 4px"><span class="ch" style="background: #06A847">L</span><b style="font-size: 14px">Nicha</b><span style="margin-left: auto; font-size: 11.5px; color: #5E7090">22:41</span></div>
-              <div class="b in cs c1">Is the oak side table still in stock? Could it arrive before Saturday?</div>
-              <span class="lab r cs c2">Juno</span>
-              <div style="align-self: flex-end; position: relative; max-width: 80%; display: flex; justify-content: flex-end">
-                <span class="typing cs t1" aria-hidden="true"><i></i><i></i><i></i></span>
-                <div class="b out cs c2" style="max-width: 100%">Yes, 3 left in natural oak. Order tonight and it arrives Friday. Shall I pass your order to the team?</div>
+            <div class="pl-duo">
+              <div class="pl-panel pl-chat">
+                <div class="pl-who"><span class="ch" style="background: #06A847">L</span><b>Nicha</b><span>LINE, 22:41</span></div>
+                <div class="b in" data-at=".3">2 tonkotsu ramen to pick up tomorrow at 12?</div>
+                <div class="pl-out"><span class="typing" aria-hidden="true" data-at="1" data-out="2"><i></i><i></i><i></i></span><div class="b out" data-at="2">2 tonkotsu is ฿440. Our gyoza goes well with it, 5 pieces for ฿90. Add a plate?</div></div>
+                <div class="b in" data-at="3.4">ok add 1</div>
+                <div class="pl-out"><span class="typing" aria-hidden="true" data-at="4.1" data-out="5"><i></i><i></i><i></i></span><div class="b out" data-at="5">That’s ฿530. What name and number should the team have?</div></div>
+                <div class="b in" data-at="6.3">Nicha 081 555 0142</div>
               </div>
-              <div class="b in cs c3">Yes please!</div>
-              <div style="align-self: flex-end; position: relative; width: 78%; display: flex; justify-content: flex-end"><span class="typing cs t2" aria-hidden="true"><i></i><i></i><i></i></span></div>
-              <div class="cs c4" style="align-self: flex-end; width: 78%; background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 14px; padding: 10px 12px">
-                <div style="font-size: 11px; font-weight: 600; color: #5E7090">Order</div>
-                <div style="font-weight: 600; font-size: 14px">Oak side table</div>
-                <div class="cs c5" style="margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 9px; padding: 7px; background: #DDF6EC; color: #0B6B4C; font-weight: 600; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Sent to your team</div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article id="lanes" style="scroll-margin-top: 24px" class="card rv">
-          <div style="padding: 24px 26px 20px">
-            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Four lanes. Nothing falls through.</h3>
-            <p style="margin: 6px 0 0; color: #4A5D7A">Every chat is sorted as it arrives, so the right person sees it first.</p>
-          </div>
-          <div class="stage">
-            <div class="num" style="width: 100%; max-width: 300px; background: #0B1F3A; color: #EAF2FF; border-radius: 12px; padding: 16px; display: grid; gap: 12px; box-shadow: 0 30px 60px -20px rgba(30,60,130,.45)">
-              <div style="font-size: 12px; font-weight: 600; color: #A9BBD8">Last night · sample shop</div>
-              <div style="display: grid; grid-template-columns: 68px 1fr 22px; align-items: center; gap: 10px; font-size: 13px"><span>Sales</span><span style="height: 8px; border-radius: 5px; background: #1D3357"><span style="display: block; height: 8px; width: 100%; border-radius: 5px; background: #1E6BFF"></span></span><span style="text-align: right; color: #A9BBD8">9</span></div>
-              <div style="display: grid; grid-template-columns: 68px 1fr 22px; align-items: center; gap: 10px; font-size: 13px"><span>Inquiry</span><span style="height: 8px; border-radius: 5px; background: #1D3357"><span style="display: block; height: 8px; width: 89%; border-radius: 5px; background: #6A5CFF"></span></span><span style="text-align: right; color: #A9BBD8">8</span></div>
-              <div style="display: grid; grid-template-columns: 68px 1fr 22px; align-items: center; gap: 10px; font-size: 13px"><span>Support</span><span style="height: 8px; border-radius: 5px; background: #1D3357"><span style="display: block; height: 8px; width: 56%; border-radius: 5px; background: #12B886"></span></span><span style="text-align: right; color: #A9BBD8">5</span></div>
-              <div style="display: grid; grid-template-columns: 68px 1fr 22px; align-items: center; gap: 10px; font-size: 13px"><span>Booking</span><span style="height: 8px; border-radius: 5px; background: #1D3357"><span style="display: block; height: 8px; width: 12%; border-radius: 5px; background: #00A3C4"></span></span><span style="text-align: right; color: #A9BBD8">1</span></div>
-            </div>
-          </div>
-        </article>
-
-        <article id="handover" style="scroll-margin-top: 24px" class="card rv">
-          <div style="padding: 24px 26px 20px">
-            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Hands over at the right moment</h3>
-            <p style="margin: 6px 0 0; color: #4A5D7A">When a chat needs a person, Juno collects the details first and wakes you once.</p>
-          </div>
-          <div class="stage">
-            <div style="width: 100%; max-width: 300px; background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(30,60,130,.25)">
-              <div style="padding: 12px 14px; background: #FFF1D6; color: #7A4F00">
-                <b style="display: block; font-size: 13.5px">Needs a person · Kenji</b>
-                <div style="display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin-top: 6px; font-size: 12.5px"><span>Quantity</span><b style="color: #0B1F3A">10 oak tables</b><span>Needed by</span><b style="color: #0B1F3A">the 20th</b><span>Deliver to</span><b style="color: #0B1F3A">Chiang Mai</b></div>
-              </div>
-              <div style="padding: 12px 14px">
-                <div style="font-size: 11.5px; font-weight: 600; color: #1550CC">Suggested reply</div>
-                <p style="margin: 3px 0 10px; font-size: 13px; line-height: 1.4">For 10 tables it’s ฿2,150 each with free delivery, there by the 18th.</p>
-                <span class="btn p" aria-hidden="true" style="width: 100%; justify-content: center; min-height: 40px; font-size: 14px">Send as Mai</span>
+              <div class="pl-panel pl-req" data-at="1.9">
+                <b class="pl-h">Order request</b>
+                <dl>
+                  <div data-at="2.2"><dt>2 × Tonkotsu ramen</dt><dd>฿440</dd></div>
+                  <div data-at="3.9"><dt>1 × Gyoza, 5 pieces</dt><dd>฿90</dd></div>
+                  <div class="pl-sum" data-at="4.7"><dt>Total</dt><dd>฿530</dd></div>
+                  <div data-at="5.3"><dt>Pickup</dt><dd>Tomorrow, 12:00</dd></div>
+                  <div data-at="6.8"><dt>Nicha</dt><dd>081 555 0142</dd></div>
+                </dl>
+                <p class="pl-ok" data-at="7.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Sent to your team to confirm</p>
               </div>
             </div>
           </div>
         </article>
 
-        <article id="calls" style="scroll-margin-top: 24px" class="card rv l1">
-          <div style="padding: 24px 26px 20px">
-            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Picks up the phone too <span class="lanetag" style="background: #FFE8DA; color: #8F3A08; font-family: Inter, system-ui, sans-serif; vertical-align: middle">Coming soon</span></h3>
-            <p style="margin: 6px 0 0; color: #4A5D7A">Juno answers calls, says it’s an AI, and passes on a call-back request when you’re needed.</p>
-          </div>
+        <article id="lanes" class="card play rv l1">
+          <div class="pl-top"><h3 class="d">Four lanes. Nothing falls through.</h3><p>The person who handles tables sees the table requests. A complaint doesn’t wait behind a parking question.</p></div>
           <div class="stage">
-            <div style="width: 100%; max-width: 300px; background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 30px 60px -20px rgba(30,60,130,.25)">
-              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px"><span class="ch" style="background: #C24A0A">P</span><b style="font-size: 14px">Arthit</b><span style="margin-left: auto; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #DDF6EC; color: #0B6B4C">Live call</span></div>
-              <div class="b out" style="max-width: 90%">Hi, you’ve reached Linen &amp; Oak. I’m Juno, the AI assistant.</div>
-              <span class="lab">Caller</span>
-              <div class="b in" style="max-width: 90%">Can it arrive before Saturday? I’m in Bangkok.</div>
+            <div class="pl-panel pl-lanes">
+              <b class="pl-h">Last night, 23 chats</b>
+              <ul>
+              <li style="--c: #1E6BFF; --w: 100%"><b>Sales</b><i><u data-at="1.0"></u></i><span class="pl-n num" data-count="9" data-at="1.0">9</span><p data-at="1.0">“2 tonkotsu for pickup” <span>Order sent to the team</span></p></li>
+              <li style="--c: #00A3C4; --w: 67%"><b>Booking</b><i><u data-at="1.9"></u></i><span class="pl-n num" data-count="6" data-at="1.9">6</span><p data-at="1.9">“Table for 4 on Friday?” <span>Details sent to the team</span></p></li>
+              <li style="--c: #6A5CFF; --w: 56%"><b>Inquiry</b><i><u data-at="2.8"></u></i><span class="pl-n num" data-count="5" data-at="2.8">5</span><p data-at="2.8">“Is there parking?” <span>Juno replied</span></p></li>
+              <li style="--c: #12B886; --w: 33%"><b>Support</b><i><u data-at="3.7"></u></i><span class="pl-n num" data-count="3" data-at="3.7">3</span><p data-at="3.7">“My delivery is missing a dish” <span>Mai is on it</span></p></li>
+              </ul>
             </div>
           </div>
         </article>
 
-        <article id="summary" style="scroll-margin-top: 24px" class="card rv l2">
-          <div style="padding: 24px 26px 20px">
-            <h3 class="d" style="margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em">Good morning. Every chat got a reply.</h3>
-            <p style="margin: 6px 0 0; color: #4A5D7A">One summary of the night: what came in, what Juno did, what’s left.</p>
-          </div>
+        <article id="handover" class="card play rv">
+          <div class="pl-top"><h3 class="d">Hands over at the right moment</h3><p>You choose what needs a person. Juno collects the details first, then alerts your phone.</p></div>
           <div class="stage">
-            <div style="width: 100%; max-width: 300px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-              <div style="background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 12px; padding: 10px 12px"><b class="d" style="display: block; font-size: 28px; line-height: 1.05">23</b><span style="font-size: 12px; color: #4A5D7A">chats came in</span></div>
-              <div style="background: #FFFFFF; border: 1px solid #DCE5F2; border-radius: 12px; padding: 10px 12px"><b class="d" style="display: block; font-size: 28px; line-height: 1.05">22</b><span style="font-size: 12px; color: #4A5D7A">answered by Juno</span></div>
-              <div style="grid-column: 1 / -1; background: #DDF6EC; border-radius: 12px; padding: 10px 12px"><span style="font-size: 12px; color: #0B6B4C">Collected overnight</span><b style="display: block; font-size: 17px">3 order requests</b></div>
+            <div class="pl-stack">
+              <div class="pl-alert" data-at=".3"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="16" height="4" rx="2" fill="#1E6BFF"></rect><rect x="6" y="9" width="18" height="4" rx="2" fill="#00A3C4"></rect><rect x="2" y="15" width="13" height="4" rx="2" fill="#6A5CFF"></rect><rect x="9" y="21" width="15" height="4" rx="2" fill="#12B886"></rect></svg><p><b>Mali needs a person</b>Birthday dinner for 14</p><span>now</span></div>
+              <div class="pl-panel pl-need" data-at="1.3">
+                <dl>
+                  <div data-at="1.6"><dt>Guests</dt><dd>14</dd></div>
+                  <div data-at="1.9"><dt>When</dt><dd>Saturday, 19:00</dd></div>
+                  <div data-at="2.2"><dt>Asked for</dt><dd>Room for a cake</dd></div>
+                  <div data-at="2.5"><dt>Why you</dt><dd>Your rule: 8 or more</dd></div>
+                </dl>
+                <div class="pl-sug" data-at="3.3"><b>Suggested reply</b><p>Hi Mali, we can seat 14 on Saturday at 19:00. Bring the cake, we have a fridge.</p>
+                  <span class="pl-send" aria-hidden="true"><span class="btn p">Send as Mai</span><span class="pl-ok" data-at="5.2" data-press><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Sent</span></span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article id="calls" class="card play rv l1">
+          <div class="pl-top"><h3 class="d">Picks up the phone too <span class="lanetag" style="background: #FFE8DA; color: #8F3A08; font-family: Inter, system-ui, sans-serif; vertical-align: middle">Coming soon</span></h3><p>Juno says it’s an AI, answers what it knows, and takes a call-back request when a person is needed.</p></div>
+          <div class="stage">
+            <div class="pl-panel pl-chat">
+              <div class="pl-who"><span class="ch" style="background: #C24A0A">P</span><b>Arthit</b><span class="pl-live"><span class="hwave" aria-hidden="true"><i></i><i></i><i></i></span><span class="num" data-timer>0:24</span></span></div>
+              <div class="b out" data-at=".5">Saltwater Guesthouse, this is Juno, the AI assistant.</div>
+              <div class="b in" data-at="2">My flight lands at 1 am. Can I still check in?</div>
+              <div class="b out" data-at="3.6">The team arranges late arrivals. What number can they call?</div>
+              <div class="b in" data-at="5.1">081 555 0163</div>
+              <div class="pl-back" data-at="6.2"><b>Call Arthit back</b><span>Check-in after 1 am, 081 555 0163</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article id="summary" class="card play rv l2">
+          <div class="pl-top"><h3 class="d">Good morning. Here’s your night.</h3><p>Who’s waiting, what to confirm, and everything Juno handled on its own.</p></div>
+          <div class="stage">
+            <div class="pl-panel pl-morning">
+              <b class="pl-h">While you were away</b>
+              <div class="pl-nums num"><p><b class="d" data-count="23" data-at=".4">23</b>chats</p><p><b class="d" data-count="21" data-at=".8">21</b>handled by Juno</p><p class="wait"><b class="d" data-count="2" data-at="1.2">2</b>waiting for you</p></div>
+              <h4 data-at="1.9">Waiting for you</h4>
+              <ul><li data-at="2.2"><b>Krit</b>Group of 12 on Sunday</li><li data-at="2.6"><b>Ploy</b>A dish was missing</li></ul>
+              <h4 data-at="3.3">To confirm</h4>
+              <ul><li data-at="3.6"><b>Nicha</b>Pickup at 12:00, ฿530</li><li data-at="4"><b>Yui</b>Table for 4, Friday 19:00</li></ul>
             </div>
           </div>
         </article>
       </div>
-      <p style="margin: 18px 0 0; font-size: 13px; color: #5E7090">Product screens show a sample business.</p>
+      <p style="margin: 18px 0 0; font-size: 13px; color: #5E7090">Product screens show sample businesses.</p>
     </div>
   </section>
 
@@ -724,10 +717,11 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   </section>
 
   <!-- Close -->
+  <div class="finale">
   <section id="contact" style="border-top: 1px solid #E6ECF5; background: #F6F9FE">
-    <div class="wrap rails" style="padding-top: 96px; padding-bottom: 96px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px">
-      <h2 class="d lit" style="margin: 0; max-width: 640px; font-size: 50px; line-height: 1.04; font-weight: 300">Bring every chat into one place. <span style="color: #5E7090">Start with the apps your customers already use.</span></h2>
-      <div style="display: grid; gap: 14px; justify-items: start">
+    <div class="wrap rails" style="padding-top: 96px; padding-bottom: 96px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: space-between; gap: 32px 72px">
+      <h2 class="d lit" style="flex: 1 1 480px; text-wrap: balance; margin: 0; max-width: 700px; font-size: clamp(42px, 4.6vw, 66px); line-height: 1.04; font-weight: 300">Bring every chat into one place. <span style="color: #5E7090">Start with the apps your customers already use.</span></h2>
+      <div style="flex: 0 1 380px; display: grid; gap: 14px; justify-items: start">
         <p style="margin: 0; max-width: 380px; color: #4A5D7A">Shops, restaurants, clinics, guesthouses, small hotels and services. We set it up with your team, load your products, prices and policies, and connect your chat apps in about a week.</p>
         <p id="pricing" style="scroll-margin-top: 140px; margin: 0; max-width: 380px; padding: 14px 16px; border: 1px solid #DCE5F2; border-radius: 10px; background: #FFFFFF; color: #4A5D7A; font-size: 15px"><b style="color: #0B1F3A">Pricing</b> depends on which chat apps you connect and how many chats come in. Tell us about your business and we'll send you a quote. <a href="mailto:triplettrj@gmail.com?subject=Nightdesk%20pricing&amp;body=Business%20name%3A%0AWhat%20you%20do%3A%0AChat%20apps%20you%20use%3A%0ARoughly%20how%20many%20chats%20a%20day%3A%0A" style="color: #1550CC; font-weight: 600; text-decoration: none; white-space: nowrap">Ask for pricing ›</a></p>
         <div style="display: flex; flex-wrap: wrap; gap: 12px">
@@ -750,6 +744,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
     <a href="terms/" style="color: #4A5D7A">Terms</a>
     <span style="margin-left: auto">© 2026 Nightdesk</span>
   </footer>
+  </div>
 </div>
 <script>
 /* Hero gradient: Nightdesk's own WebGL shader in the lane colours (simplex noise by Ian McEwan / Ashima Arts, MIT). */
@@ -949,7 +944,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 
   function build() {
     gen++;
-    var tall = narrow.matches, W = tall ? 360 : 1000, H = tall ? 540 : 450;
+    var tall = narrow.matches, W = tall ? 360 : 1000, H = tall ? 448 : 372;
     svg.textContent = '';
     svg.removeAttribute('data-app'); svg.removeAttribute('data-lane');
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -958,7 +953,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
       '<radialGradient id="flHalo"><stop offset="0" stop-color="#3D7BFF" stop-opacity=".5"/><stop offset="1" stop-color="#3D7BFF" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="flHub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82FF"/><stop offset="1" stop-color="#6A5CFF"/></linearGradient>';
     var gTrk = el('g', {}, svg), gFx = el('g', {}, svg), gN = el('g', {}, svg);
-    var hub = tall ? { x: 180, y: 250, r: 36 } : { x: 500, y: 225, r: 44 };
+    var hub = tall ? { x: 180, y: 206, r: 36 } : { x: 500, y: 203, r: 44 };
     S = { tall: tall, hub: hub, fx: gFx, inP: [], outP: [], badges: [], lanes: {} };
 
     function track(pts, k, app) {
@@ -975,7 +970,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
       txt('CHAT APPS', { x: 180, y: 14, 'text-anchor': 'middle', class: 'colh' }, gN);
       txt('ONE AI', { x: hub.x + hub.r + 16, y: hub.y - 3, class: 'colh' }, gN);
       txt('ASSISTANT', { x: hub.x + hub.r + 16, y: hub.y + 12, class: 'colh' }, gN);
-      txt('YOUR TEAM’S INBOXES', { x: 180, y: 522, 'text-anchor': 'middle', class: 'colh' }, gN);
+      txt('YOUR TEAM’S INBOXES', { x: 180, y: 440, 'text-anchor': 'middle', class: 'colh' }, gN);
     } else {
       txt('CHAT APPS', { x: 69, y: 22, class: 'colh' }, gN);
       txt('ONE AI ASSISTANT', { x: hub.x, y: 22, 'text-anchor': 'middle', class: 'colh' }, gN);
@@ -985,8 +980,8 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
 
     // Chat apps
     CHS.forEach(function (key, i) {
-      var c = CH[key], x = tall ? 35 + i * 58 : 86, y = tall ? 50 : 75 + i * 60, s = tall ? 30 : 34;
-      S.inP.push(track(tall ? [[x, y + 19], [x, 150], [hub.x, 150], [hub.x, hub.y - hub.r]] : [[x + 112, y], [330, y], [350, hub.y], [hub.x - hub.r, hub.y]], null, key));
+      var c = CH[key], x = tall ? 35 + i * 58 : 86, y = tall ? 46 : 63 + i * 56, s = tall ? 30 : 34;
+      S.inP.push(track(tall ? [[x, y + 19], [x, 122], [hub.x, 122], [hub.x, hub.y - hub.r]] : [[x + 112, y], [330, y], [350, hub.y], [hub.x - hub.r, hub.y]], null, key));
       var g = el('g', { class: 'fx a a-' + key }, gN);
       el('rect', { x: x - s / 2, y: y - s / 2, width: s, height: s, rx: tall ? 8 : 9, fill: c[1], stroke: key === 'tt' ? 'rgba(255,255,255,.35)' : 'none', 'stroke-width': 1 }, g);
       if (key === 'web') { // a globe, so Website doesn't look like a second WhatsApp
@@ -1014,13 +1009,13 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
       var L = LANES[k], g = el('g', { class: 'lane k-' + k }, gN), box, nameA, cnt, avY, avR, avX;
       if (tall) {
         var tx = 48 + i * 88;
-        S.outP.push(track([[hub.x, hub.y + hub.r], [hub.x, hub.y + hub.r + 60], [tx, 330], [tx, 392]], k));
-        box = { x: tx - 40, y: 392, width: 80, height: 96, rx: 14 };
-        nameA = { x: tx, y: 416, 'text-anchor': 'middle', 'font-size': 12 };
-        cnt = { clip: [tx - 30, 428, 60, 30], attrs: { x: tx, y: 451, 'text-anchor': 'middle', 'font-size': 21 } };
-        avY = 471; avR = 10; avX = function (j, n) { return tx + (j - (n - 1) / 2) * 18; };
+        S.outP.push(track([[hub.x, hub.y + hub.r], [hub.x, hub.y + hub.r + 60], [tx, 266], [tx, 322]], k));
+        box = { x: tx - 40, y: 322, width: 80, height: 96, rx: 14 };
+        nameA = { x: tx, y: 346, 'text-anchor': 'middle', 'font-size': 12 };
+        cnt = { clip: [tx - 30, 358, 60, 30], attrs: { x: tx, y: 381, 'text-anchor': 'middle', 'font-size': 21 } };
+        avY = 401; avR = 10; avX = function (j, n) { return tx + (j - (n - 1) / 2) * 18; };
       } else {
-        var ly = 90 + i * 90;
+        var ly = 77 + i * 84;
         S.outP.push(track([[hub.x + hub.r, hub.y], [630, hub.y], [620, ly], [700, ly]], k));
         box = { x: 700, y: ly - 26, width: 250, height: 52, rx: 26 };
         nameA = { x: 726, y: ly + 6, 'font-size': 16 };
@@ -1042,7 +1037,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
         txt(p[0][0], { x: cx, y: avY + avR * 0.36, 'text-anchor': 'middle', fill: '#fff', 'font-size': avR * 0.9, 'font-weight': 700 }, ag);
         return { g: ag, x: cx, y: avY, r: avR, name: p[0] };
       });
-      S.lanes[k] = { flash: flash, cg: cg, count: count, cAttrs: cAttrs, avatars: avatars, tag: tall ? [Math.max(58, Math.min(302, tx)), 374] : [825, ly - 41] };
+      S.lanes[k] = { flash: flash, cg: cg, count: count, cAttrs: cAttrs, avatars: avatars, tag: tall ? [Math.max(58, Math.min(302, tx)), 305] : [825, ly - 41] };
     });
   }
 
@@ -1177,7 +1172,7 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
       var s3 = streak(S.inP[ci], true, '#1E6BFF', '#CFE0FF', 1150, appCls);
       await sleep(s3.arrive); if (g0 !== gen) return;
       tick(b); pop(b.g, 1.1);
-      drop = S.tall ? label(Math.max(52, Math.min(308, b.x)), 96, 'Juno replied', '#12B886') : label(b.x + 175, b.y, 'Juno replied', '#12B886');
+      drop = S.tall ? label(Math.max(52, Math.min(308, b.x)), 88, 'Juno replied', '#12B886') : label(b.x + 175, b.y, 'Juno replied', '#12B886');
       bump(botEl, ++bot);
     }
     addLog(ev, false, secs);
@@ -1249,6 +1244,6 @@ a{color:#1550CC}a:hover{color:#0B3B8C}
   });
 })();
 </script>
-<script src="motion.js?v=1" onerror="document.documentElement.classList.remove('mo')"></script>
+<script src="motion.js?v=2" onerror="document.documentElement.classList.remove('mo')"></script>
 </body>
 </html>
