@@ -67,9 +67,17 @@ h2{font-size:clamp(56px,11vw,190px);line-height:.88;letter-spacing:-.05em;font-w
 .why{grid-column:8/13;width:100%;max-width:440px;justify-self:end;border-radius:20px}
 
 /* the end */
-.end{background:var(--wall);color:#fff;padding:clamp(80px,11vw,170px) var(--edge) 30px}
-.end p{font-size:clamp(20px,1.9vw,28px);line-height:1.4;max-width:29em}
-.end a.mail{display:block;margin:clamp(20px,4vw,60px) 0 clamp(70px,14vw,220px);padding:10px 0;font-size:clamp(27px,7.6vw,132px);font-weight:700;letter-spacing:-.045em;line-height:1;text-decoration-thickness:.04em;text-underline-offset:.12em;white-space:nowrap}
+/* the end: the page slides up off Ryan's wall, the photo settles and the address stands up letter by letter. --p is how far in you are. */
+.end{--p:1;position:relative;overflow:hidden;background:var(--wall);color:#fff}
+.end .in{position:relative;min-height:max(620px,100svh);display:flex;flex-direction:column;justify-content:flex-end;padding:40px var(--edge) 30px;transform:translateY(calc((1 - var(--p))*-28%))}
+.end .face{position:absolute;top:0;right:0;width:62%;height:90%;transform:translateY(calc((1 - var(--p))*-60px)) scale(calc(1.22 - var(--p)*.22));transform-origin:70% 30%;background:url(home/hero.webp) 76% 18%/cover no-repeat;-webkit-mask:linear-gradient(90deg,#0000,#000 42%),linear-gradient(#000 84%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 42%),linear-gradient(#000 84%,#0000);mask-composite:intersect}
+.end p{position:relative;font-size:clamp(20px,1.9vw,28px);line-height:1.4;max-width:min(29em,48%);text-shadow:0 1px 12px #0008}
+.end a.mail{position:relative;display:block;align-self:flex-start;width:max-content;margin:clamp(20px,4vw,60px) 0 clamp(60px,9vw,140px);padding:10px 0 .2em;font-size:clamp(27px,6.6vw,124px);font-weight:700;letter-spacing:-.045em;line-height:1.1;text-shadow:0 2px 24px #0009;text-decoration:none;white-space:nowrap;perspective:600px}
+.end a.mail>span{display:block;overflow:hidden;padding:.08em .04em .14em}
+.end a.mail i{display:inline-block;font-style:normal;transform-origin:50% 100%;--k:clamp(0,(var(--p) - .42 - var(--i)*.019)/.2,1);transform:translateY(calc((1 - var(--k))*120%)) rotateX(calc((1 - var(--k))*-80deg));transition:translate .2s,color .2s}
+.end a.mail i:hover{translate:0 -.08em;color:#b4efc4}
+.end a.mail::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.05em;background:currentColor;transform-origin:0 50%;transform:scaleX(clamp(0,(var(--p) - .7)/.3,1))}
+.end a.mail:hover::after{height:.09em}
 .end footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 40px;font-size:15px}
 
 @media(max-width:760px){
@@ -86,6 +94,10 @@ h2{font-size:clamp(56px,11vw,190px);line-height:.88;letter-spacing:-.05em;font-w
  .globe h2{font-size:15.6vw}
  .night{height:92vw}.night button{width:max(44px,calc(var(--w)*.62))}.hours span:nth-child(even){display:none}
  .heard{min-height:3.5em}.why{margin:26px 0 0;max-width:none}
+ .end a.mail{font-size:7.6vw}
+ .end .in{display:block;min-height:0;padding-top:0}
+ .end .face{position:relative;width:auto;height:auto;aspect-ratio:1/.94;margin:0 calc(var(--edge)*-1);background:url(home/hero-m.webp) 50% 34%/cover;-webkit-mask:linear-gradient(#000 88%,#0000);mask:linear-gradient(#000 88%,#0000)}
+ .end p{max-width:none;margin-top:4px}.end a.mail{margin-bottom:60px}
 }
-@media(min-width:761px) and (max-aspect-ratio:1/1){.globe .world{bottom:auto;height:62%}}
+@media(min-width:761px) and (max-width:1150px),(min-width:761px) and (max-aspect-ratio:1/1){.globe .world{bottom:auto;height:60%}.globe h2{font-size:clamp(48px,min(7.5vw,11svh),140px)}}
 @media(prefers-reduced-motion:reduce){body,#claude li{transition:none}.night button.on{animation:none;outline:3px solid #fff}.globe{position:relative}.dash{margin-top:0}}

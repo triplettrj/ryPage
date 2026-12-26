@@ -80,7 +80,9 @@ const LandingPage = () => {
       <div className="row after"><p className="heard" aria-live="polite" style={heard && { color: COLORS[heard.kind] }}>
       {heard ? heard.name : 'Green ones are farts.'}<span>{blocked ? 'Your browser blocked the sound. Press it again.' : heard ? heard.when : 'Press one. It makes the noise.'}</span></p><img className="why" src={whyWebp} width="664" height="676" alt="The app’s list of usual suspects: beans and lentils, strong link; dairy and greasy food, likely link" /></div></section>
       </main>
-      <div className="end" id="email"><p>If you want something built, tell me what your business does and what’s eating your time. I’ll write back.</p><a className="mail" href="mailto:triplettrj@gmail.com">triplettrj@gmail.com</a><footer><span>© 2026 Ryan Triplett</span><span>The businesses, people and numbers in these screens are samples.</span></footer></div>
+      <div className="end" id="email"><div className="in"><div className="face" aria-hidden="true" /><p>If you want something built, tell me what your business does and what’s eating your time. I’ll write back.</p>
+      <a className="mail" href="mailto:triplettrj@gmail.com" aria-label="triplettrj@gmail.com"><span>{[...'triplettrj@gmail.com'].map((letter, i) => <i key={i} style={{ '--i': i }}>{letter}</i>)}</span></a>
+      <footer><span>© 2026 Ryan Triplett</span><span>The businesses, people and numbers in these screens are samples.</span></footer></div></div>
     </div>
   );
 };

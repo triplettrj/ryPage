@@ -220,9 +220,11 @@ if (!glow) throw new Error('No WebGL');
     dpr = Math.min(devicePixelRatio || 1, PACE.sharp); canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height);
     const wide = innerWidth > 900;
     if (home === world) {
-      const beside = innerWidth > 760 && innerWidth > innerHeight;
+      const beside = innerWidth > 1150 && innerWidth > innerHeight;
       at = beside ? [W * .735, H * .49] : [W / 2, H * .5];
       unit = beside ? Math.min(W * .25, H * .5) : Math.min(W, H) * .48; edge = 0;
+      /* beside the words, the circle and its names never reach them */
+      if (beside) { const words = [...home.parentNode.querySelectorAll('h2, .say p')], r = home.getBoundingClientRect().left, end = Math.max(0, ...words.map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().right - r; })); unit = Math.min(unit, Math.max(120, (at[0] - end - 150) / .8)); }
     } else { at = wide ? [W * .72, H * .5] : [W / 2, H - W * .46]; unit = wide ? Math.min(W * .19, H * .37) : W * .4; edge = wide ? W * .44 : 0; }
     draw();
   }

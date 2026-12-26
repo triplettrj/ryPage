@@ -7,7 +7,7 @@ export function startScenes(root) {
   const $ = s => root.querySelector(s), all = s => [...root.querySelectorAll(s)];
   const calm = window.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
   const sections = all('section'), lines = all('#mon li'), dots = all('.night button');
-  const inbox = $('#claude picture'), night = $('.night'), curve = $('.night svg');
+  const inbox = $('#claude picture'), night = $('.night'), end = $('.end'), curve = $('.night svg');
   let queued = 0;
 
   const draw = () => {
@@ -24,6 +24,9 @@ export function startScenes(root) {
     const read = (v * 0.5 - box(inbox).top) / box(inbox).height;
     const now = lines.reduce((k, l, i) => (+l.dataset.at <= read ? i : k), 0);
     lines.forEach((l, i) => { l.className = i === now ? 'now' : ''; });
+
+    // The end: how far the last screen has been uncovered.
+    end.style.setProperty('--p', clamp((v - box(end).top) / Math.min(v, box(end).height)).toFixed(4));
 
     // Night Noises: the night draws itself, and each noise appears on its hour.
     const drawn = clamp((v * 0.9 - box(night).top) / (v * 0.7));
