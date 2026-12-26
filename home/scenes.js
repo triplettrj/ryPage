@@ -12,11 +12,18 @@ export function start(root) {
     eye.observe(el); stops.push(() => eye.disconnect());
   };
 
-  const world = root.querySelector('.world'), tv = root.querySelector('.board'), wear = root.querySelector('.wear');
-  soon(world, async () => keep((await import('./morningbird.js')).mount(world)));
-  soon(tv, async () => keep((await import('./pulseclass.js')).mount(tv, { wear })));
+  const world = root.querySelector('.world');
+  soon(world, async () => {
+    const globe = keep((await import('./morningbird.js')).mount(world)), held = world.parentNode, cover = held.nextElementSibling;
+    if (calm || !cover) return;
+    /* how much of the hold has been scrolled through: from the globe filling the window to the dashboard reaching it */
+    const tell = () => { const top = held.parentNode.getBoundingClientRect().top; globe.tell(clamp(-top / Math.max(1, cover.getBoundingClientRect().top - top - held.offsetHeight))); };
+    addEventListener('scroll', tell, { passive: true }); stops.push(() => removeEventListener('scroll', tell)); tell();
+  });
+  const dash = root.querySelector('.dash');
+  soon(dash, async () => (await import('./dashboard.js')).mount(dash, { home: root.querySelector('#morningbird .go').href }));
 
-  for (const [name, still] of [['reelcap', .955], ['nightdesk', .62], ['nightnoises', .33]]) {
+  for (const [name, still] of [['pulseclass', 1], ['reelcap', .955], ['nightdesk', .62], ['nightnoises', .33]]) {
     const pin = root.querySelector(`.pin.${name}`), stage = pin.firstElementChild, it = { pin, stage, p: 0, seen: false, dirty: true };
     if (calm) pin.classList.add('still');
     soon(pin, async () => {
