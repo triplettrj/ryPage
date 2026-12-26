@@ -34,7 +34,7 @@ h2{font-size:clamp(56px,11vw,190px);line-height:.88;letter-spacing:-.05em;font-w
 .globe{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;padding:0 var(--edge) 48px;display:flex;flex-direction:column;justify-content:flex-end}
 .globe .say{position:relative;margin-top:26px;width:fit-content}
 .globe h2{position:relative;pointer-events:none;font-size:clamp(56px,7.5vw,140px)}
-.dash{position:relative;margin:26svh var(--edge) 0 calc(var(--edge) + (100vw - 2*var(--edge))/12*2);background:#000;box-shadow:0 0 0 1px #2a3a30}
+.dash{position:relative;margin-top:170svh;background:#000;box-shadow:0 -1px #2a3a30}
 .dash img{width:100%}
 
 #claude{padding:clamp(110px,14vw,220px) 0 clamp(60px,8vw,120px)}
@@ -44,11 +44,6 @@ h2{font-size:clamp(56px,11vw,190px);line-height:.88;letter-spacing:-.05em;font-w
 #claude li{padding:7px 0;opacity:.62;transition:opacity .3s}#claude li.now{opacity:1}
 #claude picture{grid-column:6/-1;margin-right:calc(var(--edge)*-1)}#claude img{width:100%}
 
-#pulseclass{padding:clamp(40px,6vw,90px) 0 0}
-#pulseclass .tv{padding:0 var(--edge)}
-#pulseclass .row{padding-top:clamp(40px,5vw,80px);align-items:start}
-#pulseclass .say{grid-column:1/8}#pulseclass h2{font-size:clamp(52px,9.9vw,170px)}
-#pulseclass .wear{grid-column:8/13}
 
 #reelcap{padding:clamp(60px,8vw,120px) 0 0}
 #reelcap .say{grid-column:1/9;padding-top:clamp(40px,5vw,80px)}
@@ -86,11 +81,9 @@ h2{font-size:clamp(56px,11vw,190px);line-height:.88;letter-spacing:-.05em;font-w
  h2{font-size:15.6vw}
  .row{display:block}.say>*+*{margin-top:16px}
  .globe{min-height:0;padding-bottom:28px}.globe .world{bottom:auto;height:58%}.globe .say{margin-top:14px}
- .dash{margin:12svh 0 0;box-shadow:0 -1px #2a3a30;padding-top:26px}
+ .dash{margin-top:150svh}
  #claude{padding-top:100px}#claude h2{font-size:11.9vw}#claude .say{position:static}#claude li{opacity:1;padding:5px 0}#claude picture{display:block;margin:30px 0 0;border-top:1px solid #d3dcd6}
- #pulseclass .tv{padding:0}#pulseclass h2{font-size:15.6vw}
  .globe h2{font-size:15.6vw}
- #pulseclass .wear{margin-top:40px}
  .night{height:92vw}.night button{width:max(44px,calc(var(--w)*.62))}.hours span:nth-child(even){display:none}
  .heard{min-height:3.5em}.why{margin:26px 0 0;max-width:none}
 }

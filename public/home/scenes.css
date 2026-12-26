@@ -2,6 +2,7 @@
 @font-face{font-family:"Rethink Sans";src:url(rethink-sans.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:"Bagel Fat One";src:url(bagel-fat-one-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Figtree;src:url(figtree-latin.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:Outfit;src:url(outfit-light.woff2) format("woff2");font-weight:300;font-display:swap}
 
 .pin{position:relative;height:calc(100vh + var(--long))}
 .stage{position:sticky;top:0;height:100vh;overflow:hidden;isolation:isolate;color:#fff}
@@ -20,6 +21,7 @@
 .world .tags button{position:absolute;left:0;top:0;min-height:32px;padding:2px 12px;border:1px solid #3f5c4a;border-radius:16px;background:rgb(0 0 0/.72);color:#eff7f1;font-size:15px;line-height:1.5;font-weight:600;white-space:nowrap;cursor:pointer;opacity:.62;transition:opacity 1s,border-color .5s,color .5s,box-shadow .5s}
 .world .tags button::after{content:"";position:absolute;inset:-6px}
 .world .tags .lit,.world .tags button:focus-visible{opacity:1;transition-duration:.3s;border-color:#b4efc4;color:#b4efc4}.world .tags .lit{box-shadow:0 0 18px rgb(180 239 196/.35)}
+.world .tags .in{opacity:1;border-color:#7fae8e}
 @media(hover:hover){.world .tags button:hover{opacity:1;transition-duration:.3s;border-color:#b4efc4;color:#b4efc4}}
 @media(max-width:760px){.world .tags button{min-height:28px;padding:1px 10px;font-size:13px}}
 
@@ -94,55 +96,92 @@
 .nightdesk .b.in{align-self:flex-start;background:#FFFFFF;border:1px solid #DCE5F2;border-bottom-left-radius:5px}
 .nightdesk .btn{white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;box-sizing:border-box}
 .nightdesk .btn.p{background:#1E6BFF;color:#FFFFFF}
-/* PulseClass. --u is one of its own pixels, so the board grows with the window like a TV does */
-#pulseclass .board,#pulseclass .wear{--bg:#0d0f14;--panel:#171a22;--line:#2c3140;--text:#f2f4f8;--muted:#9097a8;--accent:#ff3b5c;--z0:#5b6274;--z1:#8a94a8;--z2:#3b8cff;--z3:#22c55e;--z4:#f59e0b;--z5:#ef4444;color:var(--text);line-height:1.5;container-type:inline-size}
-#pulseclass .hero-visual{position: relative; padding: 0 0 calc(36*var(--u)) 0; min-width: 0;}
-#pulseclass .screen{background: var(--bg); border: 1px solid var(--line); border-radius: calc(18*var(--u)); padding: calc(10*var(--u)); box-shadow: 0 calc(40*var(--u)) calc(80*var(--u)) calc(-30*var(--u)) rgb(0 0 0 / .8), 0 0 0 calc(8*var(--u)) #07080b, 0 0 0 calc(9*var(--u)) var(--line);}
-#pulseclass .screen-head{display: flex; align-items: center; gap: calc(12*var(--u)); padding: calc(4*var(--u)) calc(6*var(--u)) calc(10*var(--u)); font-size: calc(13*var(--u)); color: var(--muted); white-space: nowrap;}
-#pulseclass .screen-title{display: inline-flex; align-items: center; gap: calc(6*var(--u)); color: var(--text); font-weight: 800; font-size: calc(15*var(--u));}
-#pulseclass .screen-title svg{color: var(--accent);}
-#pulseclass .screen-stats{margin-left: auto; display: inline-flex; align-items: center; gap: calc(6*var(--u)); font-variant-numeric: tabular-nums;}
-#pulseclass .screen-stats b{color: var(--text);}
-#pulseclass .screen-stats .pv-clock{margin-left: calc(8*var(--u));}
-#pulseclass .screen-join b{color: var(--text); letter-spacing: .1em;}
-#pulseclass .pv-grid{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(8*var(--u));}
-#pulseclass .pv-tile{position: relative; overflow: hidden; border-radius: calc(12*var(--u)); background: var(--panel); border: 1px solid var(--line); padding: calc(9*var(--u)) calc(10*var(--u)) calc(8*var(--u)); min-width: 0;}
-#pulseclass .pv-tile::before{content: ""; position: absolute; inset: 0; background: var(--zc, transparent); opacity: .28; transition: background .6s;}
-#pulseclass .pv-tile > *{position: relative;}
-#pulseclass .pv-top{display: flex; align-items: center; gap: calc(6*var(--u)); min-width: 0;}
-#pulseclass .pv-rank{flex: none; min-width: calc(18*var(--u)); height: calc(18*var(--u)); border-radius: calc(9*var(--u)); background: rgb(255 255 255 / .12); display: grid; place-items: center; font-size: calc(11*var(--u)); font-weight: 800;}
-#pulseclass .pv-name{font-weight: 700; font-size: calc(13*var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
-#pulseclass .pv-big{display: flex; align-items: baseline; gap: calc(5*var(--u)); margin: calc(4*var(--u)) 0 calc(4*var(--u)); min-width: 0; overflow: hidden;}
-#pulseclass .pv-bpm{font-size: calc(30*var(--u)); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;}
-#pulseclass .pv-pct{font-size: calc(13*var(--u)); font-weight: 700; color: color-mix(in srgb, var(--text) 75%, transparent); font-variant-numeric: tabular-nums;}
-#pulseclass .pv-bar{height: calc(4*var(--u)); border-radius: calc(99*var(--u)); background: rgb(255 255 255 / .1); overflow: hidden;}
-#pulseclass .pv-bar span{display: block; height: 100%; background: var(--zc); border-radius: inherit; transition: width .8s, background .6s;}
-#pulseclass .pv-meta{display: flex; justify-content: space-between; gap: calc(6*var(--u)); margin-top: calc(5*var(--u)); font-size: calc(11*var(--u)); color: color-mix(in srgb, var(--text) 75%, transparent); font-variant-numeric: tabular-nums; white-space: nowrap;}
-#pulseclass .pv-zone{overflow: hidden; text-overflow: ellipsis; min-width: 0;}
-#pulseclass .pv-pts{flex: none;}
-#pulseclass .pc-watch{position: absolute; right: calc(-14*var(--u)); bottom: 0; width: calc(132*var(--u)); aspect-ratio: 0.84; border-radius: calc(34*var(--u)); background: #050506; border: calc(5*var(--u)) solid #2a2d36; box-shadow: 0 calc(24*var(--u)) calc(50*var(--u)) calc(-12*var(--u)) rgb(0 0 0 / .9), inset 0 0 0 1px #000; padding: calc(12*var(--u)) calc(12*var(--u)); display: flex;}
-#pulseclass .pc-watch::after{content: ""; position: absolute; right: calc(-10*var(--u)); top: 32%; width: calc(6*var(--u)); height: calc(22*var(--u)); border-radius: calc(3*var(--u)); background: #3a3e4a;}
-#pulseclass .watch-face{display: flex; flex-direction: column; justify-content: center; width: 100%; font-variant-numeric: tabular-nums;}
-#pulseclass .watch-time{color: var(--z4); font-weight: 700; font-size: calc(13*var(--u));}
-#pulseclass .watch-bpm{font-size: calc(34*var(--u)); font-weight: 800; line-height: 1; margin-top: calc(2*var(--u));}
-#pulseclass .watch-bpm small{font-size: calc(10*var(--u)); color: var(--accent); margin-left: calc(3*var(--u)); font-weight: 800;}
-#pulseclass .watch-zone{font-size: calc(10*var(--u)); font-weight: 700; color: var(--wz, var(--z4)); margin-top: calc(4*var(--u)); white-space: nowrap;}
-#pulseclass .watch-pts{font-size: calc(10*var(--u)); color: var(--muted); margin-top: calc(3*var(--u)); white-space: nowrap;}
-#pulseclass .pc-phone{justify-self: center; width: min(calc(300*var(--u)), 100%); aspect-ratio: 0.5; border-radius: calc(44*var(--u)); background: #050506; border: calc(6*var(--u)) solid #2a2d36; padding: calc(14*var(--u)); box-shadow: 0 calc(40*var(--u)) calc(80*var(--u)) calc(-30*var(--u)) rgb(0 0 0 / .9);}
-#pulseclass .phone-in{height: 100%; border-radius: calc(32*var(--u)); background: linear-gradient(180deg, color-mix(in srgb, var(--pz, var(--z4)) 26%, var(--panel)) 0%, var(--panel) 65%); padding: calc(44*var(--u)) calc(20*var(--u)) calc(20*var(--u)); display: flex; flex-direction: column; font-variant-numeric: tabular-nums; transition: background .8s;}
-#pulseclass .ph-class{font-size: calc(13*var(--u)); color: color-mix(in srgb, var(--text) 75%, transparent); font-weight: 600;}
-#pulseclass .ph-run{color: var(--z3);}
-#pulseclass .ph-bpm{font-size: calc(84*var(--u)); font-weight: 800; line-height: 1; margin-top: calc(30*var(--u)); letter-spacing: -0.04em;}
-#pulseclass .ph-unit{color: var(--muted); font-size: calc(14*var(--u)); font-weight: 600;}
-#pulseclass .ph-zone{margin-top: calc(18*var(--u)); font-weight: 800; font-size: calc(18*var(--u)); color: var(--pz, var(--z4));}
-#pulseclass .ph-bar{height: calc(6*var(--u)); border-radius: calc(99*var(--u)); background: rgb(255 255 255 / .1); margin-top: calc(10*var(--u)); overflow: hidden;}
-#pulseclass .ph-bar span{display: block; height: 100%; width: 82%; background: var(--pz, var(--z4)); border-radius: inherit; transition: width .8s, background .8s;}
-#pulseclass .ph-row{display: flex; justify-content: space-between; padding: calc(12*var(--u)) 0; border-top: 1px solid var(--line); font-size: calc(15*var(--u)); color: var(--muted);}
-#pulseclass .ph-rows{margin-top: auto;}
-#pulseclass .ph-row b{color: var(--text);}
-#pulseclass .screen{--u:calc(100cqw/600);transform:scale(var(--grow,1));border:0;box-shadow:none;transform-origin:50% 0;will-change:transform}
-#pulseclass .pc-phone{--u:calc(100cqw/420);width:calc(270*var(--u));aspect-ratio:.5;justify-self:auto;box-shadow:none}
-#pulseclass .pc-watch{--u:calc(100cqw/420);position:absolute;right:calc(8*var(--u));bottom:calc(34*var(--u));transform:scale(1.28);transform-origin:100% 100%;box-shadow:none}
-#pulseclass .board{aspect-ratio:2.236}#pulseclass .wear{position:relative;aspect-ratio:.777}
-@media(max-width:760px){#pulseclass .board{aspect-ratio:1.015}#pulseclass .screen{--u:calc(100cqw/385);border-radius:0}#pulseclass .pv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#pulseclass .pv-grid .pv-tile:nth-child(n+7),#pulseclass .screen-join{display:none}}
-@media(prefers-reduced-motion:reduce){#pulseclass .pv-tile::before,#pulseclass .pv-bar span,#pulseclass .phone-in,#pulseclass .ph-bar span{transition:none}}
+/* PulseClass: the wrist-to-TV scene from its own page */
+#pulseclass{--bg:#0d0f14;--panel:#171a22;--line:#2c3140;--text:#f2f4f8;--muted:#9097a8;--accent:#ff3b5c;--z0:#5b6274;--z1:#8a94a8;--z2:#3b8cff;--z3:#22c55e;--z4:#f59e0b;--z5:#ef4444;--ink:#0d0f14;--gutter:clamp(16px,4vw,40px);background:var(--bg);color:var(--text);padding:0}
+.pin.pulseclass{--long:330vh}
+#pulseclass .stage{height:100vh;height:100svh;text-align:center;padding:0 var(--gutter);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;line-height:1.5}
+#pulseclass .wrist-copy{position:relative;z-index:2;padding-top:clamp(28px,7svh,76px)}
+#pulseclass .stage .pc-name{margin:0 0 14px;line-height:1.3;letter-spacing:0;display:flex;gap:8px;justify-content:center;align-items:center;font-weight:800;font-size:20px}.pc-name svg{width:22px;color:#ff3b5c}
+#pulseclass .headline{font-size:clamp(38px,6.4vw,84px);line-height:1;font-weight:800;letter-spacing:-.035em;max-width:12em;margin:0 auto;text-wrap:balance}
+#pulseclass .lede{margin:18px auto 0;max-width:30em;color:var(--muted);font-size:clamp(16px,1.5vw,19px);text-wrap:balance}
+#pulseclass .pc-go{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;padding:0 20px;border-radius:12px;background:#d81f45;color:#fff;font-weight:700;text-decoration:none}
+#pulseclass .stage .dot{width:8px;height:8px;border-radius:50%;background:var(--z3);box-shadow:0 0 0 3px rgb(34 197 94/.2)}
+#pulseclass .stage .pv-tile{ position: relative; overflow: hidden; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); padding: 9px 10px 8px; min-width: 0; }
+#pulseclass .stage .pv-tile::before{ content: ""; position: absolute; inset: 0; background: var(--zc, transparent); opacity: .28; transition: background .6s; }
+#pulseclass .stage .pv-tile > *{ position: relative; }
+#pulseclass .stage .pv-top{ display: flex; align-items: center; gap: 6px; min-width: 0; }
+#pulseclass .stage .pv-rank{ flex: none; min-width: 18px; height: 18px; border-radius: 9px; background: rgb(255 255 255 / .12); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+#pulseclass .stage .pv-name{ font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#pulseclass .stage .pv-big{ display: flex; align-items: baseline; gap: 5px; margin: 4px 0 4px; min-width: 0; overflow: hidden; }
+#pulseclass .stage .pv-bpm{ font-size: clamp(24px, 2.6vw, 32px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+#pulseclass .stage .pv-pct{ font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--text) 75%, transparent); font-variant-numeric: tabular-nums; }
+#pulseclass .stage .pv-bar{ height: 4px; border-radius: 99px; background: rgb(255 255 255 / .1); overflow: hidden; }
+#pulseclass .stage .pv-bar span{ display: block; height: 100%; background: var(--zc); border-radius: inherit; transition: width .8s, background .6s; }
+#pulseclass .stage .pv-meta{ display: flex; justify-content: space-between; gap: 6px; margin-top: 5px; font-size: 11px; color: color-mix(in srgb, var(--text) 75%, transparent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#pulseclass .stage .pv-zone{ overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#pulseclass .stage .pv-pts{ flex: none; }
+#pulseclass .stage .cap{ font-size: clamp(26px, 4vw, 52px); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
+#pulseclass .stage #capWrist,#pulseclass .stage #capRoom{ display: none; }
+#pulseclass .stage .tv{ text-align: left; width: min(1120px, 100%); margin: 48px auto 0; aspect-ratio: 16 / 9.4; display: flex; flex-direction: column; padding: 10px; border-radius: 16px; background: var(--bg); box-shadow: 0 0 0 1px var(--line), 0 0 0 9px #050608, 0 0 0 10px #262a35, 0 50px 90px -20px #000; }
+#pulseclass .stage .tv-head{ flex: none; display: flex; align-items: center; gap: 20px; padding: 4px 6px 12px; font-size: 15px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#pulseclass .stage .tv-head b{ color: var(--text); }
+#pulseclass .stage .tv-name{ display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-weight: 800; font-size: 20px; margin-right: auto; }
+#pulseclass .stage .tv-name svg{ width: 20px; color: var(--accent); }
+#pulseclass .stage .tv-live{ display: inline-flex; align-items: center; gap: 7px; }
+#pulseclass .stage .tv-left b{ color: var(--z3); font-size: 19px; }
+#pulseclass .stage .tv-join b{ letter-spacing: .08em; }
+#pulseclass .stage .tv-grid{ flex: 1; min-height: 0; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 8px; }
+#pulseclass .stage .tv .pv-tile{ container-type: size; padding: 0; border: 0; border-radius: 10px; }
+#pulseclass .stage .tv .pv-tile > *{ position: absolute; left: 7cqw; right: 7cqw; margin: 0; }
+#pulseclass .stage .tv .pv-tile::before{ inset: 0; opacity: .34; }
+#pulseclass .stage .tv .pv-top{ top: 8cqh; }
+#pulseclass .stage .tv .pv-name{ font-size: clamp(11px, 13cqh, 24px); }
+#pulseclass .stage .tv .pv-rank{ min-width: 1.7em; height: 1.7em; border-radius: 1em; font-size: clamp(9px, 9cqh, 15px); }
+#pulseclass .stage .tv .pv-big{ top: 28cqh; align-items: center; gap: 4cqw; overflow: visible; }
+#pulseclass .stage .tv .pv-bpm{ font-size: min(40cqh, 34cqw); letter-spacing: -0.04em; }
+#pulseclass .stage .tv .pv-pct{ font-size: min(15cqh, 12cqw); color: var(--zc); filter: brightness(1.15); }
+#pulseclass .stage .tv .pv-bar{ top: 73cqh; height: max(3px, 3cqh); }
+#pulseclass .stage .tv .pv-meta{ bottom: 6cqh; font-size: clamp(10px, 9cqh, 16px); }
+#pulseclass .stage .tv .pv-pts{ font-weight: 700; color: var(--text); }
+#pulseclass .stage .wt{ --w: 210px; width: var(--w); margin: 90px auto; position: relative; aspect-ratio: .84; }
+#pulseclass .stage .wt-strap{ position: absolute; left: 13%; right: 13%; top: -34%; bottom: -34%; border-radius: 18% / 12%; background: linear-gradient(90deg, #14161c, #4a5060 14%, #2f3440 50%, #4a5060 86%, #14161c); -webkit-mask: linear-gradient(transparent, #000 30% 70%, transparent); mask: linear-gradient(transparent, #000 30% 70%, transparent); }
+#pulseclass .stage .wt-case{ position: absolute; inset: 0; border-radius: 27% / 23%; padding: 4.5%; background: linear-gradient(140deg, #cfd4de, #6f7685 28%, #3b404c 55%, #a9b0be); box-shadow: 0 30px 60px -16px #000; }
+#pulseclass .stage .wt-case::after{ content: ""; position: absolute; right: -4.5%; top: 27%; width: 5%; height: 17%; border-radius: 0 40% 40% 0; background: linear-gradient(#6f7685, #c4cad6 40%, #4a505d); }
+#pulseclass .stage .wt-face{ height: 100%; border-radius: 23% / 19.5%; background: linear-gradient(color-mix(in srgb, var(--wz, var(--z4)) 24%, #000), color-mix(in srgb, var(--wz, var(--z4)) 12%, #000)); box-shadow: 0 0 0 calc(var(--w) * .022) #000; padding: 13% 11%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; font-family: ui-rounded, "SF Pro Rounded", -apple-system, "Inter", sans-serif; font-variant-numeric: tabular-nums; line-height: 1.15; font-size: calc(var(--w) * .075); transition: background .6s; }
+#pulseclass .stage .wt-time{ color: #ffd60a; font-size: 1.9em; font-weight: 600; }
+#pulseclass .stage .wt-bpm{ display: flex; align-items: center; gap: .1em; font-size: 4.1em; line-height: 1; letter-spacing: -0.03em; }
+#pulseclass .stage .wt-bpm b{ font-weight: 800; }
+#pulseclass .stage .wt-bpm svg{ width: .34em; color: #ff3b4e; animation: thump var(--beat, .5s) infinite; }
+#pulseclass .stage .hushed .wt-bpm svg{ animation: none; }
+#pulseclass .stage .wt-zone{ background: var(--wz, var(--z4)); color: var(--ink); font-weight: 800; border-radius: 9em; padding: .2em .7em; white-space: nowrap; margin: .35em 0; }
+#pulseclass .stage .wt-pts{ color: var(--z3); font-weight: 800; }
+#pulseclass .stage .wt-pts b{ color: #fff; font-size: 1.2em; }
+#pulseclass .stage .wt-rank{ color: #a6acba; display: flex; align-items: center; gap: .4em; white-space: nowrap; }
+#pulseclass .stage .wt-rank i{ width: .5em; height: .5em; border-radius: 50%; background: var(--z3); }
+@media (max-width: 760px){
+#pulseclass .stage .tv{ aspect-ratio: .82; padding: 7px; border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 0 0 5px #050608, 0 0 0 6px #262a35; }
+#pulseclass .stage .tv-grid{ grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 5px; }
+#pulseclass .stage .tv-head{ gap: 12px; font-size: 13px; padding-bottom: 8px; }
+#pulseclass .stage .tv-name{ font-size: 16px; }
+#pulseclass .stage .tv-left b{ font-size: 15px; }
+#pulseclass .stage .tv-join{ display: none; }
+#pulseclass .stage .tv .pv-pct{ font-size: min(13cqh, 11cqw); }
+#pulseclass .stage .tv .pv-big{ gap: 3cqw; }
+#pulseclass .stage .tv .pv-bpm{ font-size: min(38cqh, 31cqw); }
+#pulseclass .stage .tv .pv-zone{ display: none; }
+}
+@media (min-height: 481px){
+#pulseclass .stage .cap{ position: absolute; left: var(--gutter); right: var(--gutter); top: clamp(20px, 5svh, 48px); margin: 0 !important; opacity: 0; }
+#pulseclass .stage #capRoom,#pulseclass .stage #capWrist{ display: block; }
+#pulseclass .stage .tv{ margin: 0 auto; position: absolute; left: 0; right: 0; bottom: 72px; width: min(1120px, calc(100% - 2 * var(--gutter) - 12px), calc((100svh - 0px - 196px) * 1.7)); }
+#pulseclass .stage .wt{ --w: min(46svh, 340px, 60vw); position: absolute; left: 50%; top: 50%; margin: calc(var(--w) / -1.68) 0 0 calc(var(--w) / -2); will-change: transform; }
+}
+@media (min-height: 481px) and (max-width: 760px){
+#pulseclass .stage .tv{ aspect-ratio: auto; height: min(calc(100% - 176px), 142vw); bottom: 66px; width: calc(100% - 28px); }
+#pulseclass .stage .wt{ --w: min(40svh, 62vw); }
+}
+@media (min-height: 481px) and (min-width: 761px) and (orientation: portrait){
+#pulseclass .stage .tv{ top: 0; bottom: 0; margin-block: auto; }
+}
+@media(prefers-reduced-motion:reduce){.pin.pulseclass.still .stage{height:auto;min-height:0;padding-bottom:40px}#pulseclass .stage .wrist-copy{padding-bottom:36px}#pulseclass .stage .wt,#pulseclass .stage .cap{display:none}#pulseclass .stage .tv{position:static;margin:0 auto}#pulseclass .stage .wt-bpm svg{animation:none}#pulseclass .stage .pv-tile::before,#pulseclass .stage .pv-bar span{transition:none}}
+

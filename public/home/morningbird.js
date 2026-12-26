@@ -286,6 +286,15 @@ if (!glow) throw new Error('No WebGL');
   canvas.addEventListener('webglcontextlost', () => { if (!paused) world.classList.add('flat'); });
   if (still) { left[2] = .62; left[3] = -.5; sent[1] = 1.75; }
   resize(); world.classList.add('ready'); go();
-  return { stop() { paused = true; eyes.forEach(e => e.disconnect()); gl.getExtension('WEBGL_lose_context')?.loseContext(); } };
+  /* The home page holds the globe still while you scroll, and each system sends its light in turn as you go */
+  let told = 0;
+  const tell = p => {
+    const now = p <= .02 ? 0 : Math.min(6, 1 + Math.floor(p * 6.4));
+    if (now === told) return;
+    for (let i = told; i < now; i++) send(i);
+    told = now; next = 2.5; todo = []; busy = 0;
+    [...tags.children].forEach((b, i) => b.classList.toggle('in', i < now));
+  };
+  return { tell, stop() { paused = true; eyes.forEach(e => e.disconnect()); gl.getExtension('WEBGL_lose_context')?.loseContext(); } };
 }
 }
