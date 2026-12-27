@@ -73,6 +73,8 @@ const FEEDS = {
 
 // The 30 days before, in baht, to compare with. The last 30 days are worked out from the figures below.
 const BEFORE = { 'Gym projects': 1410000, 'Equipment sales': 1196000, Memberships: 1096500, ClassPass: 262450, Spa: 196800, EveryWear: 118600, 'Yoga studio': 91200, Profit: 1420000 };
+// The four months before that, oldest first, for the small charts
+const TREND = { 'Gym projects': [980000, 1260000, 1120000, 1530000], 'Equipment sales': [1012000, 1068000, 1143000, 1121000], Memberships: [1021000, 1043500, 1062000, 1088000], ClassPass: [218000, 231500, 226000, 249000], Spa: [161000, 172500, 188000, 181400], EveryWear: [92000, 104500, 131000, 126200], 'Yoga studio': [74000, 79500, 83000, 94600] };
 // Goals: who ('all' is the whole business), what is measured (MEASURES in app.js), the goal
 const GOALS = [['all', 'income', 5000000], ['all', 'profit', 1700000], ['jasmine', 'projects', 2000000], ['jasmine', 'equipment', 1300000], ['jasmine', 'everywear', 150000], ['ron', 'checkins', 1050], ['ron', 'full', 70], ['ron', 'upkeep', 8], ['kheng', 'members', 280], ['kheng', 'spa', 200000], ['kheng', 'trials', 40]];
 // Alerts: what, who gets it, the to-do it last told them about, when that was, and whether it starts switched on
