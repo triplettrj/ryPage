@@ -3,8 +3,6 @@ import '../landing-page.css';
 import { COLORS, NIGHT, dotAt } from './night';
 import { play } from './noises';
 import { startScenes } from './scenes';
-import claudeMWebp from '../home/claude-m.webp';
-import claudeWebp from '../home/claude.webp';
 import dashMWebp from '../home/dash-m.webp';
 import dashWebp from '../home/dash.webp';
 import whyWebp from '../home/why.webp';
@@ -51,23 +49,22 @@ const LandingPage = () => {
   return (
     <div ref={root}>
       <header className="cover"><nav><span>ryrydev</span><a href="#email">Email</a></nav>
-      <h1>I’m Ryan. I build these myself.</h1>
+      <div className="portrait" aria-hidden="true" />
+<div className="lead"><h1><span className="w"><i style={{ '--i': 0 }}>I’m</i></span>{' '}<span className="w"><i style={{ '--i': 1 }}>Ryan.</i></span>{' '}<span className="w"><i style={{ '--i': 2 }}>I</i></span>{' '}<span className="w"><i style={{ '--i': 3 }}>build</i></span>{' '}<span className="w"><i style={{ '--i': 4 }}>these</i></span>{' '}<span className="w"><i style={{ '--i': 5 }}>myself.</i></span></h1>
       <p>Websites, iPhone apps and automations. Here are six.</p>
       <ul>
-      <li><a href="#morningbird">MorningBird<span>Your whole business on one page</span></a></li>
-      <li><a href="#claude">Claude for small businesses<span>An inbox that’s already sorted</span></a></li>
-      <li><a href="#pulseclass">PulseClass<span>Everyone’s heart rate on the gym TV</span></a></li>
-      <li><a href="#reelcap">ReelCap<span>A limit on Reels and TikTok</span></a></li>
-      <li><a href="#nightdesk">Nightdesk<span>Answers customers after you close</span></a></li>
-      <li><a href="#nightnoises">Night Noises<span>Counts your farts</span></a></li>
-      </ul></header>
+      <li style={{ '--i': 1 }}><a href="#morningbird">MorningBird<span>Your whole business on one page</span></a></li>
+      <li style={{ '--i': 2 }}><a href="#claude">Claude for small businesses<span>An inbox that’s already sorted</span></a></li>
+      <li style={{ '--i': 3 }}><a href="#pulseclass">PulseClass<span>Everyone’s heart rate on the gym TV</span></a></li>
+      <li style={{ '--i': 4 }}><a href="#reelcap">ReelCap<span>A limit on Reels and TikTok</span></a></li>
+      <li style={{ '--i': 5 }}><a href="#nightdesk">Nightdesk<span>Answers customers after you close</span></a></li>
+      <li style={{ '--i': 6 }}><a href="#nightnoises">Night Noises<span>Counts your farts</span></a></li>
+      </ul></div></header>
       <main>
       <section id="morningbird" data-g="black">
       <div className="globe"><div className="world" /><h2>MorningBird</h2><div className="say"><p>Your whole business on one page, every morning. It takes sales, bookings, shifts and repairs out of the software you already use and has them ready at 6:00.</p><a className="go" href="./morningbird/">See MorningBird</a></div></div>
       <div className="dash"><picture><source media="(max-width:760px)" srcSet={dashMWebp} width="804" height="1088" /><img loading="lazy" src={dashWebp} width="1700" height="2029" alt="The MorningBird dashboard for four gyms, with $11,120 in sales and 77% of class places filled" /></picture></div></section>
-      <section id="claude" data-g="white"><div className="row">
-      <div className="say"><h2>Claude for small businesses</h2><p>I set Claude up with the email, calendar and files a business already has. This is a Monday at an accounting firm.</p><ul id="mon"><li data-at="0">Twelve emails came in.</li><li data-at=".2">Seven are filed.</li><li data-at=".36">Two need the owner. One of those looks like a scam.</li><li data-at=".68">Three have replies written, ready to check.</li></ul><a className="go" href="#email">Ask me for a demo</a></div>
-      <picture><source media="(max-width:760px)" srcSet={claudeMWebp} width="805" height="2330" /><img src={claudeWebp} width="1700" height="2060" alt="A client inbox on the left and Claude’s work on the right: a tax letter and a suspicious bank change for the owner, then replies to check" /></picture></div></section>
+      <section id="claude" data-g="white"><div className="claude-open"><h2>Claude for small businesses</h2><p>I set Claude up with the email, calendar and files a business already has.</p><a className="go" href="#email">Ask me for a demo</a></div></section>
       <section id="pulseclass" data-g="black"><div className="pin pulseclass"><div className="stage"><div className="wrist-copy"><h2 className="pc-name"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>PulseClass</h2><p className="headline">Every heartbeat in the room, on one screen.</p><p className="lede">Your whole class’s heart rate on the coach’s tablet and the gym TV, live and colored by zone.</p><a className="pc-go" href="https://pulseclass-enyn.onrender.com/about">See PulseClass</a></div></div></div></section>
       <section id="reelcap" data-g="black"><div className="pin reelcap"><div className="stage"><div className="beat open" data-from="0" data-to=".95"><h2>ReelCap</h2></div></div></div>
       <div className="row"><div className="say"><p>Puts limits on the apps that eat your time: TikTok, Instagram, YouTube and the rest. Set a schedule or a daily limit and it blocks them when your time is up. No account, no servers, no tracking.</p><p>Not in the App Store yet.</p><a className="go" href="./reelcap/">See ReelCap</a></div></div></section>

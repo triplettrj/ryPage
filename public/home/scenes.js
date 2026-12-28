@@ -20,6 +20,9 @@ export function start(root) {
     const tell = () => { const top = held.parentNode.getBoundingClientRect().top; globe.tell(clamp(-top / Math.max(1, cover.getBoundingClientRect().top - top - held.offsetHeight))); };
     addEventListener('scroll', tell, { passive: true }); stops.push(() => removeEventListener('scroll', tell)); tell();
   });
+  /* Claude's section is fetched at once: it makes the page much taller, which must not happen above someone already further down */
+  const claude = root.querySelector('.claude-open');
+  import('./claude.js').then(m => keep({ stop: m.mount(claude) })).catch(e => console.warn('Claude section stays plain:', e));
   const dash = root.querySelector('.dash');
   soon(dash, async () => (await import('./dashboard.js')).mount(dash, { home: root.querySelector('#morningbird .go').href }));
 

@@ -474,6 +474,8 @@ root.addEventListener('click',e=>{
 root.addEventListener('pointerover',e=>{const b=e.target.closest('.days button');if(!b||e.pointerType==='touch'||+b.dataset.day===dayAt)return;
   dayAt=+b.dataset.day;const box=b.closest('.box'),v=b.getAttribute('aria-label');box.querySelector('.hh p').textContent=v;all('.days button',box).forEach(x=>x.classList.toggle('on',x===b))});
 $('client').innerHTML=Object.entries(CLIENTS).map(([k,c])=>`<option value="${k}">${c.tab}</option>`).join('');
-$('client').onchange=e=>show(e.target.value);
+// Another business is a different height: go back to the top of its dashboard, or a phone lands in the next section.
+const toTop=()=>{const y=el.getBoundingClientRect().top;if(y<0)scrollTo({top:scrollY+y,behavior:'instant'})};
+$('client').onchange=e=>{show(e.target.value);toTop();requestAnimationFrame(toTop)};
 show('gyms');
 }

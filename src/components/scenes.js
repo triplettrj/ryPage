@@ -6,8 +6,8 @@ const clamp = n => Math.max(0, Math.min(1, n));
 export function startScenes(root) {
   const $ = s => root.querySelector(s), all = s => [...root.querySelectorAll(s)];
   const calm = window.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
-  const sections = all('section'), lines = all('#mon li'), dots = all('.night button');
-  const inbox = $('#claude picture'), night = $('.night'), end = $('.end'), curve = $('.night svg');
+  const sections = all('section'), dots = all('.night button');
+  const night = $('.night'), cover = $('.cover'), end = $('.end'), curve = $('.night svg');
   let queued = 0;
 
   const draw = () => {
@@ -18,12 +18,10 @@ export function startScenes(root) {
     let ground = 'black';
     for (const s of sections) if (box(s).top < v * 0.42) ground = s.dataset.g;
     document.body.className = ground;
-    if (calm) { lines.forEach(l => { l.className = 'now'; }); return; }
+    if (calm) return;
 
-    // Claude: the line that matches the part of the inbox on screen.
-    const read = (v * 0.5 - box(inbox).top) / box(inbox).height;
-    const now = lines.reduce((k, l, i) => (+l.dataset.at <= read ? i : k), 0);
-    lines.forEach((l, i) => { l.className = i === now ? 'now' : ''; });
+    // The first screen: the photo falls behind the words.
+    cover.style.setProperty('--y', Math.min(window.scrollY, cover.offsetHeight));
 
     // The end: how far the last screen has been uncovered.
     end.style.setProperty('--p', clamp((v - box(end).top) / Math.min(v, box(end).height)).toFixed(4));
