@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MorningBird demo</title>
-<meta name="claude:search" content="A clickable demo of MorningBird, a business dashboard fed by connected systems, with sample data for gyms, dental clinics, restaurants and home services. Open a location or to-do in a side panel, watch six systems fill a spreadsheet, or add one record and see five other systems copy it. See the latest bookings, sales, orders, repairs and shifts, and where each one went. Black with light green.">
+<meta name="claude:search" content="A clickable demo of MorningBird, a business dashboard fed by connected systems, with sample data for gyms, dental clinics, restaurants and home services, and with three themed businesses to step into: a cupcake shop, a pharmaceutical lab and a dive centre. Open a location or to-do in a side panel, watch six systems fill a spreadsheet, or add one record and see five other systems copy it. See the latest bookings, sales, orders, repairs and shifts, and where each one went. Black with light green.">
 <meta name="description" content="Try MorningBird with a made-up gym, dental clinic, restaurant or home services business.">
 <link rel="canonical" href="https://ryrydev.com/morningbird/demo/">
 <meta property="og:title" content="Try the MorningBird demo">
@@ -318,6 +318,16 @@ td.land{animation:land .9s ease-out}@keyframes land{0%{background:var(--leaf);co
   #sheet .fx{display:none}#sheet th,#sheet td{height:36px}#sheet .grp th{height:42px;font-size:12px}#sheet .grp img{display:none}#stage .bar{padding:8px 12px;gap:6px}#stage .bar>div:first-child{display:flex;flex-basis:100%;justify-content:space-between;align-items:baseline}#stage .bar h2{font-size:14px}#stage .bar p{font-size:13px}#stage .tabs{flex:1}#stage .tabs button{min-height:36px;flex:1}#sheet .hd th{height:44px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+/* the doors to the themed businesses in worlds/, and the canvas their openings are drawn on */
+.doors{margin-bottom:clamp(26px,3vw,40px)}.doors h2{font:300 22px/1.2 var(--sign);margin-bottom:12px}
+.doors>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.doors button{position:relative;height:132px;border:0;border-radius:14px;overflow:hidden;padding:0;text-align:left;transition:transform .15s}.doors button:hover{transform:translateY(-3px)}.doors button:active{transform:scale(.97)}
+.doors b{position:absolute;left:14px;bottom:11px;font-size:18px;line-height:1.1;font-weight:700}
+.doors .art{position:absolute;inset:0 0 38px}.doors .art svg{position:absolute;right:0;top:0;width:min(100%,190px);height:100%;overflow:visible}
+.dr-c{background:#ffc9d9;color:#8a0f3d}.dr-c img{position:absolute;object-fit:contain;width:118px;height:118px;right:74px;top:-12px;transition:transform .25s}.dr-c img:nth-child(1){transform:rotate(-12deg)}.dr-c img:nth-child(3){right:-2px;transform:rotate(12deg)}.dr-c img:nth-child(2){right:34px;top:10px;width:126px;height:126px}.dr-c:hover img{transform:translateY(-6px)}
+.dr-l{background:#17151f;color:#fff;box-shadow:inset 0 0 0 1px #3f3480}.dr-d{background:#bfeaf0;color:#fff}
+.burst{position:fixed;inset:0;z-index:99;width:100%;height:100%;touch-action:none}.burst video{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:640px){.doors>div{gap:8px}.doors button{height:118px}.doors b{left:10px;right:6px;bottom:9px;font-size:15px}.dr-c img,.dr-c img:nth-child(2){width:84px;height:84px}.dr-c img:nth-child(1){right:auto;left:-10px;top:-4px}.dr-c img:nth-child(2){left:50%;right:auto;margin-left:-42px;top:6px}.dr-c img:nth-child(3){right:-10px;top:-4px}}
 </style>
 </head>
 <body>
@@ -334,6 +344,15 @@ td.land{animation:land .9s ease-out}@keyframes land{0%{background:var(--leaf);co
     </div>
     <a class="start" href="../#start">Start free</a>
   </div>
+
+  <section class="doors" id="doors" aria-labelledby="doors-t">
+    <h2 id="doors-t">Step inside a business</h2>
+    <div>
+      <button type="button" data-world="cupcakes" class="dr-c"><span class="art" aria-hidden="true"><img src="worlds/img/vanilla.webp" alt="" width="500" height="620"><img src="worlds/img/raspberry.webp" alt="" width="500" height="620"><img src="worlds/img/blueberry.webp" alt="" width="500" height="620"></span><b>Cupcake shop</b></button>
+      <button type="button" data-world="lab" class="dr-l"><span class="art" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="xMidYMax meet"><path d="M-900 62H34C38 62 39 56 41 56S44 62 48 62H58C64 62 65 8 68 8S72 62 78 62H88C91 62 92 50 94 50S97 62 100 62H400" fill="none" stroke="#9a8cff" stroke-width="2.200" stroke-linejoin="round"/><g fill="#25a9d6"><circle cx="12" cy="14" r="4"/><circle cx="24" cy="14" r="4" opacity=".75"/><circle cx="36" cy="14" r="4" opacity=".45"/><circle cx="48" cy="14" r="4" opacity=".2"/><circle cx="12" cy="26" r="4" opacity=".85"/><circle cx="24" cy="26" r="4" opacity=".55"/><circle cx="36" cy="26" r="4" opacity=".28"/><circle cx="48" cy="26" r="4" opacity=".12"/></g></svg></span><b>Pharma lab</b></button>
+      <button type="button" data-world="dive" class="dr-d"><span class="art" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="xMidYMax meet"><circle cx="96" cy="14" r="8" fill="#ffd23f"/><path d="M34 17H78L82 23H30z" fill="#ff6a4d"/><path d="M36 23V31M76 23V31" stroke="#073a55" stroke-width="2"/><path d="M20 27C24 31 28 31 34 31H84L92 28C90 38 86 42 82 42H32C26 40 22 34 20 27z" fill="#fff"/><path d="M-880 38q10-6 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V200H-880z" fill="#087a92"/><g fill="#ffd23f"><path d="M44 54C41 51 36 50 32 52L28 50C29 52 29 56 28 58L32 56C36 58 41 57 44 54z"/><path d="M62 60C59 57 54 56 50 58L46 56C47 58 47 62 46 64L50 62C54 64 59 63 62 60z"/></g><g fill="none" stroke="#cfeef6"><circle cx="88" cy="56" r="4"/><circle cx="95" cy="48" r="2.500"/></g></svg></span><b>Dive centre</b></button>
+    </div>
+  </section>
 
   <section id="v-dashboard" role="tabpanel" aria-labelledby="m-dashboard" hidden>
     <header class="top"><div><h1 id="d-title"></h1><p id="d-sub"></p></div></header>
@@ -412,8 +431,13 @@ td.land{animation:land .9s ease-out}@keyframes land{0%{background:var(--leaf);co
     <div id="p-body"></div>
   </aside>
 </main>
+<script src="worlds/world.js?v=3"></script>
+<script src="worlds/cupcakes.js?v=3"></script>
+<script src="worlds/lab.js?v=3"></script>
+<script src="worlds/dive.js?v=3"></script>
 <script src="clients.js?v=11"></script>
 <script src="flight.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
+<script>Worlds.begin()</script>
 </body>
 </html>

@@ -446,11 +446,12 @@ function go(id,s){
     hub(); sheet(); setup();
   }
   for(const n of SCREENS){$('v-'+n).hidden=n!==s;$('m-'+n).setAttribute('aria-selected',n===s);$('m-'+n).tabIndex=n===s?0:-1}
-  side(); paint();
+  $('doors').hidden=s!=='dashboard'; side(); paint();
   Flight.stop(); if(s==='sync'){wires();Flight.start();if(played!==biz)play()} if(s==='add')wires2();
 }
 function to(id,s){const h='#'+id+'-'+s;if(location.hash!==h)location.hash=h;go(id,s);if(scrollY>200)scrollTo(0,0)}
-function route(){const [a,b]=location.hash.slice(1).split('-');go(CLIENTS[a]?a:biz||'gyms',SCREENS.includes(b)?b:screen||'dashboard')}
+function route(){if(Worlds.has()&&biz)return; // a themed business is on show
+  const [a,b]=location.hash.slice(1).split('-');go(CLIENTS[a]?a:biz||'gyms',SCREENS.includes(b)?b:screen||'dashboard')}
 $('client').innerHTML=Object.entries(CLIENTS).map(([k,c])=>`<option value="${k}">${c.tab}</option>`).join('');
 $('client').onchange=e=>to(e.target.value,screen);
 function tabs(ids,act){for(const [i,n] of ids.entries()){n.onclick=()=>act(i);n.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const j=(i+d+ids.length)%ids.length;act(j);ids[j].focus()}}}}
